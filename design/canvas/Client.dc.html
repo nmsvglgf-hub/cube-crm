@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Клиент</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./axis.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}.sb{transition:left .35s cubic-bezier(.5,1.6,.4,1)}
+.sb2{transition:left .65s cubic-bezier(.5,1.6,.4,1)}
+.up{animation:up .45s cubic-bezier(.4,1.4,.5,1)}
+@keyframes up{0%{transform:translateY(100%)}100%{transform:none}}
+.fade{animation:fade .3s ease}
+@keyframes fade{0%{opacity:0}100%{opacity:1}}
+.slidein{animation:slidein .4s cubic-bezier(.4,1.3,.5,1)}
+@keyframes slidein{0%{transform:translateX(100%)}100%{transform:none}}
+.msg{animation:msg .4s cubic-bezier(.5,1.7,.4,1)}
+@keyframes msg{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sb,.sb2{transition:none}.up,.fade,.slidein,.msg{animation:none}}
+</style>
+</helmet>
+<div class="th {{themeClass}} {{palClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--tx); font-family: var(--font); font-size: 14px; box-sizing: border-box">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><filter id="gooClient"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"></feGaussianBlur><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -8" result="g"></feColorMatrix><feComposite in="SourceGraphic" in2="g" operator="atop"></feComposite></filter></defs></svg>
+<div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; color: var(--mu)">
+<a href="Main.dc.html" aria-label="Назад" style="width: 44px; height: 36px; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{startEdit}}" aria-label="Редактировать клиента" style="height: 36px; padding: 0 12px; border: none; border-radius: 12px; background: var(--s1); color: var(--tx); display: flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"></path></svg>Изменить</button>
+</sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px">
+<button onClick="{{cancelEdit}}" style="height: 36px; padding: 0 12px; border: none; border-radius: 12px; background: var(--s1); color: var(--mu); font: inherit; font-size: 13px; cursor: pointer">Отмена</button>
+<button onClick="{{saveEdit}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 12px; background: var(--ink); color: var(--onink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Сохранить</button>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--l1); display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 17px; flex: none">{{ini}}</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">{{d.name}}</span>
+<a href="tel:{{telHref}}" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--tx)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--l2)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg>{{d.phone}}</a>
+<span style="color: var(--mu); font-size: 12px">{{d.note}}</span>
+</sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+<input aria-label="Имя клиента" value="{{d.name}}" onChange="{{chName}}" style="height: 36px; border: none; border-radius: 10px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--l2); color: var(--tx); font: inherit; font-size: 16px; font-weight: 600; padding: 0 10px; outline: none">
+<input aria-label="Телефон" type="tel" value="{{d.phone}}" onChange="{{chPhone}}" placeholder="+7 900 000-00-00" style="height: 34px; border: none; border-radius: 10px; background: var(--s1); box-shadow: inset 0 0 0 1px {{phoneRing}}; color: var(--tx); font: inherit; font-size: 14px; padding: 0 10px; outline: none">
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><span style="color: var(--r); font-size: 12px">{{err}}</span></sc-if>
+<input aria-label="Заметка" value="{{d.note}}" onChange="{{chNote}}" style="height: 32px; border: none; border-radius: 10px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); color: var(--tx); font: inherit; font-size: 12px; padding: 0 10px; outline: none">
+</sc-if>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 6px">
+<sc-for list="{{stages}}" as="st" hint-placeholder-count="5">
+<button onClick="{{st.pick}}" style="border: none; background: transparent; padding: 0; font: inherit; font-size: 11px; text-align: {{st.align}}; color: {{st.color}}; font-weight: {{st.weight}}; cursor: pointer; height: 24px">{{st.name}}</button>
+</sc-for>
+</div>
+<div onPointerDown="{{trDown}}" onPointerMove="{{trMove}}" onPointerUp="{{trUp}}" onPointerCancel="{{trUp}}" style="position: relative; height: 26px; cursor: grab; touch-action: pan-y">
+<span style="position: absolute; left: 6px; right: 6px; top: 12px; height: 1.5px; background: var(--l2); opacity: 0.6"></span>
+<sc-for list="{{stages}}" as="st" hint-placeholder-count="5">
+<span style="position: absolute; top: 8px; left: {{st.dotL}}px; width: 10px; height: 10px; border-radius: 50%; background: var(--ln)"></span>
+</sc-for>
+<div style="position: absolute; inset: 0; filter: url(#gooClient)">
+<span class="sb2" style="position: absolute; top: 7px; left: {{tailL}}px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span>
+<span class="{{headCls}}" style="position: absolute; top: 4px; left: {{headL}}px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transform: {{headSquish}}; transition: transform .25s"></span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="5">
+<div style="grid-column: {{f.span}}; background: {{f.bg}}; box-shadow: {{f.ring}}; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<label for="{{f.id}}" style="color: var(--mu); font-size: 11px">{{f.label}}</label>
+<sc-if value="{{f.view}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 500; color: {{f.color}}">{{f.value}}</span></sc-if>
+<sc-if value="{{f.edit}}" hint-placeholder-val="{{ false }}"><input id="{{f.id}}" value="{{f.value}}" onChange="{{f.change}}" style="border: none; background: transparent; color: var(--tx); font: inherit; font-weight: 500; padding: 0; outline: none; width: 100%"></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="background: color-mix(in srgb, var(--r) 12%, var(--s1)); border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--r)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+<span style="flex: 1; font-size: 13px">Позвонить: обсудить взнос</span>
+<span style="color: var(--r); font-size: 12px">вчера</span>
+</div>
+<span style="color: var(--mu); font-size: 12px">История касаний</span>
+<div style="position: relative; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+<span style="position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1.5px; background: var(--l1)"></span>
+<sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+<span style="position: absolute; left: -20px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--l1); box-sizing: border-box"></span>
+<span>{{h.text}}</span>
+<span style="color: var(--mu); font-size: 11px">{{h.date}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 16px; right: 16px; bottom: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<a href="tel:{{telHref}}" aria-label="Позвонить {{d.name}}" style="height: 64px; border-radius: 18px; background: var(--s1); color: var(--tx); font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg>Звонок</a>
+<button onClick="{{openPicker}}" style="cursor: pointer; height: 64px; border: none; border-radius: 18px; background: var(--s1); color: var(--tx); font: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path></svg>Написать</button>
+<a href="Calc.dc.html" style="height: 64px; border-radius: 18px; background: var(--s1); color: var(--tx); font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg>Расчёт</a>
+<button style="height: 64px; border: none; border-radius: 18px; background: var(--ink); color: var(--onink); font: inherit; font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"></path></svg>PDF</button>
+</div>
+<sc-if value="{{picker}}" hint-placeholder-val="{{ false }}">
+<div class="fade" onClick="{{closePicker}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 5"></div>
+<div class="up" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--bg); border-radius: 28px 28px 0 0; box-shadow: inset 0 1px 0 var(--ln); padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+<span style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--ln)"></span>
+<span style="font-size: 17px; font-weight: 600">Написать: {{d.name}}</span>
+<button onClick="{{openChat}}" style="border: none; border-radius: 18px; background: var(--s1); box-shadow: inset 0 0 0 1.5px var(--l2); color: var(--tx); font: inherit; text-align: left; padding: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: var(--ink); color: var(--onink); display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Telegram</span><span style="font-size: 12px; color: var(--mu)">Чат внутри AXIS · переписка сохраняется в карточке</span></span>
+<span style="color: var(--mu)">›</span>
+</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{openMax}}" style="border: none; border-radius: 18px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); color: var(--tx); font: inherit; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; cursor: pointer; text-align: left">
+<span style="width: 36px; height: 36px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">M</span>
+<span style="font-weight: 600">MAX</span>
+<span style="font-size: 11px; color: var(--mu)">Открыть чат в приложении</span>
+</button>
+<a href="https://wa.me/{{waNum}}" target="_blank" rel="noopener" onClick="{{logWa}}" style="border-radius: 18px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); color: var(--tx); padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+<span style="width: 36px; height: 36px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">W</span>
+<span style="font-weight: 600">WhatsApp</span>
+<span style="font-size: 11px; color: var(--mu)">Открыть чат в приложении</span>
+</a>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><span class="fade" style="font-size: 12px; color: var(--mu); text-align: center">{{toast}}</span></sc-if>
+<button onClick="{{closePicker}}" style="height: 44px; border: none; border-radius: 14px; background: transparent; color: var(--mu); font: inherit; cursor: pointer">Отмена</button>
+</div>
+</sc-if>
+<sc-if value="{{chat}}" hint-placeholder-val="{{ false }}">
+<div class="slidein" style="position: absolute; inset: 0; z-index: 7; background: var(--bg); display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; box-shadow: inset 0 -1px 0 var(--ln)">
+<button onClick="{{closeChat}}" aria-label="Назад к карточке" style="width: 36px; height: 36px; border: none; background: transparent; color: var(--mu); display: flex; align-items: center; cursor: pointer; padding: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--l1); display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 13px; box-sizing: border-box">{{ini}}</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 600">{{d.name}}</span><span style="font-size: 11px; color: var(--mu)">Telegram · была сегодня в 09:12</span></div>
+<a href="tel:{{telHref}}" aria-label="Позвонить" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--tx)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg></a>
+</div>
+<div style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="align-self: center; font-size: 11px; color: var(--mu)">Переписка сохраняется в истории касаний</span>
+<sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
+<div class="msg" style="align-self: {{m.align}}; max-width: 260px; background: {{m.bg}}; color: {{m.color}}; border-radius: {{m.radius}}; padding: 9px 12px; line-height: 1.45; font-size: 14px">{{m.text}}<span style="display: block; text-align: right; font-size: 10px; opacity: 0.7; margin-top: 2px">{{m.time}}</span></div>
+</sc-for>
+</div>
+<div style="padding: 8px 16px 0; display: flex; gap: 6px; overflow-x: auto">
+<sc-for list="{{quick}}" as="q" hint-placeholder-count="3">
+<button onClick="{{q.pick}}" style="flex: none; height: 32px; padding: 0 12px; border: none; border-radius: 16px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); color: var(--tx); font: inherit; font-size: 12px; cursor: pointer">{{q.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasMsgErr}}" hint-placeholder-val="{{ false }}"><span style="padding: 6px 16px 0; font-size: 12px; color: var(--r)">Введите текст сообщения</span></sc-if>
+<div style="padding: 10px 16px 20px; display: flex; gap: 8px; align-items: center">
+<input aria-label="Сообщение" value="{{draftMsg}}" onChange="{{chMsg}}" onKeyDown="{{keyMsg}}" placeholder="Сообщение" style="flex: 1; height: 44px; border: none; border-radius: 22px; background: var(--s1); color: var(--tx); font: inherit; padding: 0 16px; outline: none">
+<button onClick="{{sendMsg}}" aria-label="Отправить" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--ink); color: var(--onink); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path></svg></button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark","section":"Тема"},"palette":{"editor":"enum","options":["blue","emerald","indigo","teal","lilac","graphite"],"default":"blue","section":"Тема"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  ui = {};
+  uiCh = null;
+  uiOnStore = (e) => { if (!e || e.key === 'axis-ui') this.uiRead(); };
+  uiRead = () => { try { this.ui = JSON.parse(localStorage.getItem('axis-ui') || '{}') || {}; this.forceUpdate(); } catch (_) {} };
+  uiSet = (patch) => {
+    this.ui = { ...this.ui, ...patch };
+    try { localStorage.setItem('axis-ui', JSON.stringify(this.ui)); } catch (_) {}
+    try { if (this.uiCh) this.uiCh.postMessage(this.ui); } catch (_) {}
+    this.forceUpdate();
+  };
+  uiMount() { this.uiRead(); window.addEventListener('storage', this.uiOnStore); try { this.uiCh = new BroadcastChannel('axis-ui'); this.uiCh.onmessage = (e) => { this.ui = e.data || {}; this.forceUpdate(); }; } catch (_) {} }
+  uiUnmount() { window.removeEventListener('storage', this.uiOnStore); try { if (this.uiCh) this.uiCh.close(); } catch (_) {} }
+  uiVals() {
+    const t = this.ui.theme;
+    const light = (t && t !== 'tg' ? t : (this.props.theme ?? 'dark')) === 'light';
+    return { themeClass: light ? 'light' : '', palClass: 'pal-' + (this.ui.palette || this.props.palette || 'blue'), isLight: light, isDark: !light, knobL: light ? 3 : 29, knob2L: light ? 7 : 33, themeLabel: light ? 'Включить тёмную тему' : 'Включить светлую тему', toggleTheme: () => this.uiSet({ theme: light ? 'dark' : 'light' }) };
+  }
+  componentDidMount() { this.uiMount(); }
+  componentWillUnmount() { this.uiUnmount(); }
+  state = {
+    stage: 2, sdrag: null, editing: false, err: null, draft: null,
+    picker: false, chat: false, toast: '', draftMsg: '', msgErr: false,
+    messages: [
+      { me: false, text: 'Добрый день! Посмотрела подборку, второй ЖК понравился', time: '28 ноя, 18:40' },
+      { me: true, text: 'Отлично! Посчитаю для него рассрочку и семейную ипотеку и пришлю сравнение', time: '28 ноя, 18:52' },
+      { me: false, text: 'Спасибо, жду. Про взнос обсудим по телефону', time: '28 ноя, 19:05' }
+    ],
+    data: { name: 'Анна Ковалёва', phone: '+7 916 482-17-35', note: 'Семья, 2 детей · из Telegram-канала', budget: 'до 14,5 млн', fee: '', pay: 'до 85 тыс.', type: '2-к, 55–65 м²', loc: 'Новая Москва, МО юго-запад' }
+  };
+  setDraft = (k, v) => this.setState({ draft: { ...this.state.draft, [k]: v }, err: k === 'phone' ? null : this.state.err });
+  saveEdit = () => {
+    const digits = (this.state.draft.phone || '').replace(/\D/g, '');
+    if (digits.length !== 11) { this.setState({ err: 'Проверьте номер: нужно 11 цифр, например +7 916 000-00-00' }); return; }
+    if (!(this.state.draft.name || '').trim()) { this.setState({ err: 'Введите имя клиента' }); return; }
+    this.setState({ data: this.state.draft, editing: false, draft: null, err: null });
+  };
+  sendText = (text) => {
+    const t = (text || '').trim();
+    if (!t) { this.setState({ msgErr: true }); return; }
+    const now = new Date();
+    const time = 'сегодня, ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    this.setState({ messages: [...this.state.messages, { me: true, text: t, time }], draftMsg: '', msgErr: false });
+  };
+  tr = null;
+  trDown = (e) => { const r = e.currentTarget.getBoundingClientRect(); this.tr = { r, sc: r.width / 350 }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.trMove(e); };
+  trMove = (e) => { if (!this.tr) return; this.setState({ sdrag: Math.max(9, Math.min(341, (e.clientX - this.tr.r.left) / this.tr.sc)) }); };
+  trUp = () => {
+    if (!this.tr) return;
+    this.tr = null;
+    const i = Math.max(0, Math.min(4, Math.round(((this.state.sdrag ?? 0) - 6) / (338 / 4))));
+    this.setState({ stage: i, sdrag: null });
+  };
+  renderVals() {
+    const names = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Бронь'];
+    const step = (350 - 12) / 4;
+    const d = this.state.sdrag;
+    const cur = d != null ? Math.max(0, Math.min(4, Math.round((d - 6) / step))) : this.state.stage;
+    const aligns = ['left', 'center', 'center', 'center', 'right'];
+    const ed = this.state.editing;
+    const dd = ed ? this.state.draft : this.state.data;
+    const defs = [['budget', 'Бюджет', 'span 1'], ['fee', 'Взнос', 'span 1'], ['pay', 'Платёж в месяц', 'span 1'], ['type', 'Тип', 'span 1'], ['loc', 'Локация', 'span 2']];
+    return {
+      ...this.uiVals(),
+      editing: ed, viewing: !ed,
+      d: dd,
+      ini: (dd.name || '?').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase(),
+      telHref: (dd.phone || '').replace(/[^\d+]/g, ''),
+      waNum: (dd.phone || '').replace(/\D/g, ''),
+      picker: this.state.picker, chat: this.state.chat,
+      openPicker: () => this.setState({ picker: true, toast: '' }),
+      closePicker: () => this.setState({ picker: false, toast: '' }),
+      openChat: () => this.setState({ picker: false, chat: true }),
+      closeChat: () => this.setState({ chat: false, msgErr: false }),
+      openMax: () => this.setState({ toast: 'Откроется чат с клиентом в MAX. Касание запишется в историю.' }),
+      logWa: () => this.setState({ picker: false }),
+      hasToast: !!this.state.toast, toast: this.state.toast,
+      messages: this.state.messages.map((m) => ({
+        text: m.text, time: m.time,
+        align: m.me ? 'flex-end' : 'flex-start',
+        bg: m.me ? 'var(--ink)' : 'var(--s1)',
+        color: m.me ? 'var(--onink)' : 'var(--tx)',
+        radius: m.me ? '18px 18px 6px 18px' : '18px 18px 18px 6px'
+      })),
+      quick: [
+        { label: 'Отправить расчёт', text: 'Анна, отправляю сравнение: рассрочка 0% и семейная ипотека для выбранного ЖК' },
+        { label: 'PDF подборки', text: 'Прикрепила PDF с подборкой из трёх ЖК под ваш бюджет' },
+        { label: 'Созвонимся?', text: 'Удобно созвониться сегодня, чтобы обсудить взнос?' }
+      ].map((q) => ({ label: q.label, pick: () => this.sendText(q.text) })),
+      draftMsg: this.state.draftMsg,
+      chMsg: (e) => this.setState({ draftMsg: e.target.value, msgErr: false }),
+      keyMsg: (e) => { if (e.key === 'Enter') this.sendText(this.state.draftMsg); },
+      sendMsg: () => this.sendText(this.state.draftMsg),
+      hasMsgErr: this.state.msgErr,
+      startEdit: () => this.setState({ editing: true, draft: { ...this.state.data }, err: null }),
+      cancelEdit: () => this.setState({ editing: false, draft: null, err: null }),
+      saveEdit: this.saveEdit,
+      chName: (e) => this.setDraft('name', e.target.value),
+      chPhone: (e) => this.setDraft('phone', e.target.value),
+      chNote: (e) => this.setDraft('note', e.target.value),
+      hasErr: !!this.state.err, err: this.state.err,
+      phoneRing: this.state.err ? 'var(--r)' : 'var(--l2)',
+      fields: defs.map(([k, label, span]) => {
+        const empty = !(dd[k] || '').trim();
+        const warn = !ed && empty;
+        return {
+          id: 'f-' + k, label, span, edit: ed, view: !ed,
+          value: ed ? (dd[k] || '') : (empty ? 'уточнить' : dd[k]),
+          color: warn ? 'var(--y)' : 'var(--tx)',
+          bg: warn ? 'color-mix(in srgb, var(--y) 12%, var(--s1))' : 'var(--s1)',
+          ring: ed ? 'inset 0 0 0 1px var(--l2)' : 'none',
+          change: (e) => this.setDraft(k, e.target.value)
+        };
+      }),
+      stages: names.map((n, i) => ({
+        name: n, align: aligns[i],
+        color: i === cur ? 'var(--tx)' : 'var(--mu)', weight: i === cur ? 500 : 400,
+        dotL: Math.round(i * step + 1),
+        pick: () => this.setState({ stage: i })
+      })),
+      headL: d != null ? Math.round(d - 9) : Math.round(cur * step - 3),
+      tailL: d != null ? Math.round(d - 6) : Math.round(cur * step),
+      headCls: d != null ? '' : 'sb',
+      headSquish: d != null ? 'scale(1.25, 0.8)' : 'none',
+      trDown: this.trDown, trMove: this.trMove, trUp: this.trUp,
+      history: [
+        { text: 'Отправлен PDF: 3 ЖК, семейная ипотека', date: '28 ноября' },
+        { text: 'Расчёт: рассрочка против ипотеки', date: '27 ноября' },
+        { text: 'Первая встреча, запрос записан голосом', date: '25 ноября' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

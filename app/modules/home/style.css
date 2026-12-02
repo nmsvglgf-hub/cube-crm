@@ -1,0 +1,33 @@
+/* Планшет: дашборд в две колонки (на десктопе вместо этого модуля открывается web-dash) */
+@media (min-width:640px){
+  .screen.home{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+  .screen.home > header{grid-column:1/-1}
+}
+.kpi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--ln)}
+.kpi3 div,.cnt{display:flex;flex-direction:column;gap:2px}
+.kpi3 b{font-size:18px;font-weight:600}
+.kpi3 span,.cnt span{font-size:var(--fs-xs);color:var(--mu)}
+.cnt{flex:1;text-align:center}
+.cnt b{font-size:22px;font-weight:600}
+.seg{display:flex;background:var(--bg);border-radius:var(--radius);padding:2px}
+.seg button{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:transparent;color:var(--mu);font-size:var(--fs-sm);cursor:pointer;transition:background var(--normal),color var(--normal)}
+.seg button.on{background:var(--s2);color:var(--tx)}
+.hc{position:relative;height:112px;display:flex;align-items:flex-end;gap:8px;padding-top:16px}
+.hc-goal{position:absolute;left:0;right:0;border-top:1px dashed var(--l1)}
+.hb{flex:1;height:100%;border:none;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.hb-v{font-size:var(--fs-xs);font-weight:600}
+.hb-b{width:100%;max-width:30px;border-radius:var(--radius-sm) var(--radius-sm) 2px 2px}
+.hc-l{display:flex;gap:8px}
+.hc-l span{flex:1;text-align:center;font-size:var(--fs-xs)}
+.fn{display:flex;align-items:center;gap:10px}
+.fn b{width:20px;text-align:right;font-weight:600}
+.fn-t{flex:1;height:20px;background:var(--bg);border-radius:var(--radius-sm);overflow:hidden}
+.fn-t span{display:block;height:100%;border-radius:var(--radius-sm);transform-origin:0 50%;animation:grow-x var(--slow) var(--ease) 120ms both}
+.sl{position:relative;height:6px;background:var(--bg);border-radius:var(--radius-sm)}
+.sl span{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-sm)}
+.sl i{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--l1)}
+.tl{position:relative;height:28px}
+.tl::before{content:'';position:absolute;left:0;right:0;top:13px;height:2px;background:var(--ln);border-radius:var(--radius-sm)}
+.tl-now{position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;background:var(--l2)}
+.tl-m{position:absolute;top:9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--bg);border:2px solid}
+.sl span{transform-origin:0 50%;animation:grow-x var(--slow) var(--ease) 160ms both}

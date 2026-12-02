@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cube CRM — карта экранов</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<!--
+  Карта экранов (интеллект-карта): все окна приложения живыми, а между ними — связи от каждого элемента.
+  Связи не рисуются вручную: каждый экран открыт в рамке, и датчик core/map-probe.js сообщает,
+  где на нём ссылки и кнопки и куда они ведут. Поменяли код — нажмите «Обновить», карта перестроится.
+  Новый экран: добавить строку в NODES ниже.
+-->
+<style>
+:root{--bg:#111115;--s1:#1A1A20;--s2:#24242C;--ln:#3F3F46;--tx:#fff;--mu:#A1A1AA;--ink:#7C3AED;--back:#71717A;--task:#FBBF24;--tel:#4ADE80;--menu:#60A5FA;--ease:cubic-bezier(.22,1,.36,1)}
+@media (prefers-color-scheme:light){:root{--bg:#FAFAFC;--s1:#fff;--s2:#F4F4F5;--ln:#D4D4D8;--tx:#000;--mu:#52525B;--back:#A1A1AA;--task:#B45309;--tel:#15803D;--menu:#1D4ED8}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{position:fixed;inset:0 0 auto;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;background:var(--bg);box-shadow:inset 0 -1px 0 var(--ln)}
+.bar b{font-weight:600}
+.bar .hint{color:var(--mu);font-size:12px;flex:1 1 260px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mu)}
+.legend label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.legend i{width:18px;height:0;border-top:2px solid}
+.tools{display:flex;gap:6px}
+.tools button{height:32px;padding:0 12px;border:none;border-radius:8px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln)}
+.tools button:hover{background:var(--s2)}
+#vp{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;background-image:radial-gradient(var(--ln) 1px,transparent 1px);background-size:24px 24px}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke-width:2;transition:opacity .2s}
+#edges .e-back{stroke-dasharray:6 5}
+#edges .e-menu{stroke-width:1.5}
+#edges circle{pointer-events:auto;cursor:pointer;stroke:var(--bg);stroke-width:2}
+#edges circle:hover{r:8}
+#edges .el-box{fill:none;stroke-width:2;rx:6}
+.focus #edges path:not(.hi),.focus #edges circle:not(.hi){opacity:.07}
+.focus .node:not(.hi){opacity:.35}
+.off-back .e-back,.off-menu .e-menu,.off-task .e-task,.off-tel .e-tel,.off-nav .e-nav{display:none}
+.node{position:absolute;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);transition:opacity .2s,box-shadow .2s}
+.node.hi{box-shadow:inset 0 0 0 2px var(--ink)}
+.node header{height:44px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;cursor:move;user-select:none}
+.node header b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node header span{color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip{overflow:hidden;border-radius:0 0 12px 12px;position:relative}
+.clip iframe{border:0;transform-origin:0 0;pointer-events:none;background:var(--bg);display:block}
+.clip .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:12px}
+.list{padding:0 12px 10px}
+.list div{height:28px;display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.list small{color:var(--mu)}
+.ext{padding:4px 12px 14px;color:var(--mu);font-size:12px}
+#tip{position:fixed;z-index:20;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--ln);font-size:12px;max-width:320px;display:none}
+#panel{position:fixed;right:12px;top:72px;bottom:12px;z-index:15;width:min(340px,calc(100% - 24px));overflow:auto;padding:16px;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);display:flex;flex-direction:column;gap:10px}
+#panel[hidden]{display:none}
+#panel h2{margin:0;font-size:16px}
+#panel code{color:var(--mu);font-size:12px}
+#panel h3{margin:8px 0 0;font-size:12px;color:var(--mu);font-weight:500}
+#panel button.row{display:flex;gap:8px;align-items:center;text-align:left;width:100%;padding:8px;border:none;border-radius:8px;background:var(--bg)}
+#panel button.row:hover{background:var(--s2)}
+#panel .row i{width:10px;height:10px;border-radius:50%;flex:none}
+#panel .row span{flex:1;min-width:0}
+#panel .row small{color:var(--mu)}
+#panel a.open{display:inline-flex;align-items:center;justify-content:center;height:40px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500}
+.x{position:absolute;right:10px;top:10px;width:32px;height:32px;border:none;border-radius:50%;background:var(--bg)}
+</style>
+</head>
+<body data-app="index.html">
+<div id="vp"><div id="world"><svg id="edges" width="1" height="1"></svg></div></div>
+<header class="bar">
+  <b>cube CRM · карта экранов</b>
+  <span class="hint">Наведите на экран — подсветятся его связи. Точка — элемент: наведите, чтобы увидеть, куда ведёт, нажмите — перелёт к цели. Двигать: перетаскивание фона, экран — за заголовок. Масштаб: колесо с Ctrl или щипок.</span>
+  <div class="legend" id="legend"></div>
+  <div class="tools"><button id="fit">Вписать всё</button><button id="reload">Обновить</button><button id="reset">Сбросить раскладку</button></div>
+</header>
+<aside id="panel" hidden></aside>
+<div id="tip"></div>
+
+<script>
+'use strict';
+const APP = document.body.dataset.app;
+const PHONE = 390, WIDE = 1280;
+const S_PHONE = 0.55, S_WIDE = 0.3, HEAD = 44, COLW = 560, GAP = 70;
+
+// Экраны карты. col — колонка раскладки (слева направо по ходу работы агента).
+const NODES = [
+  { id: 'shell', title: 'Навигация', note: 'core/shell.js — нижнее меню, капля «+», боковое меню', kind: 'list', col: 0 },
+  { id: 'home', title: 'Главная · телефон', route: '#/home', folder: 'modules/home', col: 0 },
+  { id: 'web-dash', title: 'Главная · десктоп', route: '#/web-dash', folder: 'modules/web-dash', w: WIDE, col: 0 },
+  { id: 'day-plan', title: 'План дня', route: '#/day-plan', folder: 'modules/day-plan', col: 1 },
+  { id: 'notifications', title: 'Уведомления', route: '#/notifications', folder: 'modules/notifications', col: 1 },
+  { id: 'clients', title: 'Клиенты', route: '#/clients', folder: 'modules/clients', col: 1 },
+  { id: 'offers', title: 'Условия', route: '#/offers', folder: 'modules/offers', col: 1 },
+  { id: 'task', title: 'Окно «Новая задача»', route: '#/day-plan', open: 'task', client: 'a', folder: 'core/task-sheet.js', col: 2 },
+  { id: 'client', title: 'Карточка клиента', route: '#/client?id=a', folder: 'modules/client', col: 2 },
+  { id: 'client-new', title: 'Новый клиент', route: '#/client?new=1', folder: 'modules/client', col: 2 },
+  { id: 'kanban', title: 'Воронка (канбан)', route: '#/kanban', folder: 'modules/kanban', w: WIDE, col: 3 },
+  { id: 'table', title: 'Таблица клиентов', route: '#/table', folder: 'modules/table', w: WIDE, col: 3 },
+  { id: 'calc', title: 'Расчёт покупки', route: '#/calc', folder: 'modules/calc', col: 4 },
+  { id: 'profile', title: 'Профиль', route: '#/profile', folder: 'modules/profile', col: 4 },
+  { id: 'settings', title: 'Настройки', route: '#/settings', folder: 'modules/settings', col: 4 },
+  { id: 'objects', title: 'Объекты', route: '#/objects', folder: 'modules/objects', w: WIDE, col: 5 },
+  { id: 'object', title: 'Карточка объекта', route: '#/object?id=o1', folder: 'modules/object', w: WIDE, col: 5 },
+  { id: 'object-new', title: 'Новый объект (пошагово)', route: '#/object-new', folder: 'modules/object-new', col: 6 },
+  { id: 'integrations', title: 'Интеграции', route: '#/integrations', folder: 'modules/integrations', col: 6 },
+  { id: 'login', title: 'Вход и регистрация', route: '#/login', folder: 'modules/login', col: 7 },
+  { id: 'tel', title: 'Звонок', note: 'Открывает набор номера в телефоне', kind: 'ext', col: 7 }
+];
+const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
+const KINDS = { nav: ['Переход', 'var(--ink)'], back: ['Назад', 'var(--back)'], task: ['Новая задача', 'var(--task)'], tel: ['Звонок', 'var(--tel)'], menu: ['Меню', 'var(--menu)'] };
+
+const info = {};      // id → { links, h, shell }
+let shell = [];
+let view = { x: 40, y: 90, k: 0.6 };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('cube-map-pos')) || {}; } catch {}
+
+const vp = document.getElementById('vp'), world = document.getElementById('world'), svg = document.getElementById('edges');
+const tip = document.getElementById('tip'), panel = document.getElementById('panel');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// Куда ведёт ссылка → id экрана на карте
+function resolve(to) {
+  if (!to) return null;
+  if (to === 'task') return 'task';
+  if (to.startsWith('tel:')) return 'tel';
+  const [path, qs = ''] = to.replace(/^#\/?/, '').split('?');
+  if (path === 'client') return new URLSearchParams(qs).has('new') ? 'client-new' : 'client';
+  return byId[path] ? path : null;
+}
+const kindOf = (l, to) => to === 'task' ? 'task' : to === 'tel' ? 'tel' : /назад/i.test(l.label) ? 'back' : 'nav';
+
+// ---------- экраны ----------
+function scaleOf(n) { return n.w === WIDE ? S_WIDE : S_PHONE; }
+function frameH(n) { return info[n.id]?.h || (n.w === WIDE ? 800 : 844); }
+function size(n) {
+  if (n.kind === 'list') return { w: 300, h: HEAD + Math.max(1, shell.length) * 28 + 10 };
+  if (n.kind === 'ext') return { w: 220, h: HEAD + 40 };
+  const s = scaleOf(n);
+  return { w: (n.w || PHONE) * s, h: HEAD + frameH(n) * s };
+}
+
+function build() {
+  for (const n of NODES) {
+    const el = document.createElement('div');
+    el.className = 'node';
+    el.dataset.id = n.id;
+    el.innerHTML = `<header><b>${esc(n.title)}</b><span>${esc(n.folder ? 'app/' + n.folder : n.note)}</span></header>`;
+    if (n.kind === 'list') el.insertAdjacentHTML('beforeend', '<div class="list"></div>');
+    else if (n.kind === 'ext') el.insertAdjacentHTML('beforeend', `<div class="ext">${esc(n.note)}</div>`);
+    else {
+      const q = new URLSearchParams({ node: n.id });
+      if (n.open) q.set('open', n.open);
+      if (n.client) q.set('client', n.client);
+      el.insertAdjacentHTML('beforeend', `<div class="clip"><iframe name="cube-map:${q}" title="${esc(n.title)}" loading="eager" src="${APP}${n.route}" width="${n.w || PHONE}" height="${frameH(n)}" style="transform:scale(${scaleOf(n)})"></iframe><div class="wait">Загрузка…</div></div>`);
+    }
+    n.el = el;
+    world.appendChild(el);
+  }
+  layout();
+}
+
+// Раскладка по колонкам; передвинутые вручную экраны остаются на месте
+function layout() {
+  const colY = {};
+  for (const n of NODES) {
+    const sz = size(n);
+    const y = colY[n.col] ?? 0;
+    colY[n.col] = y + sz.h + GAP;
+    const p = saved[n.id] || { x: n.col * COLW, y };
+    Object.assign(n, { x: p.x, y: p.y, ww: sz.w, hh: sz.h });
+    Object.assign(n.el.style, { left: n.x + 'px', top: n.y + 'px', width: sz.w + 'px', height: sz.h + 'px' });
+    const clip = n.el.querySelector('.clip');
+    if (clip) { clip.style.height = (sz.h - HEAD) + 'px'; clip.firstElementChild.height = frameH(n); }
+  }
+  if (shell.length) byId.shell.el.querySelector('.list').innerHTML = shell.map((s) => `<div><small>${esc(s.place)}</small>${esc(s.label)}</div>`).join('');
+  drawEdges();
+}
+
+// ---------- связи ----------
+let edges = [];
+function collect() {
+  edges = [];
+  for (const n of NODES) {
+    const d = info[n.id];
+    if (!d) continue;
+    const s = scaleOf(n);
+    const seen = new Set();
+    for (const l of d.links) {
+      const to = resolve(l.to);
+      if (!to || to === n.id || !byId[to]) continue;
+      const key = to + '|' + Math.round(l.x) + '|' + Math.round(l.y);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push({ from: n.id, to, label: l.label, kind: kindOf(l, to), fx: n.x + (l.x + l.w / 2) * s, fy: n.y + HEAD + (l.y + l.h / 2) * s, box: { x: n.x + l.x * s, y: n.y + HEAD + l.y * s, w: l.w * s, h: l.h * s } });
+    }
+  }
+  const sh = byId.shell;
+  shell.forEach((s, i) => {
+    const to = resolve(s.to);
+    if (to) edges.push({ from: 'shell', to, label: `${s.place}: ${s.label}`, kind: 'menu', fx: sh.x + sh.ww, fy: sh.y + HEAD + i * 28 + 14 });
+  });
+}
+
+function drawEdges() {
+  collect();
+  let out = '<defs>' + Object.entries(KINDS).map(([k, [, c]]) => `<marker id="m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}" stroke="none"/></marker>`).join('') + '</defs>';
+  edges.forEach((e, i) => {
+    const t = byId[e.to];
+    const right = t.x + t.ww / 2 > e.fx;
+    const tx = right ? t.x : t.x + t.ww, ty = t.y + HEAD / 2;
+    const dx = Math.max(60, Math.abs(tx - e.fx) / 2) * (right ? 1 : -1);
+    const c = KINDS[e.kind][1];
+    out += `<path class="e-${e.kind}" data-i="${i}" d="M${e.fx} ${e.fy}C${e.fx + dx} ${e.fy},${tx - dx} ${ty},${tx} ${ty}" stroke="${c}" marker-end="url(#m-${e.kind})"/>`;
+  });
+  edges.forEach((e, i) => { if (e.kind !== 'menu') out += `<circle class="e-${e.kind}" data-i="${i}" cx="${e.fx}" cy="${e.fy}" r="5" fill="${KINDS[e.kind][1]}"/>`; });
+  out += '<rect class="el-box" data-box style="display:none"/>';
+  svg.innerHTML = out;
+  applyFocus();
+}
+
+// ---------- подсветка ----------
+let pinned = null, hovered = null;
+function applyFocus() {
+  const id = hovered || pinned;
+  world.classList.toggle('focus', !!id);
+  const linked = new Set([id]);
+  svg.querySelectorAll('[data-i]').forEach((p) => {
+    const e = edges[p.dataset.i];
+    const on = !!id && (e.from === id || e.to === id);
+    p.classList.toggle('hi', on);
+    if (on) { linked.add(e.from); linked.add(e.to); }
+  });
+  NODES.forEach((n) => n.el.classList.toggle('hi', !!id && linked.has(n.id)));
+}
+
+function showPanel(id) {
+  const n = byId[id];
+  pinned = id;
+  applyFocus();
+  const out = edges.filter((e) => e.from === id), inc = edges.filter((e) => e.to === id);
+  const row = (e, other) => `<button class="row" data-go="${other}"><i style="background:${KINDS[e.kind][1]}"></i><span>${esc(e.label)}<br><small>${e.from === id ? '→ ' : '← '}${esc(byId[other].title)}</small></span></button>`;
+  panel.innerHTML = `<button class="x" data-close aria-label="Закрыть">×</button><h2>${esc(n.title)}</h2>
+    <code>${esc(n.folder ? 'app/' + n.folder + '/' : n.note)}</code>
+    ${n.route ? `<a class="open" href="${APP}${n.route}" target="_blank" rel="noopener">Открыть экран</a>` : ''}
+    <h3>Отсюда ведёт · ${out.length}</h3>${out.map((e) => row(e, e.to)).join('') || '<small>Нет переходов</small>'}
+    <h3>Сюда ведёт · ${inc.length}</h3>${inc.map((e) => row(e, e.from)).join('') || '<small>Нет входов</small>'}`;
+  panel.style.top = document.querySelector('.bar').offsetHeight + 12 + 'px';
+  panel.hidden = false;
+}
+panel.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) { panel.hidden = true; pinned = null; applyFocus(); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) { flyTo(g.dataset.go); showPanel(g.dataset.go); }
+});
+
+// ---------- вид: сдвиг и масштаб ----------
+function apply() { world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`; }
+function zoomAt(f, cx, cy) {
+  const k = Math.min(2.5, Math.max(0.08, view.k * f));
+  view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; apply();
+}
+function fit() {
+  const xs = NODES.map((n) => n.x), ys = NODES.map((n) => n.y);
+  const x1 = Math.min(...xs), y1 = Math.min(...ys);
+  const x2 = Math.max(...NODES.map((n) => n.x + n.ww)), y2 = Math.max(...NODES.map((n) => n.y + n.hh));
+  const top = document.querySelector('.bar').offsetHeight + 16;
+  const k = Math.min((innerWidth - 40) / (x2 - x1), (innerHeight - top - 20) / (y2 - y1), 1);
+  view = { k, x: 20 - x1 * k + ((innerWidth - 40) - (x2 - x1) * k) / 2, y: top - y1 * k }; apply();
+}
+function flyTo(id) {
+  const n = byId[id];
+  const k = Math.max(view.k, 0.7);
+  world.style.transition = 'transform .5s var(--ease)';
+  view = { k, x: innerWidth / 2 - (n.x + n.ww / 2) * k, y: document.querySelector('.bar').offsetHeight + 20 - n.y * k };
+  apply();
+  setTimeout(() => (world.style.transition = ''), 520);
+}
+
+vp.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+  else { view.x -= e.deltaX; view.y -= e.deltaY; apply(); }
+}, { passive: false });
+
+let drag = null;
+vp.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('circle')) return;
+  const head = e.target.closest('.node header');
+  drag = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, node: head ? byId[head.parentNode.dataset.id] : null, moved: false };
+  if (drag.node) Object.assign(drag, { nx: drag.node.x, ny: drag.node.y });
+  vp.setPointerCapture(e.pointerId);
+  vp.classList.add('drag');
+});
+vp.addEventListener('pointermove', (e) => {
+  if (!drag) return hover(e);
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  if (drag.node) {
+    saved[drag.node.id] = { x: drag.nx + dx / view.k, y: drag.ny + dy / view.k };
+    layout();
+  } else { view.x = drag.vx + dx; view.y = drag.vy + dy; apply(); }
+});
+vp.addEventListener('pointerup', (e) => {
+  vp.classList.remove('drag');
+  if (drag?.node && drag.moved) try { localStorage.setItem('cube-map-pos', JSON.stringify(saved)); } catch {}
+  if (drag && !drag.moved) {
+    const nodeEl = e.target.closest('.node');
+    if (nodeEl) showPanel(nodeEl.dataset.id);
+    else { pinned = null; panel.hidden = true; applyFocus(); }
+  }
+  drag = null;
+});
+
+// Наведение: на экран — его связи; на точку — подсказка и рамка вокруг элемента
+function hover(e) {
+  const dot = e.target.closest('circle');
+  const box = svg.querySelector('[data-box]');
+  if (dot) {
+    const ed = edges[dot.dataset.i];
+    tip.innerHTML = `«${esc(ed.label)}» <span style="color:var(--mu)">→ ${esc(byId[ed.to].title)}</span>`;
+    Object.assign(tip.style, { display: 'block', left: e.clientX + 14 + 'px', top: e.clientY + 14 + 'px' });
+    if (ed.box) { Object.assign(box.style, { display: '' }); box.setAttribute('x', ed.box.x - 2); box.setAttribute('y', ed.box.y - 2); box.setAttribute('width', ed.box.w + 4); box.setAttribute('height', ed.box.h + 4); box.setAttribute('stroke', KINDS[ed.kind][1]); }
+  } else { tip.style.display = 'none'; box && (box.style.display = 'none'); }
+  const id = dot ? edges[dot.dataset.i].from : e.target.closest('.node')?.dataset.id || null;
+  if (id !== hovered) { hovered = id; applyFocus(); }
+}
+vp.addEventListener('pointerleave', () => { hovered = null; tip.style.display = 'none'; applyFocus(); });
+svg.addEventListener('click', (e) => {
+  const dot = e.target.closest('circle');
+  if (!dot) return;
+  const ed = edges[dot.dataset.i];
+  flyTo(ed.to); showPanel(ed.to);
+});
+
+// ---------- данные от экранов ----------
+let redraw = null;
+addEventListener('message', (e) => {
+  const d = e.data;
+  if (d?.type !== 'cube-map' || !byId[d.node]) return;
+  info[d.node] = { links: d.links, h: Math.min(3200, Math.max(d.node === 'task' ? 844 : 0, d.h)) };
+  if (d.shell?.length && !shell.length) shell = d.shell;
+  byId[d.node].el.querySelector('.wait')?.remove();
+  clearTimeout(redraw);
+  redraw = setTimeout(layout, 120);
+});
+
+// ---------- панель ----------
+const legend = document.getElementById('legend');
+legend.innerHTML = Object.entries(KINDS).map(([k, [l, c]]) => `<label><input type="checkbox" data-k="${k}" checked><i style="border-color:${c}${k === 'back' ? ';border-top-style:dashed' : ''}"></i>${l}</label>`).join('');
+legend.addEventListener('change', (e) => world.classList.toggle('off-' + e.target.dataset.k, !e.target.checked));
+document.getElementById('fit').onclick = fit;
+document.getElementById('reset').onclick = () => { saved = {}; try { localStorage.removeItem('cube-map-pos'); } catch {} layout(); fit(); };
+document.getElementById('reload').onclick = () => NODES.forEach((n) => { const f = n.el.querySelector('iframe'); if (f) f.src = f.src; });
+
+build();
+fit();
+</script>
+</body>
+</html>

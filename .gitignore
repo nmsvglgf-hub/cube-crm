@@ -1,0 +1,20 @@
+# База и ключ шифрования — только на машине, где запущен сервер. Никогда не коммитить.
+server/.data/
+*.key
+.env
+.env.*
+!.env.example
+
+# Сборка — собирается командой node tools/build-single.mjs
+dist/
+
+# Служебное
+.DS_Store
+node_modules/
+.claude/settings.local.json
+
+# Временные материалы дизайна (эскизы раундов, снимки проверок)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/config.local.json

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Главный экран — дашборд</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./axis.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.tap{box-shadow:inset 0 0 0 1px var(--ln);cursor:pointer;transition:transform .25s cubic-bezier(.5,1.6,.4,1),box-shadow .2s}
+.tap:hover{box-shadow:inset 0 0 0 1.5px var(--l1)}
+.tap:active{transform:scale(.98)}
+.card{box-shadow:inset 0 0 0 1px var(--ln)}
+.blob{transition:left .32s cubic-bezier(.5,1.6,.4,1)}
+.blob2{transition:left .6s cubic-bezier(.5,1.6,.4,1)}
+.bar{transition:height .5s cubic-bezier(.5,1.5,.4,1),background .2s}
+.drop{transition:transform .45s cubic-bezier(.5,1.6,.4,1),opacity .3s}
+.sheet{transition:height .4s cubic-bezier(.5,1.4,.4,1)}
+.offer{animation:offer .45s cubic-bezier(.5,1.5,.4,1)}
+@keyframes offer{0%{opacity:0;transform:translateX(16px)}100%{opacity:1;transform:none}}
+.wv{animation:wv .9s ease-in-out infinite}
+.wv:nth-child(2){animation-delay:.12s}.wv:nth-child(3){animation-delay:.24s}.wv:nth-child(4){animation-delay:.36s}.wv:nth-child(5){animation-delay:.48s}.wv:nth-child(6){animation-delay:.6s}.wv:nth-child(7){animation-delay:.72s}
+@keyframes wv{0%,100%{transform:scale(1)}50%{transform:scale(2.6)}}
+@media (prefers-reduced-motion:reduce){.tap,.blob,.blob2,.bar,.drop,.sheet{transition:none}.wv,.offer{animation:none}}
+</style>
+</helmet>
+<div class="th {{themeClass}} {{palClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--tx); font-family: var(--font); font-size: 14px; box-sizing: border-box">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><filter id="gooMain"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"></feGaussianBlur><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -8" result="g"></feColorMatrix><feComposite in="SourceGraphic" in2="g" operator="atop"></feComposite></filter><filter id="gooDots"><feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="b"></feGaussianBlur><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -8" result="g"></feColorMatrix><feComposite in="SourceGraphic" in2="g" operator="atop"></feComposite></filter></defs></svg>
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 24px 16px 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 4px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><img src="/_blob/1d6ee3dc0f6f689dc2c00f85722ed4c7" alt="AXIS" style="width: 120px; height: auto; display: block"></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><img src="/_blob/14eacb033615505b6ce48f0b75a58f8f" alt="AXIS" style="width: 120px; height: auto; display: block"></sc-if>
+<span style="color: var(--mu); font-size: 12px">Ср, 2 декабря · Москва и МО</span>
+</div>
+<button onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="width: 60px; height: 34px; border-radius: 17px; border: none; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); position: relative; padding: 0; cursor: pointer; flex: none">
+<span style="position: absolute; inset: 0; filter: url(#gooDots)"><span class="blob2" style="position: absolute; top: 7px; left: {{knob2L}}px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink)"></span><span class="blob" style="position: absolute; top: 3px; left: {{knobL}}px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink)"></span></span>
+<span class="blob" style="position: absolute; top: 3px; left: {{knobL}}px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--onink)">
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"></path></svg></sc-if>
+</span>
+</button>
+<button aria-label="Уведомления: 3 новых" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--s1); color: var(--tx); position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg><span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); border: 2px solid var(--s1)"></span></button>
+<a class="tap" href="Profile.dc.html" aria-label="Личный профиль" style="width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--l1); display: flex; align-items: center; justify-content: center; font-weight: 500; box-sizing: border-box; flex: none">Я</a>
+</div>
+
+<div class="card" style="background: var(--s1); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="color: var(--mu); font-size: 12px">Комиссия в работе</span>
+<span style="font-size: 30px; font-weight: 600; letter-spacing: -0.02em">1,2 млн ₽</span>
+<span style="font-size: 12px; color: var(--g)">+14% за неделю</span>
+</div>
+<svg width="130" height="56" viewBox="0 0 130 56" aria-hidden="true">
+<polyline points="{{sparkArea}}" fill="var(--l2)" fill-opacity="0.12" stroke="none"></polyline>
+<polyline points="{{spark}}" fill="none" stroke="var(--l2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="{{sparkX}}" cy="{{sparkY}}" r="3.5" fill="var(--l2)"></circle>
+</svg>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--ln)">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 600">13</span><span style="font-size: 11px; color: var(--mu)">клиентов в работе</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 600">18%</span><span style="font-size: 11px; color: var(--mu)">лид → бронь, 90 дн.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 600">11 дн.</span><span style="font-size: 11px; color: var(--mu)">средний цикл до брони</span></div>
+</div>
+</div>
+
+<a class="tap" href="DayPlan.dc.html" style="display: flex; flex-direction: column; gap: 12px; background: var(--s1); border-radius: 20px; padding: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: var(--mu)">Сегодня</span><span style="font-weight: 500">План дня ›</span></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--ln)" stroke-width="3"></circle><circle cx="30" cy="30" r="26" fill="none" stroke="var(--l2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="109" transform="rotate(-90 30 30)"></circle><text x="30" y="35" text-anchor="middle" font-size="14" font-weight="600" fill="var(--tx)">2/6</text></svg>
+<div style="flex: 1; text-align: center"><div style="font-size: 22px; font-weight: 600; color: var(--r)">1</div><div style="font-size: 11px; color: var(--mu)">просрочено</div></div>
+<div style="flex: 1; text-align: center"><div style="font-size: 22px; font-weight: 600">3</div><div style="font-size: 11px; color: var(--mu)">по времени</div></div>
+<div style="flex: 1; text-align: center"><div style="font-size: 22px; font-weight: 600; color: var(--y)">2</div><div style="font-size: 11px; color: var(--mu)">тишина</div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ln); font-size: 13px">
+<span style="color: var(--l2); font-weight: 600">10:00</span>
+<span style="flex: 1">Договор Игорю П.</span>
+<span style="color: var(--mu); font-size: 12px">через 1 ч 30 мин</span>
+</div>
+</a>
+
+<div class="card" style="background: var(--s1); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="color: var(--mu); font-size: 12px">Касания клиентов</span>
+<span style="font-size: 13px">{{actSummary}}</span>
+</div>
+<div style="display: flex; background: var(--bg); border-radius: 10px; padding: 2px">
+<button onClick="{{setWeek}}" style="height: 28px; padding: 0 10px; border: none; border-radius: 8px; background: {{weekBg}}; color: {{weekColor}}; font: inherit; font-size: 12px; cursor: pointer">Неделя</button>
+<button onClick="{{setMonth}}" style="height: 28px; padding: 0 10px; border: none; border-radius: 8px; background: {{monthBg}}; color: {{monthColor}}; font: inherit; font-size: 12px; cursor: pointer">Месяц</button>
+</div>
+</div>
+<div style="position: relative; height: 112px; display: flex; align-items: flex-end; gap: 8px; padding-top: 16px">
+<span style="position: absolute; left: 0; right: 0; bottom: {{goalPx}}px; height: 0; border-top: 1px dashed var(--l1)"></span>
+<span style="position: absolute; right: 0; bottom: {{goalLabelPx}}px; font-size: 10px; color: var(--mu)">{{goalLabel}}</span>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="7">
+<button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="flex: 1; height: 100%; border: none; background: transparent; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; cursor: pointer; position: relative">
+<span style="font-size: 11px; font-weight: 600; color: var(--tx); opacity: {{b.valOp}}">{{b.v}}</span>
+<span class="bar" style="width: 100%; max-width: 30px; height: {{b.h}}px; border-radius: 8px 8px 4px 4px; background: {{b.bg}}; box-shadow: {{b.ring}}"></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="7"><span style="flex: 1; text-align: center; font-size: 10px; color: {{b.labelColor}}">{{b.label}}</span></sc-for>
+</div>
+</div>
+
+<a class="tap" href="Kanban.dc.html" style="display: flex; flex-direction: column; gap: 10px; background: var(--s1); border-radius: 20px; padding: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: var(--mu)">Воронка · 13 клиентов</span><span style="font-weight: 500">Канбан ›</span></div>
+<sc-for list="{{funnel}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 56px; font-size: 12px; color: var(--mu)">{{f.name}}</span>
+<div style="flex: 1; height: 20px; background: var(--bg); border-radius: 6px; overflow: hidden"><span style="display: block; height: 100%; width: {{f.pct}}%; background: {{f.bg}}; border-radius: 6px"></span></div>
+<span style="width: 20px; text-align: right; font-size: 13px; font-weight: 600">{{f.n}}</span>
+<span style="width: 70px; text-align: right; font-size: 11px; color: var(--mu)">{{f.sum}}</span>
+</div>
+</sc-for>
+</a>
+
+<div class="card" style="background: var(--s1); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: var(--mu)">Без касания · порог 14 дней</span><span style="color: var(--mu)">дни</span></div>
+<sc-for list="{{silence}}" as="c" hint-placeholder-count="3">
+<a href="Client.dc.html" style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{c.name}}</span><span style="color: {{c.color}}; font-weight: 600">{{c.days}}</span></div>
+<div style="position: relative; height: 6px; background: var(--bg); border-radius: 3px">
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{c.pct}}%; background: {{c.color}}; border-radius: 3px"></span>
+<span style="position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1.5px; background: var(--l1)"></span>
+</div>
+<span style="font-size: 11px; color: var(--mu)">{{c.hint}}</span>
+</a>
+</sc-for>
+</div>
+
+<div class="card" style="background: var(--s1); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: var(--mu)">Ближайшие сроки · 14 дней</span><span style="color: var(--mu)">2–16 дек</span></div>
+<div style="position: relative; height: 28px">
+<span style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; border-radius: 1px; background: var(--ln)"></span>
+<span style="position: absolute; left: 0; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--l2)"></span>
+<sc-for list="{{deadlines}}" as="d" hint-placeholder-count="4">
+<span style="position: absolute; left: {{d.x}}%; top: 9px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bg); border: 2px solid {{d.color}}; box-sizing: border-box"></span>
+</sc-for>
+</div>
+<sc-for list="{{deadlines}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+<span style="width: 44px; font-size: 12px; font-weight: 600; color: {{d.color}}">{{d.date}}</span>
+<span style="flex: 1">{{d.text}}</span>
+<span style="font-size: 11px; color: var(--mu)">{{d.left}}</span>
+</div>
+</sc-for>
+</div>
+
+<div class="tap" onPointerDown="{{ofDown}}" onPointerUp="{{ofUp}}" style="background: var(--s1); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y">
+<div style="display: flex; justify-content: space-between; align-items: center; color: var(--mu); font-size: 12px">
+<span>Новые условия для ваших клиентов</span>
+<div style="position: relative; width: 40px; height: 12px">
+<div style="position: absolute; inset: 0; filter: url(#gooDots)">
+<span style="position: absolute; left: 4px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ln)"></span>
+<span style="position: absolute; left: 30px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ln)"></span>
+<span class="blob2" style="position: absolute; top: 3px; left: {{dotTailL}}px; width: 6px; height: 6px; border-radius: 50%; background: var(--tx)"></span>
+<span class="blob" style="position: absolute; top: 2px; left: {{dotL}}px; width: 8px; height: 8px; border-radius: 50%; background: var(--tx)"></span>
+</div>
+</div>
+</div>
+<sc-for list="{{offers}}" as="o" hint-placeholder-count="1">
+<div class="offer" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--l2)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"></path><circle cx="7.5" cy="8.5" r="1.2"></circle></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+<span style="font-weight: 500">{{o.title}}</span>
+<span style="font-size: 12px; color: var(--mu)">{{o.meta}}</span>
+<span style="font-size: 12px">Подходит: {{o.clients}}</span>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: var(--ink); color: var(--onink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Расчёт</button>
+<button style="height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: var(--s2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer">Черновик сообщения</button>
+<span style="flex: 1"></span>
+<button onClick="{{nextOffer}}" aria-label="Следующее условие" style="width: 36px; height: 36px; border: none; border-radius: 10px; background: var(--s2); color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div class="sheet" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{sheetH}}px; background: var(--bg); border-top: 1px solid var(--ln); border-radius: 28px 28px 0 0; overflow: hidden; z-index: 3">
+<div style="padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<span style="color: var(--mu); font-size: 13px">{{recLabel}}</span>
+<sc-if value="{{listening}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; height: 44px; align-items: center; filter: url(#gooMain)">
+<span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span><span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span><span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span><span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span><span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span><span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span><span class="wv" style="width: 12px; height: 12px; border-radius: 50%; background: var(--ink)"></span>
+</div>
+</sc-if>
+<sc-if value="{{recDone}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: stretch; background: var(--s1); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 500">Новый клиент: Сергей</span>
+<span style="font-size: 12px; color: var(--mu)">2-к, до 12 млн, Мытищи · задача: позвонить завтра в 11:00</span>
+</div>
+<button onClick="{{closeSheet}}" style="height: 44px; padding: 0 24px; border: none; border-radius: 14px; background: var(--ink); color: var(--onink); font: inherit; font-weight: 500; cursor: pointer">Сохранить</button>
+</sc-if>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(to top, var(--bg) 55%, transparent); pointer-events: none; z-index: 1"></div>
+<div onPointerDown="{{tbDown}}" onPointerMove="{{tbMove}}" onPointerUp="{{tbUp}}" onPointerCancel="{{tbUp}}" style="position: absolute; left: 12px; right: 12px; bottom: 16px; height: 64px; background: var(--s1); border: 1px solid var(--ln); border-radius: 32px; z-index: 2; touch-action: pan-y">
+<div style="position: absolute; inset: 0; filter: url(#gooMain)">
+<span class="blob2" style="position: absolute; top: 18px; left: {{blob2L}}px; width: 28px; height: 28px; border-radius: 50%; background: var(--s2)"></span>
+<span class="{{headCls}}" style="position: absolute; top: 10px; left: {{blobL}}px; width: 44px; height: 44px; border-radius: 50%; background: var(--s2); transform: {{headSquish}}; transition: transform .25s"></span>
+</div>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+<button onClick="{{tab0}}" style="border: none; background: transparent; color: {{c0}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 10px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Главная</button>
+<button onClick="{{tab1}}" style="border: none; background: transparent; color: {{c1}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 10px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .6 3.5 2.6 3.5 6"></path></svg>Клиенты</button>
+<span></span>
+<button onClick="{{tab3}}" style="border: none; background: transparent; color: {{c3}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 10px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3v19M12 8l8 3v10M3 21h18"></path></svg>Условия</button>
+<button onClick="{{tab4}}" style="border: none; background: transparent; color: {{c4}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 10px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>Ещё</button>
+</div>
+</div>
+<div style="position: absolute; left: 115px; bottom: 26px; width: 160px; height: 170px; pointer-events: none; z-index: 4">
+<div style="position: absolute; inset: 0; filter: url(#gooMain)">
+<span class="drop" style="position: absolute; left: 56px; top: 118px; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); transform: {{t1}}"></span>
+<span class="drop" style="position: absolute; left: 56px; top: 118px; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); transform: {{t2}}"></span>
+<span class="drop" style="position: absolute; left: 56px; top: 118px; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); transform: {{t3}}"></span>
+<span class="drop" style="position: absolute; left: 48px; top: 110px; width: 64px; height: 64px; border-radius: 50%; background: var(--ink); transform: {{tMain}}"></span>
+</div>
+<button class="drop" onClick="{{closeMenu}}" aria-label="Новый клиент" style="position: absolute; left: 56px; top: 118px; width: 48px; height: 48px; border: none; background: transparent; color: var(--onink); opacity: {{dropOp}}; transform: {{t1}}; pointer-events: {{dropPE}}; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"></circle><path d="M3.5 20c0-3.6 2.9-6 6.5-6 1.5 0 2.8.4 3.9 1.1M18 14v6M15 17h6"></path></svg></button>
+<button class="drop" onClick="{{closeMenu}}" aria-label="Новая задача" style="position: absolute; left: 56px; top: 118px; width: 48px; height: 48px; border: none; background: transparent; color: var(--onink); opacity: {{dropOp}}; transform: {{t2}}; pointer-events: {{dropPE}}; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg></button>
+<button class="drop" onClick="{{closeMenu}}" aria-label="Новый расчёт" style="position: absolute; left: 56px; top: 118px; width: 48px; height: 48px; border: none; background: transparent; color: var(--onink); opacity: {{dropOp}}; transform: {{t3}}; pointer-events: {{dropPE}}; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg></button>
+<button onPointerDown="{{press}}" onPointerUp="{{release}}" onPointerLeave="{{release}}" aria-label="Быстрый ввод: нажмите для меню, удерживайте для голоса" style="position: absolute; left: 48px; top: 110px; width: 64px; height: 64px; border: none; border-radius: 50%; background: transparent; color: var(--onink); pointer-events: auto; cursor: pointer; touch-action: none"><svg class="drop" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="transform: {{iconRot}}"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0014 0M12 18v3"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark","section":"Тема"},"palette":{"editor":"enum","options":["blue","emerald","indigo","teal","lilac","graphite"],"default":"blue","section":"Тема"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { tab: 0, open: false, rec: 'idle', offer: 0, theme: null, tdrag: null, period: 'week', sel: null };
+  timer = null;
+  tb = null;
+  of = null;
+  press = () => { this.timer = setTimeout(() => { this.timer = null; this.setState({ open: false, rec: 'listening' }); }, 380); };
+  release = () => {
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; this.setState({ open: !this.state.open }); }
+    else if (this.state.rec === 'listening') { this.setState({ rec: 'done' }); }
+  };
+  tbDown = (e) => { const r = e.currentTarget.getBoundingClientRect(); this.tb = { r, sc: r.width / 366, x0: e.clientX, moved: false, el: e.currentTarget, id: e.pointerId }; };
+  tbMove = (e) => {
+    if (!this.tb) return;
+    if (!this.tb.moved && Math.abs(e.clientX - this.tb.x0) > 6) { this.tb.moved = true; try { this.tb.el.setPointerCapture(this.tb.id); } catch (_) {} }
+    if (this.tb.moved) this.setState({ tdrag: Math.max(22, Math.min(344, (e.clientX - this.tb.r.left) / this.tb.sc)) });
+  };
+  tbUp = () => {
+    if (!this.tb) return;
+    const moved = this.tb.moved; this.tb = null;
+    if (!moved) return;
+    const W = 366 / 5, x = this.state.tdrag ?? 0;
+    let i = Math.max(0, Math.min(4, Math.round((x - W / 2) / W)));
+    if (i === 2) i = x < 183 ? 1 : 3;
+    this.setState({ tab: i, tdrag: null });
+  };
+  ofDown = (e) => { this.of = e.clientX; };
+  ofUp = (e) => {
+    if (this.of == null) return;
+    const dx = e.clientX - this.of; this.of = null;
+    if (Math.abs(dx) > 40) this.setState({ offer: (this.state.offer + 1) % 2 });
+  };
+  ui = {};
+  uiCh = null;
+  uiOnStore = (e) => { if (!e || e.key === 'axis-ui') this.uiRead(); };
+  uiRead = () => { try { this.ui = JSON.parse(localStorage.getItem('axis-ui') || '{}') || {}; this.forceUpdate(); } catch (_) {} };
+  uiSet = (patch) => {
+    this.ui = { ...this.ui, ...patch };
+    try { localStorage.setItem('axis-ui', JSON.stringify(this.ui)); } catch (_) {}
+    try { if (this.uiCh) this.uiCh.postMessage(this.ui); } catch (_) {}
+    this.forceUpdate();
+  };
+  uiMount() { this.uiRead(); window.addEventListener('storage', this.uiOnStore); try { this.uiCh = new BroadcastChannel('axis-ui'); this.uiCh.onmessage = (e) => { this.ui = e.data || {}; this.forceUpdate(); }; } catch (_) {} }
+  uiUnmount() { window.removeEventListener('storage', this.uiOnStore); try { if (this.uiCh) this.uiCh.close(); } catch (_) {} }
+  uiVals() {
+    const t = this.ui.theme;
+    const light = (t && t !== 'tg' ? t : (this.props.theme ?? 'dark')) === 'light';
+    return { themeClass: light ? 'light' : '', palClass: 'pal-' + (this.ui.palette || this.props.palette || 'blue'), isLight: light, isDark: !light, knobL: light ? 3 : 29, knob2L: light ? 7 : 33, themeLabel: light ? 'Включить тёмную тему' : 'Включить светлую тему', toggleTheme: () => this.uiSet({ theme: light ? 'dark' : 'light' }) };
+  }
+  componentDidMount() { this.uiMount(); }
+  componentWillUnmount() { if (this.timer) clearTimeout(this.timer); this.uiUnmount(); }
+  renderVals() {
+    const s = this.state;
+    const light = (s.theme ?? this.props.theme ?? 'dark') === 'light';
+    const W = 366 / 5;
+    const open = s.open;
+    const tr = (x, y) => open ? 'translate(' + x + 'px, ' + y + 'px)' : 'translate(0px, 0px)';
+    const col = (i) => s.tab === i ? 'var(--tx)' : 'var(--mu)';
+
+    const sp = [0.62, 0.7, 0.66, 0.8, 0.9, 0.86, 1.05, 1.2];
+    const pts = sp.map((v, i) => [Math.round(4 + i * (122 / 7)), Math.round(52 - (v - 0.5) / 0.75 * 46)]);
+    const line = pts.map((p) => p.join(',')).join(' ');
+
+    const week = s.period === 'week';
+    const data = week
+      ? { labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], vals: [5, 7, 3, 0, 0, 0, 0], goal: 4, cur: 2, future: 3, sum: '15 из 28 · цель 4 в день' }
+      : { labels: ['10 нояб', '17 нояб', '24 нояб', '1 дек'], vals: [18, 24, 21, 15], goal: 20, cur: 3, future: 99, sum: '78 за месяц · цель 20 в неделю' };
+    const max = Math.max(...data.vals, data.goal) * 1.15;
+    const H = 80;
+    const bars = data.vals.map((v, i) => {
+      const fut = i >= data.future;
+      const selected = s.sel === i;
+      return {
+        v: fut ? '' : String(v), label: data.labels[i],
+        h: fut ? 6 : Math.max(6, Math.round(v / max * H)),
+        bg: fut ? 'var(--bg)' : (i === data.cur ? 'var(--ink)' : (v >= data.goal ? 'var(--l2)' : 'var(--s2)')),
+        ring: fut ? 'inset 0 0 0 1px var(--ln)' : 'none',
+        valOp: selected || i === data.cur ? 1 : 0,
+        labelColor: i === data.cur ? 'var(--tx)' : 'var(--mu)',
+        aria: data.labels[i] + ': ' + v,
+        pick: () => this.setState({ sel: this.state.sel === i ? null : i })
+      };
+    });
+    const goalPx = Math.round(data.goal / max * H) + 18;
+
+    const fd = [['Лид', 3, '0,9 млн'], ['Подбор', 5, '3,1 млн'], ['Расчёт', 2, '1,4 млн'], ['Показ', 2, '1,2 млн'], ['Бронь', 1, '0,3 млн']];
+    const funnel = fd.map(([n, c, sum], i) => ({ name: n, n: c, sum, pct: Math.round(c / 5 * 100), bg: i === 4 ? 'var(--g)' : (i >= 2 ? 'var(--l2)' : 'var(--l1)') }));
+
+    const sil = [['Дмитрий В.', 21, 'ждёт сдачу корпуса · есть повод: перенос сроков'], ['Мария С.', 15, 'появилась рассрочка 0% под её бюджет'], ['Ксения Р.', 9, 'после второго показа']];
+    const silence = sil.map(([n, d, hint]) => ({ name: n, days: d + ' дн.', hint, pct: Math.min(100, Math.round(d / 28 * 100)), color: d > 14 ? 'var(--r)' : 'var(--y)' }));
+
+    const dl = [[1, '3 дек', 'Показ ЖК · Олег Л.', 'завтра', 'var(--l2)'], [3, '5 дек', 'Истекает бронь Игоря П.', 'через 3 дн.', 'var(--r)'], [8, '10 дек', 'Конец акции в Мытищах · Сергей Н.', 'через 8 дн.', 'var(--y)'], [13, '15 дек', 'Сдача корпуса · Дмитрий В.', 'через 13 дн.', 'var(--l1)']];
+    const deadlines = dl.map(([d, date, text, left, color]) => ({ x: Math.round(d / 14 * 100), date, text, left, color }));
+
+    const allOffers = [
+      { title: 'Рассрочка 0% на 24 мес.', meta: 'ЖК на юго-западе · до 31 декабря · проверено вчера', clients: 'Мария С., Дмитрий В.' },
+      { title: 'Семейная ипотека от застройщика 4%', meta: 'ЖК в Мытищах · до 15 января · проверено сегодня', clients: 'Сергей Н.' }
+    ];
+
+    return {
+      ...this.uiVals(),
+      spark: line,
+      sparkArea: line + ' 126,56 4,56',
+      sparkX: pts[pts.length - 1][0], sparkY: pts[pts.length - 1][1],
+      actSummary: data.sum,
+      setWeek: () => this.setState({ period: 'week', sel: null }),
+      setMonth: () => this.setState({ period: 'month', sel: null }),
+      weekBg: week ? 'var(--s2)' : 'transparent', weekColor: week ? 'var(--tx)' : 'var(--mu)',
+      monthBg: week ? 'transparent' : 'var(--s2)', monthColor: week ? 'var(--mu)' : 'var(--tx)',
+      bars, goalPx, goalLabelPx: goalPx + 2, goalLabel: 'цель',
+      funnel, silence, deadlines,
+      offers: [allOffers[s.offer]],
+      dotL: s.offer === 0 ? 3 : 29, dotTailL: s.offer === 0 ? 4 : 30,
+      nextOffer: () => this.setState({ offer: (this.state.offer + 1) % 2 }),
+      ofDown: this.ofDown, ofUp: this.ofUp,
+      blobL: s.tdrag != null ? Math.round(s.tdrag - 22) : Math.round(s.tab * W + W / 2 - 22),
+      blob2L: s.tdrag != null ? Math.round(s.tdrag - 14) : Math.round(s.tab * W + W / 2 - 14),
+      headCls: s.tdrag != null ? '' : 'blob',
+      headSquish: s.tdrag != null ? 'scale(1.18, 0.86)' : 'none',
+      tbDown: this.tbDown, tbMove: this.tbMove, tbUp: this.tbUp,
+      c0: col(0), c1: col(1), c3: col(3), c4: col(4),
+      tab0: () => this.setState({ tab: 0 }), tab1: () => this.setState({ tab: 1 }),
+      tab3: () => this.setState({ tab: 3 }), tab4: () => this.setState({ tab: 4 }),
+      t1: tr(-72, -64), t2: tr(0, -96), t3: tr(72, -64),
+      tMain: s.rec === 'listening' ? 'scale(1.25)' : 'scale(1)',
+      iconRot: open ? 'rotate(90deg) scale(0.9)' : 'none',
+      dropOp: open ? 1 : 0, dropPE: open ? 'auto' : 'none',
+      press: this.press, release: this.release,
+      closeMenu: () => this.setState({ open: false }),
+      sheetH: s.rec === 'idle' ? 0 : (s.rec === 'listening' ? 200 : 260),
+      listening: s.rec === 'listening', recDone: s.rec === 'done',
+      recLabel: s.rec === 'listening' ? 'Говорите. Отпустите, чтобы сохранить' : 'Распознано',
+      closeSheet: () => this.setState({ rec: 'idle' })
+    };
+  }
+}
+</script>
+</body>
+</html>

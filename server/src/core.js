@@ -1,0 +1,221 @@
+// Ядро: аккаунты, вход, привязка Telegram, воронка.
+// Работает с любой базой с интерфейсом node:sqlite (prepare/get/all/run); HTTP — отдельно, в http.js.
+import { readFileSync } from 'node:fs';
+import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
+import { hashPassword, verifyPassword, generatePassword, generateCode, newToken, sha256, makeCipher, normalizeEmail, normalizePhone } from './crypto.js';
+
+export const MAX_FAILED = 5;
+export const LOCK_MS = 15 * 60 * 1000;
+export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+export const CODE_MS = 10 * 60 * 1000;
+export const PLATFORMS = ['avito', 'cian', 'yandex', 'telegram', 'whatsapp', 'max', 'email'];
+export const DEFAULT_STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Бронь'];
+
+export class CoreError extends Error {
+  constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
+}
+
+// Фиктивный хеш: вход с несуществующим логином проверяется так же долго — по времени ответа нельзя узнать, есть ли аккаунт
+const DUMMY_HASH = await hashPassword('dummy-password-for-timing');
+
+export function createCore({ db, dataKey, notify, botToken = '', now = () => Date.now() }) {
+  db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  const c = makeCipher(dataKey);
+  const one = (sql, ...a) => db.prepare(sql).get(...a);
+  const all = (sql, ...a) => db.prepare(sql).all(...a);
+  const run = (sql, ...a) => db.prepare(sql).run(...a);
+
+  // Логин — почта или телефон; возвращает { kind, value } или null
+  const parseLogin = (login) => {
+    const email = normalizeEmail(login);
+    if (email) return { kind: 'email', value: email };
+    const phone = normalizePhone(login);
+    return phone ? { kind: 'phone', value: phone } : null;
+  };
+  const findUser = (login) => {
+    const l = parseLogin(login);
+    return l ? one(`SELECT * FROM users WHERE ${l.kind}_idx = ?`, c.index(l.value)) : undefined;
+  };
+  const checkNewPassword = (p) => { if (typeof p !== 'string' || p.length < 8) throw new CoreError('weak_password'); };
+
+  function startSession(userId) {
+    const token = newToken();
+    run('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)', sha256(token), userId, now() + SESSION_MS);
+    return token;
+  }
+
+  return {
+    cipher: c,
+
+    // Регистрация по почте и/или телефону. Пароль генерирует система и отправляет один раз.
+    async register({ email, phone }) {
+      const e = email ? normalizeEmail(email) : null;
+      const p = phone ? normalizePhone(phone) : null;
+      if (email && !e) throw new CoreError('bad_email');
+      if (phone && !p) throw new CoreError('bad_phone');
+      if (!e && !p) throw new CoreError('login_required');
+      if ((e && one('SELECT 1 FROM users WHERE email_idx = ?', c.index(e))) || (p && one('SELECT 1 FROM users WHERE phone_idx = ?', c.index(p)))) {
+        throw new CoreError('exists', 409);
+      }
+      const password = generatePassword();
+      const id = randomUUID();
+      run('INSERT INTO users (id, email_idx, email_enc, phone_idx, phone_enc, pass_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        id, c.index(e), c.encrypt(e), c.index(p), c.encrypt(p), await hashPassword(password), now());
+      DEFAULT_STAGES.forEach((name, pos) => run('INSERT INTO stages (id, user_id, name, pos) VALUES (?, ?, ?, ?)', randomUUID(), id, name, pos));
+      await notify({ to: e ? { email: e } : { phone: p }, kind: 'password', text: `Ваш пароль для входа в cube CRM: ${password}` });
+      return { userId: id };
+    },
+
+    async login({ login, password }) {
+      const u = findUser(login);
+      if (!u) { await verifyPassword(String(password || ''), DUMMY_HASH); throw new CoreError('bad_credentials', 401); }
+      if (u.locked_until > now()) throw new CoreError('locked', 429);
+      if (!(await verifyPassword(String(password || ''), u.pass_hash))) {
+        const failed = u.failed + 1;
+        run('UPDATE users SET failed = ?, locked_until = ? WHERE id = ?', failed >= MAX_FAILED ? 0 : failed, failed >= MAX_FAILED ? now() + LOCK_MS : 0, u.id);
+        throw new CoreError(failed >= MAX_FAILED ? 'locked' : 'bad_credentials', failed >= MAX_FAILED ? 429 : 401);
+      }
+      run('UPDATE users SET failed = 0, locked_until = 0 WHERE id = ?', u.id);
+      return { token: startSession(u.id) };
+    },
+
+    // Пользователь по токену сессии; почта и телефон расшифровываются только для него самого
+    me(token) {
+      const s = token && one('SELECT * FROM sessions WHERE token_hash = ?', sha256(token));
+      if (!s || s.expires_at < now()) throw new CoreError('unauthorized', 401);
+      const u = one('SELECT * FROM users WHERE id = ?', s.user_id);
+      return { id: u.id, email: c.decrypt(u.email_enc), phone: c.decrypt(u.phone_enc), telegramLinked: !!u.tg_idx };
+    },
+
+    logout(token) { run('DELETE FROM sessions WHERE token_hash = ?', sha256(String(token))); },
+
+    async changePassword(userId, oldPassword, newPassword) {
+      checkNewPassword(newPassword);
+      const u = one('SELECT * FROM users WHERE id = ?', userId);
+      if (!(await verifyPassword(String(oldPassword || ''), u.pass_hash))) throw new CoreError('bad_credentials', 401);
+      run('UPDATE users SET pass_hash = ? WHERE id = ?', await hashPassword(newPassword), userId);
+      run('DELETE FROM sessions WHERE user_id = ?', userId);
+      return { token: startSession(userId) };
+    },
+
+    // Восстановление: код на почту/телефон. Ответ одинаковый, есть пользователь или нет.
+    async requestReset({ login }) {
+      const u = findUser(login);
+      if (!u) return { ok: true };
+      const code = generateCode();
+      run('INSERT INTO reset_codes (user_id, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0) ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0',
+        u.id, c.index('reset:' + code), now() + CODE_MS);
+      const l = parseLogin(login);
+      await notify({ to: { [l.kind]: l.value }, kind: 'reset', text: `Код для смены пароля cube CRM: ${code}. Действует 10 минут.` });
+      return { ok: true };
+    },
+
+    async resetPassword({ login, code, newPassword }) {
+      checkNewPassword(newPassword);
+      const u = findUser(login);
+      const r = u && one('SELECT * FROM reset_codes WHERE user_id = ?', u.id);
+      if (!r || r.expires_at < now() || r.attempts >= 5) throw new CoreError('bad_code', 400);
+      if (r.code_hash !== c.index('reset:' + String(code))) {
+        run('UPDATE reset_codes SET attempts = attempts + 1 WHERE user_id = ?', u.id);
+        throw new CoreError('bad_code', 400);
+      }
+      run('DELETE FROM reset_codes WHERE user_id = ?', u.id);
+      run('UPDATE users SET pass_hash = ?, failed = 0, locked_until = 0 WHERE id = ?', await hashPassword(newPassword), u.id);
+      run('DELETE FROM sessions WHERE user_id = ?', u.id);
+      return { token: startSession(u.id) };
+    },
+
+    // Telegram не обязателен: привязать можно только из аккаунта и только подтвердив паролем
+    async linkTelegram(userId, { password, initData }) {
+      const u = one('SELECT * FROM users WHERE id = ?', userId);
+      if (!(await verifyPassword(String(password || ''), u.pass_hash))) throw new CoreError('bad_credentials', 401);
+      const tg = verifyInitData(initData, botToken, now());
+      const idx = c.index('tg:' + tg.id);
+      const other = one('SELECT id FROM users WHERE tg_idx = ?', idx);
+      if (other && other.id !== userId) throw new CoreError('telegram_taken', 409);
+      run('UPDATE users SET tg_idx = ? WHERE id = ?', idx, userId);
+      return { ok: true };
+    },
+
+    unlinkTelegram(userId) { run('UPDATE users SET tg_idx = NULL WHERE id = ?', userId); return { ok: true }; },
+
+    telegramLogin({ initData }) {
+      const tg = verifyInitData(initData, botToken, now());
+      const u = one('SELECT id FROM users WHERE tg_idx = ?', c.index('tg:' + tg.id));
+      if (!u) throw new CoreError('telegram_not_linked', 403);
+      return { token: startSession(u.id) };
+    },
+
+    // ---------- воронка ----------
+    funnel(userId) {
+      const stages = all('SELECT id, name, pos FROM stages WHERE user_id = ? ORDER BY pos', userId);
+      const deals = all('SELECT d.id, d.stage_id, d.budget, d.params, d.updated_at, cl.id AS client_id, cl.name_enc, cl.source FROM deals d JOIN clients cl ON cl.id = d.client_id WHERE d.user_id = ? AND d.lost_reason IS NULL ORDER BY d.updated_at DESC', userId);
+      return stages.map((s) => ({
+        ...s,
+        deals: deals.filter((d) => d.stage_id === s.id).map((d) => ({ id: d.id, clientId: d.client_id, name: c.decrypt(d.name_enc), source: d.source, budget: d.budget, params: JSON.parse(d.params), updatedAt: d.updated_at }))
+      }));
+    },
+
+    // Новый клиент сразу попадает в воронку на первый этап. Повтор по телефону — та же карточка.
+    createDeal(userId, { name, phone, source = 'manual', budget = null, params = {} }) {
+      const n = String(name || '').trim();
+      if (!n) throw new CoreError('name_required');
+      const p = phone ? normalizePhone(phone) : null;
+      if (phone && !p) throw new CoreError('bad_phone');
+      const first = one('SELECT id FROM stages WHERE user_id = ? ORDER BY pos LIMIT 1', userId);
+      let client = p && one('SELECT id FROM clients WHERE user_id = ? AND phone_idx = ?', userId, c.index(p));
+      if (!client) {
+        client = { id: randomUUID() };
+        run('INSERT INTO clients (id, user_id, name_enc, phone_enc, phone_idx, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          client.id, userId, c.encrypt(n), c.encrypt(p), c.index(p), source, now());
+      }
+      const id = randomUUID();
+      run('INSERT INTO deals (id, user_id, client_id, stage_id, budget, params, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        id, userId, client.id, first.id, budget, JSON.stringify(params), now());
+      return { id, clientId: client.id };
+    },
+
+    // ---------- подключения площадок и мессенджеров ----------
+    // Ключи доступа хранятся только зашифрованными и наружу не отдаются — только статус.
+    integrations(userId) {
+      const rows = all('SELECT platform, status, updated_at FROM integrations WHERE user_id = ?', userId);
+      return PLATFORMS.map((p) => rows.find((r) => r.platform === p) || { platform: p, status: 'off', updated_at: null });
+    },
+
+    setIntegration(userId, platform, creds) {
+      if (!PLATFORMS.includes(platform)) throw new CoreError('bad_platform');
+      const on = creds && typeof creds === 'object' && Object.values(creds).some((v) => String(v || '').trim());
+      // shortcut: ключи сохраняются без проверки на площадке; когда будут тестовые аккаунты — проверять запросом к API
+      run('INSERT INTO integrations (user_id, platform, creds_enc, status, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, platform) DO UPDATE SET creds_enc = excluded.creds_enc, status = excluded.status, updated_at = excluded.updated_at',
+        userId, platform, on ? c.encrypt(JSON.stringify(creds)) : null, on ? 'on' : 'off', now());
+      return { platform, status: on ? 'on' : 'off' };
+    },
+
+    moveDeal(userId, dealId, stageId) {
+      // Сделка и этап должны принадлежать этому агенту — чужие данные не трогаем
+      const ok = one('SELECT 1 FROM deals d JOIN stages s ON s.id = ? AND s.user_id = d.user_id WHERE d.id = ? AND d.user_id = ?', stageId, dealId, userId);
+      if (!ok) throw new CoreError('not_found', 404);
+      run('UPDATE deals SET stage_id = ?, updated_at = ? WHERE id = ?', stageId, now(), dealId);
+      return { ok: true };
+    }
+  };
+}
+
+// Проверка данных Telegram Mini App (initData) по документации Telegram:
+// secret = HMAC_SHA256(ключ "WebAppData", токен бота); hash = HMAC_SHA256(secret, строка проверки).
+export function verifyInitData(initData, botToken, nowMs = Date.now(), maxAgeSec = 24 * 60 * 60) {
+  if (!botToken) throw new CoreError('telegram_not_configured', 503);
+  const q = new URLSearchParams(String(initData || ''));
+  const hash = q.get('hash');
+  if (!hash) throw new CoreError('bad_telegram_data', 401);
+  q.delete('hash');
+  const check = [...q.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const secret = createHmac('sha256', 'WebAppData').update(botToken).digest();
+  const expected = createHmac('sha256', secret).update(check).digest();
+  const got = Buffer.from(hash, 'hex');
+  if (got.length !== expected.length || !timingSafeEqual(got, expected)) throw new CoreError('bad_telegram_data', 401);
+  if (nowMs / 1000 - Number(q.get('auth_date')) > maxAgeSec) throw new CoreError('telegram_data_expired', 401);
+  const user = JSON.parse(q.get('user') || 'null');
+  if (!user?.id) throw new CoreError('bad_telegram_data', 401);
+  return user;
+}

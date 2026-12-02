@@ -1,0 +1,5 @@
+{
+  "_": "Тестовый аккаунт только для локальной разработки (http://localhost:8787). Создаётся командой: node server/src/seed.js",
+  "login": "test@cube.test",
+  "password": "CubeTest-2026"
+}

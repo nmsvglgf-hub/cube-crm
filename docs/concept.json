@@ -1,0 +1,1450 @@
+{
+  "schema_version": "1.2.0",
+  "document_type": "business_product_concept",
+  "language": "ru-RU",
+  "as_of": "2026-12-01",
+  "status": "concept_requires_validation",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "summary": "Исходная концепция: справочник, условия, калькуляторы, CRM на P1."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-01",
+      "summary": "Ядро — CRM с инструментами в Telegram; основная аудитория — частные агенты; сделки через платформу не проводятся; агрегаторы — дополнение, не конкуренты; добавлены каналы привлечения, отток/CAC в финмодели, стресс-тест, статусы рисков и дизайн-направление."
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-02",
+      "summary": "Зафиксированы экраны MVP, навигация, правила видов CRM на телефоне и вебе, поведение бота и ссылка на редактируемый дизайн-холст; уточнен светлый желтый для контраста."
+    }
+  ],
+  "product": {
+    "working_name": "cube CRM",
+    "previous_working_name": [
+      "AXIS",
+      "Realty OS"
+    ],
+    "brand": {
+      "source": "docs/cube-crm-brandbook.json (v1.0.0, 2026-12-02)",
+      "name_rule": "Писать строго «cube CRM»",
+      "colors": {
+        "light": {
+          "bg": "#FAFAFC",
+          "surface": "#FFFFFF",
+          "text": "#000000",
+          "secondary": "#52525B",
+          "border": "#D4D4D8"
+        },
+        "dark": {
+          "bg": "#111115",
+          "surface": "#1A1A20",
+          "text": "#FFFFFF",
+          "secondary": "#A1A1AA",
+          "border": "#3F3F46"
+        },
+        "accent": "#7C3AED — утверждён владельцем 2026-12-02"
+      },
+      "font": "Inter",
+      "radius_px": [
+        4,
+        8,
+        12
+      ],
+      "motion_ms": {
+        "fast": 120,
+        "normal": 200,
+        "slow": 320,
+        "intro": 4500,
+        "loader": 10000
+      },
+      "tokens_file": "app/core/tokens.css",
+      "exceptions_agreed": [
+        "Капельные анимации интерфейса",
+        "Выбор акцента в настройках (по умолчанию фиолетовый cube)"
+      ],
+      "open_items": [
+        "Исходные SVG логотипа и фонов вместо реконструкции",
+        "Проверка товарного знака «cube CRM»"
+      ]
+    },
+    "description": "Карманный ассистент частного агента по недвижимости в Telegram и вебе: CRM клиентов с настраиваемыми видами (карточки, канбан, таблица), бот-контроль задач и касаний, актуальные условия застройщиков, калькуляторы и материалы для клиента.",
+    "positioning": "Опыт и инструменты крупного агентства для частного агента с полной автономностью: клиентская база принадлежит только агенту.",
+    "core_value": "Агент не теряет клиентов и касания, быстрее готовит расчеты и аргументы, чаще закрывает сделки.",
+    "mission": "Сократить время на поиск информации и подготовку консультаций, увеличить число своевременных клиентских касаний и помочь агентам заключать больше сделок.",
+    "launch_geography": [
+      "Москва",
+      "Московская область"
+    ],
+    "initial_market": "Жилая недвижимость, первичный рынок",
+    "expansion_markets": [
+      "Вторичный рынок",
+      "Другие регионы России",
+      "Коммерческая недвижимость"
+    ],
+    "delivery_channels": [
+      {
+        "channel": "Telegram Bot",
+        "stage": "mvp",
+        "role": "Задачи, напоминания, быстрый ввод, модерация данных"
+      },
+      {
+        "channel": "Telegram Mini App",
+        "stage": "mvp",
+        "role": "Основной интерфейс на телефоне"
+      },
+      {
+        "channel": "Веб-приложение (PWA)",
+        "stage": "mvp",
+        "role": "Таблица, оплата, десктоп без отдельной разработки"
+      },
+      {
+        "channel": "MAX",
+        "stage": "later",
+        "role": "Адаптер к ядру; возможности платформы требуют проверки"
+      }
+    ],
+    "initial_resource_constraint": "Один разработчик с отраслевой экспертизой; данные поддерживаются собственной работой основателя с максимальной автоматизацией. Сроки не форсируются.",
+    "non_goals_for_mvp": [
+      "Проведение сделок, бронирований и фиксаций через платформу",
+      "Конкуренция с агрегаторами новостроек",
+      "Конструктор CRM уровня amoCRM/Битрикс24",
+      "Полноценная ERP агентства",
+      "Автоматизированная оценка без надежных источников данных",
+      "Федеральный охват с первого релиза"
+    ],
+    "exit_hypothesis": {
+      "status": "deferred",
+      "description": "Продажа готового продукта собственнику бизнеса после появления продукта и платящей базы. Вопрос прав и условий продажи отложен решением основателя."
+    }
+  },
+  "target_segments": [
+    {
+      "id": "independent_agent",
+      "priority": "primary",
+      "name": "Частный агент",
+      "description": "Не готов работать в агентстве, но хочет экспертизу и инструменты уровня крупного агентства в своем телефоне.",
+      "jobs_to_be_done": [
+        "Не забывать про клиентов и сроки",
+        "Быстро найти контакты и условия застройщика",
+        "Подготовить расчет и аргументированное предложение",
+        "Вести базу так же, как в таблице, но удобнее"
+      ],
+      "monetization": "freemium_subscription"
+    },
+    {
+      "id": "small_agency",
+      "priority": "secondary",
+      "name": "Небольшое агентство (до ~15 агентов)",
+      "jobs_to_be_done": [
+        "Единый инструмент для команды",
+        "Стандартизировать консультации",
+        "Сократить время обучения"
+      ],
+      "monetization": "team_subscription_per_seat"
+    },
+    {
+      "id": "coworking",
+      "priority": "channel",
+      "name": "Риелторский коворкинг",
+      "jobs_to_be_done": [
+        "Дать резидентам ценный бонус",
+        "Удерживать резидентов"
+      ],
+      "monetization": "bundle_or_revenue_share"
+    },
+    {
+      "id": "buyer",
+      "priority": "recipient",
+      "name": "Покупатель или инвестор",
+      "jobs_to_be_done": [
+        "Получить понятный расчет",
+        "Сравнить способы покупки"
+      ],
+      "monetization": "none",
+      "initial_role": "Получатель PDF и ссылок; источник органического охвата через брендированные материалы"
+    }
+  ],
+  "competitor_landscape": {
+    "verification_status": "Предварительная карта; функции и тарифы требуют проверки перед запуском.",
+    "aggregators_role": "Дополнение, не конкуренты. Агент бронирует и фиксирует на агрегаторе, а Realty OS показывает, что подходит его клиенту, и ведет клиента.",
+    "aggregators": [
+      {
+        "name": "TrendAgent",
+        "url": "https://trendagent.ru/"
+      },
+      {
+        "name": "M2Pro",
+        "url": "https://m2.ru/rieltoram/m2pro-novostroyki/"
+      },
+      {
+        "name": "NMarket.PRO"
+      },
+      {
+        "name": "Flat",
+        "url": "https://flat.market/"
+      },
+      {
+        "name": "bnMAP.pro",
+        "url": "https://bnmap.pro/"
+      },
+      {
+        "name": "Циан",
+        "url": "https://www.cian.ru/"
+      },
+      {
+        "name": "Домклик",
+        "url": "https://domclick.ru/"
+      }
+    ],
+    "crm_competitors": [
+      {
+        "name": "amoCRM / Битрикс24",
+        "weakness_hypothesis": "Громоздкие, неинтуитивные, не для частного агента"
+      },
+      {
+        "name": "Отраслевые CRM для недвижимости (например, Joywork — проверить)",
+        "weakness_hypothesis": "Ориентированы на агентства, а не на частных агентов"
+      },
+      {
+        "name": "LeveLAgent",
+        "url": "https://levelagent.ru/",
+        "weakness_hypothesis": "Низкая известность"
+      }
+    ],
+    "main_substitute": "Заметки, «Избранное» в Telegram и Google Таблицы — бесплатно и привычно. Продукт должен быть быстрее заметки и поддерживать работу в виде таблицы.",
+    "differentiation": [
+      "Всё в Telegram: бот сам напоминает о задачах и касаниях",
+      "Свобода таблицы без сложности конструктора",
+      "Условия застройщиков связаны с клиентами агента",
+      "Брендированные расчеты и PDF для клиента",
+      "Автономность: база клиентов принадлежит агенту"
+    ]
+  },
+  "modules": [
+    {
+      "id": "crm_core",
+      "name": "CRM клиентов",
+      "priority": "P0",
+      "features": [
+        "Карточка клиента: бюджет, взнос, район, тип, этап, заметки",
+        "Настраиваемые поля (лимит ~10)",
+        "Настраиваемые этапы воронки",
+        "Виды: карточки (телефон), канбан (телефон и веб), таблица с редактированием в ячейках (веб)",
+        "Импорт из Google Таблиц и Excel",
+        "Экспорт в любой момент",
+        "История касаний"
+      ],
+      "access": "freemium",
+      "free_limit": "До 10 клиентов",
+      "complexity": "medium"
+    },
+    {
+      "id": "task_bot",
+      "name": "Бот-контроль задач",
+      "priority": "P0",
+      "features": [
+        "Задачи с привязкой к клиенту",
+        "Утренний план на день",
+        "Кнопки в сообщении: «Готово», «Перенести», «Позвонил»",
+        "Правило тишины: нет касания N дней — напоминание",
+        "Эскалация просрочки"
+      ],
+      "access": "freemium",
+      "complexity": "medium"
+    },
+    {
+      "id": "quick_input",
+      "name": "Быстрый ввод",
+      "priority": "P0",
+      "features": [
+        "Голосовое сообщение превращается в клиента или задачу",
+        "Пересланное сообщение превращается в клиента или задачу"
+      ],
+      "access": "freemium",
+      "complexity": "medium"
+    },
+    {
+      "id": "market_offers",
+      "name": "Условия застройщиков",
+      "priority": "P0",
+      "scope": "Топ-20–30 застройщиков Москвы и МО",
+      "features": [
+        "Акции, рассрочки, ипотечные программы",
+        "Срок действия и дата проверки",
+        "Автоскрытие истекших условий",
+        "Поиск и фильтры"
+      ],
+      "access": "freemium",
+      "complexity": "medium"
+    },
+    {
+      "id": "developer_directory",
+      "name": "Справочник застройщиков",
+      "priority": "P0",
+      "features": [
+        "Контакты партнерских отделов и офисов продаж",
+        "Правила фиксации",
+        "Дата проверки"
+      ],
+      "access": "free",
+      "complexity": "low"
+    },
+    {
+      "id": "purchase_calculator",
+      "name": "Калькулятор способов покупки",
+      "priority": "P0",
+      "features": [
+        "Полная оплата",
+        "Ипотека, включая субсидированную и семейную",
+        "Рассрочка",
+        "Удорожание и полная стоимость сценария",
+        "Аренда во время стройки"
+      ],
+      "access": "freemium",
+      "complexity": "medium"
+    },
+    {
+      "id": "client_materials",
+      "name": "PDF и ссылка для клиента",
+      "priority": "P0",
+      "features": [
+        "Подборка и расчет для клиента",
+        "Брендирование агентом",
+        "Метка продукта как канал роста"
+      ],
+      "access": "freemium",
+      "complexity": "low"
+    },
+    {
+      "id": "data_pipeline",
+      "name": "Конвейер данных и модерация",
+      "priority": "P0",
+      "features": [
+        "Источники: публичные Telegram-каналы и сайты застройщиков",
+        "ИИ-извлечение условий",
+        "Подтверждение в боте одной кнопкой",
+        "Админка — Google Таблица до появления второго редактора",
+        "Журнал изменений"
+      ],
+      "access": "admin_only",
+      "complexity": "medium"
+    },
+    {
+      "id": "billing_attribution",
+      "name": "Оплата и атрибуция",
+      "priority": "P0",
+      "features": [
+        "Оплата на веб-странице через российскую платежную систему",
+        "Источник регистрации через параметр start бота"
+      ],
+      "access": "system",
+      "complexity": "low"
+    },
+    {
+      "id": "investment_calculator",
+      "name": "Инвестиционный калькулятор",
+      "priority": "P1",
+      "features": [
+        "ROI",
+        "XIRR по датированным потокам; NPV при нескольких сменах знака",
+        "Арендная доходность",
+        "Сценарии роста",
+        "Налоги и расходы",
+        "Сравнение с депозитом"
+      ],
+      "access": "pro",
+      "complexity": "medium"
+    },
+    {
+      "id": "market_notifications",
+      "name": "Уведомления по подпискам",
+      "priority": "P1",
+      "features": [
+        "Изменения выбранных условий",
+        "Истечение акций",
+        "Дайджест"
+      ],
+      "access": "freemium",
+      "complexity": "medium"
+    },
+    {
+      "id": "referral",
+      "name": "Реферальная программа",
+      "priority": "P1",
+      "features": [
+        "Приведи коллегу — месяц Pro"
+      ],
+      "access": "all",
+      "complexity": "low"
+    },
+    {
+      "id": "matching_engine",
+      "name": "Сопоставление условий и клиентов",
+      "priority": "P2",
+      "note": "Первая фишка после CRM",
+      "features": [
+        "Проверка новых условий по запросам клиентов",
+        "Объяснение совпадения и неизвестных параметров",
+        "Черновик сообщения",
+        "Задача только по выбору агента"
+      ],
+      "access": "pro",
+      "complexity": "high"
+    },
+    {
+      "id": "team_workspace",
+      "name": "Командный кабинет",
+      "priority": "P2",
+      "features": [
+        "Места и роли",
+        "Брендирование",
+        "Внутренняя база знаний"
+      ],
+      "access": "team",
+      "complexity": "high"
+    },
+    {
+      "id": "ai_assistant",
+      "name": "ИИ-ассистент агента",
+      "priority": "P2",
+      "features": [
+        "Ответы только по проверенной базе",
+        "Работа с возражениями",
+        "Черновики сообщений"
+      ],
+      "access": "pro",
+      "complexity": "high"
+    },
+    {
+      "id": "telegram_business",
+      "name": "Подключение к Telegram Business",
+      "priority": "P2",
+      "features": [
+        "Сохранение переписки с клиентом в CRM"
+      ],
+      "dependency": "Telegram Premium у агента и юридическая проверка",
+      "access": "pro",
+      "complexity": "high"
+    },
+    {
+      "id": "project_comparison",
+      "name": "Сравнение ЖК",
+      "priority": "P3",
+      "access": "pro",
+      "complexity": "high"
+    },
+    {
+      "id": "valuation",
+      "name": "Оценка стоимости м²",
+      "priority": "P3",
+      "dependency": "Лицензированные данные",
+      "access": "pro",
+      "complexity": "high"
+    },
+    {
+      "id": "max_adapter",
+      "name": "Интерфейс в MAX",
+      "priority": "P3",
+      "access": "all",
+      "complexity": "medium"
+    }
+  ],
+  "flagship_workflow": {
+    "id": "client_to_close",
+    "hypothesis": "Ежедневный цикл «клиент → напоминание → касание → расчет → материал» удерживает агента сильнее, чем информационная рассылка.",
+    "steps": [
+      "Агент заводит клиента голосом, пересылкой, вручную или импортом",
+      "Бот ставит следующее касание",
+      "Утром бот присылает план",
+      "Агент подбирает условия и делает расчет",
+      "Отправляет клиенту PDF или ссылку",
+      "Отмечает касание кнопкой в боте"
+    ],
+    "constraints": [
+      "Не отправлять сообщения покупателю без действия агента",
+      "Клиентские данные доступны только агенту",
+      "Реклама не влияет на ранжирование условий"
+    ],
+    "success_metrics": [
+      "Доля агентов с 10+ клиентами в CRM",
+      "Выполненные задачи в неделю",
+      "Отправленные клиентам материалы",
+      "D30 retention"
+    ]
+  },
+  "data_strategy": {
+    "pipeline": [
+      "Сбор из публичных источников",
+      "ИИ-извлечение полей условия",
+      "Модерация основателем в боте",
+      "Публикация с датой проверки",
+      "Автоскрытие по сроку действия"
+    ],
+    "moderation_capacity_hypothesis": "~30 секунд на условие при автоматическом извлечении против ~5 минут вручную",
+    "source_candidates": [
+      {
+        "type": "developer_public",
+        "description": "Официальные сайты и публичные Telegram-каналы застройщиков",
+        "permission_required": false
+      },
+      {
+        "type": "developer_official",
+        "description": "Согласованные выгрузки застройщиков",
+        "permission_required": true
+      },
+      {
+        "type": "licensed_market_data",
+        "description": "Лицензия или API поставщика аналитики (позже)",
+        "permission_required": true
+      },
+      {
+        "type": "user_input",
+        "description": "Данные клиентов, задач и сделок, введенные агентом",
+        "permission_required": true
+      }
+    ],
+    "quality_rules": [
+      "Хранить источник, дату получения, дату проверки и срок действия",
+      "Не показывать непроверенные условия как актуальные",
+      "Автоматически скрывать истекшие условия",
+      "Вести историю версий",
+      "Проверять права на использование материалов"
+    ],
+    "freshness_targets_hypotheses": {
+      "active_offers": "по событию + еженедельная проверка",
+      "developer_contacts_days": 30,
+      "promo_materials_days": 30
+    }
+  },
+  "architecture": {
+    "principle": "Независимое серверное ядро; Telegram, веб и в будущем MAX — интерфейсы-адаптеры.",
+    "components": [
+      "Telegram Mini App",
+      "Telegram Bot adapter",
+      "Web app (PWA)",
+      "Backend API",
+      "PostgreSQL",
+      "Объектное хранилище",
+      "Очередь задач и планировщик напоминаний",
+      "Конвейер данных и ИИ-извлечения",
+      "Платежи через веб",
+      "Аудит и мониторинг"
+    ],
+    "suggested_stack_not_final": {
+      "frontend": "React / TypeScript",
+      "backend": "Python / FastAPI",
+      "database": "PostgreSQL",
+      "deployment": "Хостинг в РФ"
+    },
+    "entities": [
+      {
+        "name": "User",
+        "key_fields": [
+          "id",
+          "role",
+          "organization_id",
+          "telegram_id",
+          "timezone",
+          "acquisition_source",
+          "theme_settings",
+          "created_at"
+        ]
+      },
+      {
+        "name": "Organization",
+        "key_fields": [
+          "id",
+          "name",
+          "type",
+          "plan_id",
+          "seats",
+          "branding"
+        ]
+      },
+      {
+        "name": "Developer",
+        "key_fields": [
+          "id",
+          "name",
+          "website",
+          "region"
+        ]
+      },
+      {
+        "name": "DeveloperContact",
+        "key_fields": [
+          "id",
+          "developer_id",
+          "type",
+          "contact_value",
+          "source_id",
+          "verified_at"
+        ]
+      },
+      {
+        "name": "Project",
+        "key_fields": [
+          "id",
+          "developer_id",
+          "name",
+          "region",
+          "class",
+          "delivery_date",
+          "source_id"
+        ]
+      },
+      {
+        "name": "Offer",
+        "key_fields": [
+          "id",
+          "project_id",
+          "type",
+          "terms",
+          "starts_at",
+          "expires_at",
+          "source_id",
+          "verified_at",
+          "status",
+          "version"
+        ]
+      },
+      {
+        "name": "Source",
+        "key_fields": [
+          "id",
+          "type",
+          "url",
+          "license_status",
+          "retrieved_at"
+        ]
+      },
+      {
+        "name": "Client",
+        "key_fields": [
+          "id",
+          "owner_user_id",
+          "display_name",
+          "stage_id",
+          "custom_fields_json",
+          "last_contact_at",
+          "retention_until"
+        ]
+      },
+      {
+        "name": "PipelineStage",
+        "key_fields": [
+          "id",
+          "owner_user_id",
+          "name",
+          "order",
+          "status_color"
+        ]
+      },
+      {
+        "name": "CustomField",
+        "key_fields": [
+          "id",
+          "owner_user_id",
+          "name",
+          "type",
+          "order"
+        ]
+      },
+      {
+        "name": "ClientRequirement",
+        "key_fields": [
+          "id",
+          "client_id",
+          "budget_min",
+          "budget_max",
+          "initial_payment_max",
+          "monthly_payment_max",
+          "locations",
+          "property_type"
+        ]
+      },
+      {
+        "name": "Task",
+        "key_fields": [
+          "id",
+          "owner_user_id",
+          "client_id",
+          "title",
+          "due_at",
+          "status",
+          "reminder_at"
+        ]
+      },
+      {
+        "name": "Calculation",
+        "key_fields": [
+          "id",
+          "owner_user_id",
+          "client_id",
+          "type",
+          "input_json",
+          "output_json",
+          "model_version"
+        ]
+      },
+      {
+        "name": "Subscription",
+        "key_fields": [
+          "id",
+          "payer_type",
+          "payer_id",
+          "plan_id",
+          "status",
+          "valid_until"
+        ]
+      },
+      {
+        "name": "AuditEvent",
+        "key_fields": [
+          "id",
+          "actor_id",
+          "action",
+          "entity_type",
+          "entity_id",
+          "created_at"
+        ]
+      }
+    ],
+    "security_requirements": [
+      "Проверка Telegram initData на сервере",
+      "Шифрование при передаче и хранении",
+      "Хранение данных в РФ",
+      "Клиентская база видна только ее владельцу",
+      "Экспорт и удаление данных агентом",
+      "Резервные копии и проверка восстановления",
+      "Ограничение частоты запросов",
+      "Для ИИ — российский провайдер или обезличивание"
+    ]
+  },
+  "design_direction": {
+    "status": "draft",
+    "style": "Минимализм, монохромная основа, капельные (liquid / gooey) анимации переходов и откликов",
+    "themes": {
+      "dark": {
+        "base": "Черный / серый / белый",
+        "tokens": {
+          "bg": "#0A0A0A",
+          "surface": "#141414",
+          "surface_2": "#1C1C1E",
+          "line": "#2A2A2C",
+          "text": "#F5F5F7",
+          "text_muted": "#8E8E93"
+        }
+      },
+      "light": {
+        "base": "Белый / серый / темно-синий",
+        "tokens": {
+          "bg": "#FFFFFF",
+          "surface": "#F4F5F7",
+          "surface_2": "#ECEEF2",
+          "line": "#DDE1E8",
+          "text": "#0F1B2D",
+          "text_muted": "#5B6577",
+          "ink": "#14213D"
+        }
+      }
+    },
+    "status_colors": {
+      "usage": "Только для полей и статусов: точка, тонкая полоска, фон поля с прозрачностью 10–14%",
+      "dark": {
+        "red": "#FF5A5F",
+        "green": "#32D17C",
+        "yellow": "#F5C542"
+      },
+      "light": {
+        "red": "#D93A3F",
+        "green": "#1E9E5A",
+        "yellow": "#946A00",
+        "yellow_note": "Затемнен с #B8860B до контраста ~4.5:1 на белом"
+      }
+    },
+    "user_line_colors": {
+      "count": 2,
+      "usage": "Тонкие линии 1–1.5px: разделители, кольца прогресса, верхняя кромка колонок канбана, линии графиков, фокус. Не заливки и не кнопки.",
+      "palette": "Ограниченный набор ~8 оттенков, проверенных на контраст в обеих темах; оттенки, близкие к статусным, не предлагаются"
+    },
+    "motion": {
+      "principles": [
+        "Анимация только как отклик и переход, без фоновых циклов",
+        "200–400 мс, пружинное замедление",
+        "Только transform и opacity; gooey-фильтр только на мелких элементах",
+        "Отключение при prefers-reduced-motion",
+        "Синхронизация с Telegram HapticFeedback"
+      ],
+      "patterns": [
+        "Индикатор вкладок перетекает каплей",
+        "Галочка задачи стекает в круг",
+        "Уведомление вырастает из капли",
+        "Pull-to-refresh каплей",
+        "Кнопка «+» раскрывается каплями в быстрые действия"
+      ]
+    },
+    "typography": "Системный шрифт (SF / Roboto) или Inter; табличные цифры для сумм",
+    "design_canvas": {
+      "url": "https://claude.ai/artifact/GQqAtGF4cAk3KRkbymfaCS",
+      "status": "draft",
+      "note": "Редактируемый холст с прототипами экранов; приватный до открытия доступа"
+    },
+    "navigation": {
+      "mini_app_tab_bar": [
+        "Главная",
+        "Клиенты",
+        "Центральная капля — быстрый ввод",
+        "Условия",
+        "Ещё"
+      ],
+      "central_drop": {
+        "tap": "Меню из трех капель: новый клиент, задача, расчет",
+        "hold": "Голосовой ввод: распознанная карточка клиента и задачи",
+        "fallback": "Если удержание ненадежно на iOS в Telegram — пункт «Голос» в меню"
+      },
+      "no_tasks_tab": "Задачи живут на главном экране и в плане дня",
+      "web_only": [
+        "Таблица",
+        "Настройки полей и этапов",
+        "Импорт"
+      ]
+    },
+    "screens": [
+      {
+        "id": "home",
+        "channel": "mini_app",
+        "priority": "P0",
+        "blocks": [
+          "Поиск: клиент, ЖК или задача",
+          "Сегодня: кольцо прогресса, просрочено, по времени, тишина",
+          "Новые условия для ваших клиентов (в MVP — по подпискам, сопоставление на P2)",
+          "Воронка и ожидаемая комиссия",
+          "Недавние клиенты"
+        ]
+      },
+      {
+        "id": "day_plan",
+        "channel": "mini_app",
+        "priority": "P0",
+        "blocks": [
+          "Кольцо прогресса",
+          "Просрочено",
+          "Сегодня по времени",
+          "Тишина больше N дней с причиной вернуться"
+        ]
+      },
+      {
+        "id": "client",
+        "channel": "mini_app",
+        "priority": "P0",
+        "blocks": [
+          "Шапка с источником клиента",
+          "Этапы воронки каплей",
+          "Параметры запроса; неизвестные поля подсвечены желтым",
+          "Следующая задача",
+          "История касаний",
+          "Действия: звонок, написать, расчет, PDF"
+        ]
+      },
+      {
+        "id": "bot_messages",
+        "channel": "bot",
+        "priority": "P0",
+        "rules": [
+          "Утренняя сводка в 08:30 с кнопками действий",
+          "Вечерняя эскалация в 19:00 только по невыполненному",
+          "Время, порог тишины и эскалация настраиваются"
+        ]
+      },
+      {
+        "id": "kanban",
+        "channel": "web_and_mini_app",
+        "priority": "P0",
+        "rules": [
+          "Веб: перетаскивание между колонками",
+          "Телефон: колонки свайпом, смена этапа долгим нажатием через меню этапов — перетаскивание конфликтует со свайпом закрытия Mini App"
+        ]
+      },
+      {
+        "id": "table",
+        "channel": "web",
+        "priority": "P0",
+        "rules": [
+          "Только в вебе",
+          "Редактирование в ячейке, фокус линией 2",
+          "Закрепленная колонка «Клиент»",
+          "Свои колонки до 10",
+          "Статусы — точка и цвет текста, без заливки строк"
+        ]
+      },
+      {
+        "id": "calculation_pdf",
+        "channel": "mini_app_and_web",
+        "priority": "P0",
+        "status": "not_designed"
+      }
+    ]
+  },
+  "calculation_requirements": {
+    "currency": "RUB",
+    "investment": {
+      "outputs": [
+        "net_cashflows",
+        "exit_value",
+        "net_profit",
+        "roi",
+        "xirr_if_defined",
+        "npv_at_benchmark",
+        "net_rental_yield",
+        "benchmark_terminal_value"
+      ],
+      "rules": [
+        "Различать номинальные и реальные показатели",
+        "XIRR по датированным потокам; при нескольких сменах знака показывать NPV",
+        "Не выдавать сценарий роста цены за прогноз",
+        "Учитывать НДФЛ с процентов по депозиту и налог при продаже раньше минимального срока владения",
+        "Показывать исключенные расходы и допущения"
+      ]
+    },
+    "purchase": {
+      "rules": [
+        "Сравнивать скидку за 100% оплату с удорожанием при субсидированной ипотеке",
+        "Учитывать аренду во время стройки",
+        "Актуализировать условия государственных программ"
+      ]
+    }
+  },
+  "monetization": {
+    "status": "pricing_hypotheses_not_validated",
+    "currency": "RUB",
+    "plans": [
+      {
+        "id": "free",
+        "monthly_price": 0,
+        "limits": {
+          "clients": 10
+        },
+        "features": [
+          "CRM до 10 клиентов",
+          "Бот-задачи",
+          "Справочник",
+          "Базовые условия",
+          "Калькулятор способов покупки"
+        ]
+      },
+      {
+        "id": "pro",
+        "monthly_price": 990,
+        "features": [
+          "CRM без лимита",
+          "Таблица и импорт",
+          "Все условия и уведомления",
+          "Инвестиционный калькулятор",
+          "PDF с брендом агента"
+        ]
+      },
+      {
+        "id": "team",
+        "pricing": "2990 ₽ до 5 мест + 590 ₽ за каждое следующее место",
+        "formula": "2990 + max(0, seats - 5) * 590",
+        "features": [
+          "Все из Pro",
+          "Места и роли",
+          "Командное брендирование",
+          "Внутренняя база знаний"
+        ]
+      },
+      {
+        "id": "coworking",
+        "pricing": "Пакет для резидентов по тарифу team или 20% с подписок резидентов",
+        "features": [
+          "Обучающая встреча",
+          "Отдельная ссылка-источник"
+        ]
+      }
+    ],
+    "deferred_revenue": [
+      "Маркированное продвижение застройщиков и брокер-туров"
+    ],
+    "payments": "Российская платежная система на веб-странице; из Mini App — переход на оплату. Правила Telegram для цифровых товаров проверить перед запуском.",
+    "guardrails": [
+      "Не скрывать рекламу",
+      "Не продавать и не передавать клиентские данные",
+      "Не учитывать командные места дважды"
+    ]
+  },
+  "acquisition": {
+    "channels": [
+      {
+        "id": "telegram_ads",
+        "name": "Реклама в профильных Telegram-каналах",
+        "tracking": "t.me/<bot>?start=<channel_id>",
+        "metric": "CAC по каналу"
+      },
+      {
+        "id": "coworkings",
+        "name": "Продажа риелторским коворкингам",
+        "metric": "Активные агенты на коворкинг"
+      },
+      {
+        "id": "personal_brand",
+        "name": "Личный бренд основателя",
+        "metric": "Переходы в бот"
+      },
+      {
+        "id": "product_led",
+        "name": "PDF с меткой продукта и реферальная программа",
+        "metric": "Доля регистраций по рефералам"
+      }
+    ],
+    "ad_post_example": {
+      "status": "illustrative",
+      "post_cost": 10000,
+      "views": 10000,
+      "ctr": 0.02,
+      "activation": 0.5,
+      "paid_conversion": 0.05,
+      "paid_users": 5,
+      "cac": 2000,
+      "pessimistic": {
+        "ctr": 0.007,
+        "paid_users": 1.75,
+        "cac": 5714
+      }
+    }
+  },
+  "financial_model": {
+    "status": "illustrative_scenarios_not_forecast",
+    "currency": "RUB",
+    "period": "month",
+    "formulas": {
+      "paid_individuals": "round(eligible_individual_active_users * paid_conversion)",
+      "mrr": "paid_individuals * pro_monthly_price + team_mrr",
+      "annualized_revenue": "mrr * 12",
+      "operating_profit_before_tax": "mrr * (1 - variable_cost_share) - fixed_monthly_costs",
+      "break_even_mrr": "fixed_monthly_costs / (1 - variable_cost_share)",
+      "ltv": "pro_monthly_price * (1 - variable_cost_share) / monthly_churn",
+      "max_cac": "ltv / 3",
+      "paid_after_t_months": "new_paid_per_month / monthly_churn * (1 - (1 - monthly_churn)^t)",
+      "steady_state_paid": "new_paid_per_month / monthly_churn"
+    },
+    "assumptions": {
+      "variable_cost_share": 0.2,
+      "variable_cost_includes": [
+        "Эквайринг ~3–4%",
+        "ИИ и API",
+        "Инфраструктура на пользователя",
+        "Налог"
+      ],
+      "monthly_churn_base": 0.06,
+      "monthly_churn_target_with_crm": 0.03
+    },
+    "fixed_cost_scenarios": [
+      {
+        "id": "lean",
+        "description": "Основатель без зарплаты, инфраструктура, бухгалтерия",
+        "fixed_monthly_costs": 120000,
+        "break_even_mrr": 150000,
+        "pro_equivalent": 152
+      },
+      {
+        "id": "honest",
+        "description": "Рыночная зарплата основателя 250k, модерация, юрист/бухгалтер, маркетинг",
+        "fixed_monthly_costs": 430000,
+        "break_even_mrr": 537500,
+        "pro_equivalent": 543
+      },
+      {
+        "id": "with_data_and_support",
+        "description": "Плюс лицензии данных и поддержка",
+        "fixed_monthly_costs": 700000,
+        "break_even_mrr": 875000,
+        "pro_equivalent": 884
+      }
+    ],
+    "unit_economics": [
+      {
+        "monthly_churn": 0.06,
+        "ltv": 13200,
+        "max_cac": 4400,
+        "paid_after_12m_at_9_new": 79,
+        "steady_state_at_9_new": 150
+      },
+      {
+        "monthly_churn": 0.03,
+        "ltv": 26400,
+        "max_cac": 8800,
+        "paid_after_12m_at_9_new": 92,
+        "steady_state_at_9_new": 300
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "initial",
+        "eligible_individual_active_users": 3000,
+        "paid_conversion": 0.05,
+        "paid_individuals": 150,
+        "pro_monthly_price": 990,
+        "team_mrr": 49950,
+        "mrr": 198450,
+        "annualized_revenue": 2381400
+      },
+      {
+        "id": "medium",
+        "eligible_individual_active_users": 15000,
+        "paid_conversion": 0.05,
+        "paid_individuals": 750,
+        "pro_monthly_price": 990,
+        "team_mrr": 249750,
+        "mrr": 992250,
+        "annualized_revenue": 11907000,
+        "note": "Конверсия снижена с 8% до 5%: при масштабировании конверсия обычно не растет"
+      },
+      {
+        "id": "scale",
+        "eligible_individual_active_users": 50000,
+        "paid_conversion": 0.04,
+        "paid_individuals": 2000,
+        "pro_monthly_price": 990,
+        "team_mrr": 999000,
+        "mrr": 2979000,
+        "annualized_revenue": 35748000,
+        "note": "Требует выхода за пределы Москвы и МО"
+      }
+    ],
+    "stress_test_initial": [
+      {
+        "shock": "Конверсия 2.5%",
+        "mrr": 124200
+      },
+      {
+        "shock": "Цена 490 ₽",
+        "mrr": 123450
+      },
+      {
+        "shock": "2 команды вместо 5",
+        "mrr": 168480
+      },
+      {
+        "shock": "Все вместе: 2000 активных, 3%, 790 ₽, 2 команды",
+        "mrr": 67380
+      }
+    ],
+    "limitations": [
+      "Командные места исключены из индивидуальной базы",
+      "Постоянные расходы растут ступенями с масштабом",
+      "Годовая выручка — годовой эквивалент MRR, не прогноз",
+      "team_mrr в сценариях посчитан по старой цене 9 990 ₽ за организацию; пересчитать по формуле за места после пилота"
+    ]
+  },
+  "roadmap": [
+    {
+      "id": "validation",
+      "name": "Проверка",
+      "sequence": 0,
+      "deliverables": [
+        "Интервью с 10–15 частными агентами",
+        "Кликабельный прототип",
+        "Ранний доступ за 990 ₽"
+      ],
+      "exit_criteria": [
+        "20 агентов оплатили ранний доступ"
+      ]
+    },
+    {
+      "id": "mvp",
+      "name": "MVP",
+      "sequence": 1,
+      "module_ids": [
+        "crm_core",
+        "task_bot",
+        "quick_input",
+        "market_offers",
+        "developer_directory",
+        "purchase_calculator",
+        "client_materials",
+        "data_pipeline",
+        "billing_attribution"
+      ],
+      "exit_criteria": [
+        "Агент заводит клиента быстрее, чем в заметках",
+        "Бот-напоминания работают ежедневно",
+        "Условия обновляются без изменения кода"
+      ]
+    },
+    {
+      "id": "retention",
+      "name": "Удержание и рост",
+      "sequence": 2,
+      "module_ids": [
+        "investment_calculator",
+        "market_notifications",
+        "referral"
+      ],
+      "exit_criteria": [
+        "D30 ≥ 40%",
+        "CAC по каналам < 4 400 ₽"
+      ]
+    },
+    {
+      "id": "differentiation",
+      "name": "Дифференциация",
+      "sequence": 3,
+      "module_ids": [
+        "matching_engine",
+        "team_workspace",
+        "ai_assistant",
+        "telegram_business"
+      ],
+      "exit_criteria": [
+        "Платящая база выше бережливой безубыточности (~150 Pro)"
+      ]
+    },
+    {
+      "id": "expansion",
+      "name": "Масштабирование",
+      "sequence": 4,
+      "module_ids": [
+        "max_adapter",
+        "project_comparison",
+        "valuation"
+      ],
+      "deliverables": [
+        "Регионы",
+        "Вторичный рынок"
+      ],
+      "exit_criteria": [
+        "Положительная юнит-экономика"
+      ]
+    }
+  ],
+  "validation_plan": {
+    "status": "proposed_targets_not_market_benchmarks",
+    "pilot": {
+      "paying_agents_target": 20,
+      "renewal_required": true,
+      "d30_target": 0.4,
+      "max_cac": 4400,
+      "activation_definition": "10+ клиентов в CRM и хотя бы одна закрытая задача за первую неделю"
+    },
+    "experiments": [
+      {
+        "hypothesis": "Частные агенты платят 990 ₽ за CRM-ассистента",
+        "method": "Ранний доступ с оплатой и продлением",
+        "success_signal": "Оплата и продление, а не ответы в опросе"
+      },
+      {
+        "hypothesis": "Бот-напоминания удерживают",
+        "method": "Сравнение D30 у агентов с включенными и выключенными правилами тишины",
+        "success_signal": "D30 ≥ 40%"
+      },
+      {
+        "hypothesis": "Импорт из таблицы снимает барьер перехода",
+        "method": "Доля новых агентов, импортировавших базу",
+        "success_signal": "Более 30% активированных"
+      },
+      {
+        "hypothesis": "Коворкинги — эффективный канал",
+        "method": "Пилот с 2–3 коворкингами",
+        "success_signal": "Активные резиденты и оплата"
+      },
+      {
+        "hypothesis": "Автоматизация данных масштабируется",
+        "method": "Учет времени модерации на условие",
+        "success_signal": "Не более ~1 часа в день на топ-30 застройщиков"
+      }
+    ],
+    "kpis": [
+      "WAU",
+      "WAU/MAU",
+      "Activation rate",
+      "D7",
+      "D30",
+      "Paid conversion",
+      "Churn",
+      "MRR",
+      "CAC по каналам",
+      "LTV/CAC",
+      "Offer freshness",
+      "Задачи, закрытые через бот",
+      "Отправленные клиентам материалы"
+    ],
+    "north_star_metric_hypothesis": "Число агентов за неделю, которые совершили хотя бы одно рабочее действие: касание, закрытая задача, расчет или материал для клиента."
+  },
+  "risks": [
+    {
+      "id": "acquisition_cac",
+      "level": "critical",
+      "status": "open",
+      "description": "Стоимость привлечения выше LTV/3",
+      "mitigation": "Атрибуция по каналам с первого поста, коворкинги, личный бренд, рост через PDF и рефералов"
+    },
+    {
+      "id": "substitute_notes",
+      "level": "critical",
+      "status": "open",
+      "description": "Заметки и таблицы бесплатны и привычны",
+      "mitigation": "Ввод быстрее заметки, вид «таблица», импорт в один клик"
+    },
+    {
+      "id": "churn",
+      "level": "high",
+      "status": "mitigating",
+      "description": "Отток частных агентов",
+      "mitigation": "CRM в ядре и ежедневный бот-контроль"
+    },
+    {
+      "id": "solo_capacity",
+      "level": "high",
+      "status": "mitigating",
+      "description": "Нагрузка одного человека",
+      "mitigation": "Узкий MVP, автоматизация данных, нет спешки"
+    },
+    {
+      "id": "stale_data",
+      "level": "medium",
+      "status": "mitigating",
+      "description": "Устаревшие условия",
+      "mitigation": "Топ-30 застройщиков, ИИ-извлечение, модерация, автоскрытие"
+    },
+    {
+      "id": "payments",
+      "level": "medium",
+      "status": "mitigating",
+      "description": "Ограничения оплаты в Telegram",
+      "mitigation": "Оплата через российскую платежную систему на вебе"
+    },
+    {
+      "id": "privacy",
+      "level": "medium",
+      "status": "mitigating",
+      "description": "152-ФЗ",
+      "mitigation": "Шифрование, хранение в РФ; оформить оферту и политику обработки ПДн"
+    },
+    {
+      "id": "platform",
+      "level": "medium",
+      "status": "mitigating",
+      "description": "Зависимость от Telegram",
+      "mitigation": "Независимое ядро, веб-приложение, MAX позже"
+    },
+    {
+      "id": "crm_complexity",
+      "level": "medium",
+      "status": "open",
+      "description": "Настраиваемость превращает продукт в громоздкую CRM",
+      "mitigation": "Настройка да, конструктор нет: лимит полей, три вида, разумные умолчания"
+    },
+    {
+      "id": "financial_accuracy",
+      "level": "medium",
+      "status": "open",
+      "description": "Ошибки расчетов",
+      "mitigation": "Детерминированные расчеты и тесты"
+    },
+    {
+      "id": "ip_and_exit",
+      "level": "deferred",
+      "status": "accepted",
+      "description": "Права на данные и условия продажи собственнику",
+      "mitigation": "Отложено решением основателя до появления продукта"
+    },
+    {
+      "id": "ai_hallucination",
+      "level": "low",
+      "status": "open",
+      "description": "ИИ придумывает условия",
+      "mitigation": "Ответы только по проверенной базе, ИИ на P2"
+    }
+  ],
+  "decisions_log": [
+    {
+      "date": "2026-12-01",
+      "decision": "Сделки через платформу не проводятся; продукт — инструменты и CRM"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Основная аудитория — частные агенты; небольшие агентства — командная подписка"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Агрегаторы — дополнение, не конкуренты"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Каналы: реклама в профильных Telegram-каналах, коворкинги, личный бренд"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "CRM с видами карточки, канбан и таблица и настройкой полей и этапов"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Бот контролирует задачи и касания"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Сначала Telegram и веб, затем десктоп (PWA) и MAX"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Данные шифруются и хранятся в РФ; оплата через российскую платежную систему"
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Вопрос продажи и прав отложен"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Дизайн: монохромная основа, статусы красный/желтый/зеленый только в полях, две пользовательские линии, капельные анимации"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Нижняя панель Mini App: Главная, Клиенты, центральная капля, Условия, Еще"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Таблица только в вебе; на телефоне карточки и канбан"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Бот: утренняя сводка и вечерняя эскалация с кнопками действий"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Бренд AXIS по брендбуку v1.0; капельные анимации интерфейса сохраняются как осознанное исключение из правила брендбука «без следов и размытия»; логотип анимируется только по брендбуку"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Бренд заменён на cube CRM по брендбуку v1.0.0; AXIS перенесён в архив"
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Фиолетовый бренда cube CRM — #7C3AED (утверждён вместо неизвестного исходного)"
+    }
+  ],
+  "open_decisions": [
+    "Финальное название и товарный знак",
+    "Платежный провайдер и юрлицо (ИП/ООО, режим налогообложения)",
+    "Список топ-30 застройщиков",
+    "Финальная палитра двух пользовательских цветов",
+    "Дизайн экрана расчета и PDF",
+    "Надежность удержания центральной кнопки в Telegram на iOS",
+    "Лимиты бесплатного тарифа",
+    "Возможности MAX для мини-приложений"
+  ],
+  "assessment": {
+    "type": "subjective_review",
+    "overall_score_out_of_10": 6.5,
+    "rationale": "Ясная ниша и понятное ядро; главные неопределенности — стоимость привлечения и конкуренция с бесплатными заметками и таблицами.",
+    "key_uncertainty": "Будут ли частные агенты платить и оставаться при наличии бесплатных альтернатив."
+  },
+  "provenance": {
+    "source": "Концепция пользователя, обсуждение с ChatGPT (v1.0.0) и с Claude (v1.1.0).",
+    "external_verification": "Внешнее исследование не выполнялось. Конкуренты, правила Telegram и MAX, цены рекламы требуют проверки.",
+    "assumptions": "Цены, затраты, отток, конверсии, CAC и цели пилота — гипотезы."
+  }
+}

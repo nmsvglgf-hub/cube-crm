@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Бренд AXIS в интерфейсе</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./axis.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="th pal-blue" style="width: 640px; height: 844px; box-sizing: border-box; padding: 32px; background: var(--bg); color: var(--tx); font-family: var(--font); font-size: 13px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--ln)">
+<img src="/_blob/1d6ee3dc0f6f689dc2c00f85722ed4c7" alt="AXIS" style="width: 150px; height: auto">
+<span style="color: var(--mu); font-size: 12px">Бренд в интерфейсе · v1.0</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 28px; font-weight: 600">Графит, белый и палитра на выбор</span>
+<span style="color: var(--mu)">Все экраны берут цвета и шрифт из одного файла axis.css · палитра выбирается в настройках</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{core}}" as="c" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="height: 48px; border-radius: 8px; background: {{c.hex}}; box-shadow: inset 0 0 0 1px #464646"></span>
+<span style="font-weight: 500; font-size: 12px">{{c.name}}</span>
+<span style="color: var(--mu); font-size: 11px">{{c.hex}} · {{c.use}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="background: var(--s1); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="color: var(--mu); font-size: 12px">Noto Sans · 400 / 500 / 600</span>
+<span style="font-size: 30px; font-weight: 600; line-height: 1.1">Рынок недвижимости</span>
+<span style="font-size: 22px; font-weight: 600">Актуальные условия</span>
+<span style="font-size: 15px">Подборка для клиента</span>
+<span style="font-size: 12px; color: var(--mu)">Обновлено сегодня, 10:30</span>
+</div>
+<div style="background: var(--s1); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="color: var(--mu); font-size: 12px">Статусы — точка и текст, не единственный признак</span>
+<sc-for list="{{status}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{s.hex}}"></span><span style="flex: 1">{{s.name}}</span><span style="color: var(--mu); font-size: 11px">{{s.hex}}</span></div>
+</sc-for>
+<span style="color: var(--mu); font-size: 12px; margin-top: 4px">Акценты палитр: Классика, Изумруд, Индиго, Бирюза, Сирень, Графит</span>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="6"><span style="flex: 1; height: 2px; border-radius: 1px; background: {{l}}"></span></sc-for>
+</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 500">Правила бренда</span>
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; gap: 8px; color: var(--mu)"><span style="width: 8px; height: 1.5px; background: var(--ink); margin-top: 9px; flex: none"></span><span>{{r}}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 500">Движение</span>
+<sc-for list="{{motion}}" as="m" hint-placeholder-count="4">
+<div style="display: flex; gap: 8px; color: var(--mu)"><span style="width: 8px; height: 1.5px; background: var(--ink); margin-top: 9px; flex: none"></span><span>{{m}}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      core: [
+        { name: 'Фон', hex: '#1C1D20', use: 'тёмная тема' },
+        { name: 'Поверхность', hex: '#26282C', use: 'карточки' },
+        { name: 'Разделитель', hex: '#3D4048', use: 'границы' },
+        { name: 'Акцент', hex: '#3B82F6', use: 'по палитре' },
+        { name: 'Текст', hex: '#F5F6F8', use: 'основной' },
+        { name: 'Вторичный', hex: '#A3A8B3', use: 'подписи' },
+        { name: 'Светлый фон', hex: '#FFFFFF', use: 'светлая тема' },
+        { name: 'Текст', hex: '#1C1D20', use: 'светлая тема' }
+      ],
+      status: [
+        { name: 'Просрочено', hex: '#F2994A' },
+        { name: 'Уточнить', hex: '#F5C542' },
+        { name: 'Готово', hex: '#3DD68C' }
+      ],
+      lines: ['#3B82F6', '#22B07D', '#6E6EF0', '#19B3C9', '#A57BF0', '#EDEDED'],
+      rules: [
+        'Акцент — только главное действие и выбор',
+        'Красного в интерфейсе нет; просрочка — оранжевая',
+        'Без градиентов, теней и свечений',
+        'Сетка 8 px, мелкие элементы — 4 px',
+        'Логотип только из исходника, от 150 px; меньше — знак'
+      ],
+      motion: [
+        'Загрузка: полосы знака входят вдоль оси, 130 мс задержки, 920 мс движения',
+        'Капельные переходы — для вкладок, этапов и переключателей',
+        'Только transform, 200–400 мс, без вспышек',
+        'При reduced motion — статика'
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

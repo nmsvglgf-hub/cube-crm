@@ -1,0 +1,18 @@
+// Уведомления: что прочитано (в localStorage) и кнопка-колокольчик со счётчиком непрочитанных.
+import { icon } from './icons.js';
+import { notifications } from './data.js';
+
+const KEY = 'cube-read';
+const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch { return new Set(); } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* без хранилища — до перезагрузки */ } };
+
+export const isRead = (id) => load().has(id);
+export const unreadCount = () => { const r = load(); return notifications.filter((n) => !r.has(n.id)).length; };
+export const markRead = (id) => { const r = load(); r.add(id); save(r); };
+export const markAllRead = () => save(new Set(notifications.map((n) => n.id)));
+
+// Колокольчик для шапок экранов: ведёт в модуль уведомлений, сверху — красный счётчик.
+export function bellButton() {
+  const n = unreadCount();
+  return `<a class="icon-btn bell" href="#/notifications" aria-label="Уведомления${n ? `, непрочитанных: ${n}` : ''}">${icon('bell', 20)}${n ? `<span class="badge" aria-hidden="true">${n > 9 ? '9+' : n}</span>` : ''}</a>`;
+}

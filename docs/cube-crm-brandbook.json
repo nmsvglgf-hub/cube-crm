@@ -1,0 +1,820 @@
+{
+  "schemaNote": "validationSchema is an embedded JSON Schema Draft 2020-12 for this document. The document itself is a brandbook, not a schema.",
+  "format": "cube-crm-brandbook",
+  "version": "1.0.0",
+  "language": "ru-RU",
+  "createdAt": "2026-12-02",
+  "brand": {
+    "name": "cube CRM",
+    "principles": [
+      "Максимальный минимализм",
+      "Строгая геометрия",
+      "Последовательная прорисовка линий",
+      "Без свечения и декоративных градиентов"
+    ],
+    "caseSensitiveName": true
+  },
+  "status": {
+    "lightTheme": "corrected",
+    "originalAssets": "referenced_but_unavailable",
+    "reconstructedAssets": "included",
+    "originalPurple": "unresolved",
+    "productionReady": false,
+    "reason": "Для точного сохранения оригинального стиля нужны исходные SVG и HEX исходного фиолетового. Встроенные SVG восстановлены, временный фиолетовый не объявляется исходным."
+  },
+  "provenance": {
+    "conversationId": "6b0fefac-0978-83ed-aaa4-7ea71013595e",
+    "conversationTitle": "Создание логотипа CRM",
+    "preservation": "Исходные материалы не изменены и не перезаписаны. Ссылки сохранены ниже. Эти ссылки относятся к прежнему чату и могут быть недоступны вне него. Содержимое исходных файлов не получено; встроенные SVG являются новой реконструкцией, а не точными копиями.",
+    "originalReferences": [
+      {
+        "name": "logo-dark.svg",
+        "uri": "sandbox:/mnt/data/cube_crm/logo-dark.svg",
+        "embedded": false
+      },
+      {
+        "name": "background-dark.svg",
+        "uri": "sandbox:/mnt/data/cube_crm/background-dark.svg",
+        "embedded": false
+      },
+      {
+        "name": "login-intro.svg",
+        "uri": "sandbox:/mnt/data/cube_crm/login-intro.svg",
+        "embedded": false
+      },
+      {
+        "name": "loader-10s.svg",
+        "uri": "sandbox:/mnt/data/cube_crm/loader-10s.svg",
+        "embedded": false
+      },
+      {
+        "name": "preview.html",
+        "uri": "sandbox:/mnt/data/cube_crm/preview.html",
+        "embedded": false
+      },
+      {
+        "name": "cube-crm-dark-assets.zip",
+        "uri": "sandbox:/mnt/data/cube-crm-dark-assets.zip",
+        "embedded": false
+      }
+    ],
+    "confirmedFromConversation": {
+      "introDurationMs": 4500,
+      "loaderDurationMs": 10000,
+      "loaderBuildEndMs": 6000,
+      "loaderHoldEndMs": 7200,
+      "loaderLoop": true,
+      "lightText": "#000000",
+      "lightLogo": "#000000",
+      "darkText": "#FFFFFF",
+      "darkLogo": "#FFFFFF"
+    },
+    "reconstructed": [
+      "Геометрия куба и однолинейных букв",
+      "Точные оттенки фонов",
+      "Масштаб и расположение фоновых кубов",
+      "Типографика интерфейса",
+      "Промежуточные тайминги входа",
+      "Переходы компонентов",
+      "Размеры, сетка и остальные токены"
+    ]
+  },
+  "configuration": {
+    "originalAccentHex": null,
+    "previewAccentHex": "#7C3AED",
+    "previewAccentStatus": "temporary_not_verified_original",
+    "requiredBeforeProduction": [
+      "Получить HEX исходного фиолетового и задать originalAccentHex.",
+      "Задать CSS --cube-original-purple на корневом элементе.",
+      "Сверить реконструкции с исходными SVG, когда файлы будут доступны.",
+      "Проверить контраст элементов с подтверждённым фиолетовым."
+    ],
+    "accentRule": "Использовать один исходный фиолетовый в обеих темах. Не перекрашивать основной логотип и основной текст в фиолетовый. Предпросмотр имеет fallback; production должен отклонять null."
+  },
+  "tokens": {
+    "color": {
+      "black": {
+        "$type": "color",
+        "$value": "#000000"
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{configuration.originalAccentHex}",
+        "fallback": "{configuration.previewAccentHex}",
+        "resolved": false
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#15803D"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#92400E"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B91C1C"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#1D4ED8"
+      }
+    },
+    "typography": {
+      "fontFamily": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "Arial",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "fontDelivery": "Inter is optional and not bundled; self-host licensed font if used. Logo glyphs are paths and do not require a font.",
+      "fontSizePx": {
+        "caption": 12,
+        "small": 14,
+        "body": 16,
+        "h3": 20,
+        "h2": 24,
+        "h1": 32,
+        "display": 48
+      },
+      "fontWeight": {
+        "regular": 400,
+        "medium": 500,
+        "semibold": 600
+      },
+      "lineHeight": {
+        "body": 1.5,
+        "heading": 1.2
+      },
+      "letterSpacingEm": {
+        "body": 0,
+        "heading": -0.02
+      }
+    },
+    "spacingPx": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96
+    ],
+    "sizePx": {
+      "controlMinHeight": 44,
+      "iconSmall": 16,
+      "iconDefault": 20,
+      "iconLarge": 24,
+      "loader": 48,
+      "sidebar": 240,
+      "contentMaxWidth": 1440
+    },
+    "radiusPx": {
+      "none": 0,
+      "small": 4,
+      "default": 8,
+      "large": 12,
+      "pill": 999
+    },
+    "border": {
+      "widthPx": 1,
+      "style": "solid"
+    },
+    "stroke": {
+      "logoViewBoxUnits": 2,
+      "backgroundViewBoxUnits": 1,
+      "linecap": "round",
+      "linejoin": "round",
+      "nonScalingStroke": false
+    },
+    "shadow": {
+      "default": "none",
+      "modal": "none"
+    },
+    "opacity": {
+      "disabled": 0.45,
+      "patternLight": 0.04,
+      "patternDark": 0.05
+    },
+    "zIndex": {
+      "base": 0,
+      "sticky": 10,
+      "dropdown": 100,
+      "overlay": 200,
+      "dialog": 210,
+      "toast": 300
+    },
+    "motion": {
+      "durationMs": {
+        "instant": 0,
+        "fast": 120,
+        "normal": 200,
+        "slow": 320,
+        "intro": 4500,
+        "loaderCycle": 10000,
+        "skeleton": 1600
+      },
+      "easing": {
+        "standard": "cubic-bezier(.22,1,.36,1)",
+        "linear": "linear",
+        "exit": "ease-in"
+      },
+      "distancePx": {
+        "small": 4,
+        "normal": 8
+      },
+      "staggerMs": 200
+    },
+    "breakpointsPx": {
+      "mobile": 0,
+      "tablet": 640,
+      "desktop": 1024,
+      "wide": 1440
+    }
+  },
+  "themes": {
+    "light": {
+      "background": "#FAFAFC",
+      "surface": "#FFFFFF",
+      "textPrimary": "#000000",
+      "textSecondary": "#52525B",
+      "logo": "#000000",
+      "border": "#D4D4D8",
+      "pattern": "#000000",
+      "patternOpacity": 0.04,
+      "accent": "{configuration.originalAccentHex}",
+      "onAccent": "#FFFFFF",
+      "colorScheme": "light"
+    },
+    "dark": {
+      "background": "#111115",
+      "surface": "#1A1A20",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#A1A1AA",
+      "logo": "#FFFFFF",
+      "border": "#3F3F46",
+      "pattern": "#FFFFFF",
+      "patternOpacity": 0.05,
+      "accent": "{configuration.originalAccentHex}",
+      "onAccent": "#FFFFFF",
+      "colorScheme": "dark"
+    }
+  },
+  "logos": {
+    "primary": {
+      "asset": "logo-current",
+      "lightAsset": "logo-light",
+      "darkAsset": "logo-dark",
+      "viewBox": [
+        0,
+        0,
+        360,
+        112
+      ],
+      "minWidthPx": 144,
+      "clearSpace": "Не менее 12/112 высоты исходного viewBox с каждой стороны.",
+      "aspectRatio": "360 / 112"
+    },
+    "icon": {
+      "asset": "icon-current",
+      "viewBox": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "minWidthPx": 24,
+      "clearSpace": "Не менее 12/96 высоты исходного viewBox."
+    },
+    "wordmark": {
+      "text": "cube CRM",
+      "glyphPaths": {
+        "c": "M 20 4 L 4 4 L 4 28 L 20 28",
+        "u": "M 4 4 L 4 28 L 20 28 L 20 4",
+        "b": "M 4 0 L 4 28 L 20 28 L 20 12 L 4 12",
+        "e": "M 4 16 L 20 16 L 20 4 L 4 4 L 4 28 L 20 28",
+        "C": "M 20 0 L 4 0 L 4 28 L 20 28",
+        "R": "M 4 28 L 4 0 L 20 0 L 20 14 L 4 14 L 20 28",
+        "M": "M 4 28 L 4 0 L 16 16 L 28 0 L 28 28"
+      },
+      "construction": "Однолинейные SVG-контуры; пользовательский геометрический леттеринг, не шрифт."
+    },
+    "cubePath": "M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88",
+    "continuousStrokeRule": "Один SVG path без разрыва пера. Некоторые рёбра повторяются: куб имеет четыре вершины нечётной степени, поэтому обойти все рёбра ровно один раз непрерывно невозможно.",
+    "prohibited": [
+      "Растяжение пропорций",
+      "Тени и свечение",
+      "Фиолетовый основной логотип в светлой теме",
+      "Низкая контрастность",
+      "Изменение регистра cube CRM"
+    ]
+  },
+  "backgrounds": {
+    "light": "background-light",
+    "dark": "background-dark",
+    "tileSizePx": 192,
+    "behavior": "Статичный ненавязчивый паттерн; на входе фон прорисовывается один раз. Не размещать паттерн поверх текста и форм.",
+    "surfaceRule": "Формы и карточки имеют непрозрачный фон поверхности."
+  },
+  "animations": {
+    "login": {
+      "asset": "login-intro",
+      "durationMs": 4500,
+      "iterations": 1,
+      "fill": "forwards",
+      "timeline": [
+        {
+          "target": "background",
+          "startMs": 0,
+          "endMs": 1000
+        },
+        {
+          "target": "cube",
+          "startMs": 600,
+          "endMs": 2400
+        },
+        {
+          "target": "glyph-0",
+          "glyph": "c",
+          "startMs": 2400,
+          "endMs": 3100
+        },
+        {
+          "target": "glyph-1",
+          "glyph": "u",
+          "startMs": 2600,
+          "endMs": 3300
+        },
+        {
+          "target": "glyph-2",
+          "glyph": "b",
+          "startMs": 2800,
+          "endMs": 3500
+        },
+        {
+          "target": "glyph-3",
+          "glyph": "e",
+          "startMs": 3000,
+          "endMs": 3700
+        },
+        {
+          "target": "glyph-4",
+          "glyph": "C",
+          "startMs": 3200,
+          "endMs": 3900
+        },
+        {
+          "target": "glyph-5",
+          "glyph": "R",
+          "startMs": 3400,
+          "endMs": 4100
+        },
+        {
+          "target": "glyph-6",
+          "glyph": "M",
+          "startMs": 3600,
+          "endMs": 4300
+        }
+      ],
+      "finalState": "Все контуры полностью видимы; последняя буква завершается на 4300 мс, статичная пауза до 4500 мс.",
+      "trigger": "Один раз после успешного входа, если интерфейс уже готов. Не перезапускать при каждом маршруте.",
+      "integration": "Не блокировать готовый интерфейс ради анимации. Разрешить пропуск. Не управлять авторизацией через animationend.",
+      "reducedMotion": "Показать готовый логотип без анимации и задержки."
+    },
+    "loader": {
+      "asset": "loader-10s",
+      "durationMs": 10000,
+      "iterations": "infinite",
+      "timeline": [
+        {
+          "startMs": 0,
+          "endMs": 6000,
+          "action": "draw",
+          "fromProgress": 0,
+          "toProgress": 1
+        },
+        {
+          "startMs": 6000,
+          "endMs": 7200,
+          "action": "hold"
+        },
+        {
+          "startMs": 7200,
+          "endMs": 10000,
+          "action": "fade_out"
+        }
+      ],
+      "seamRule": "На 10000 мс opacity=0; следующий цикл начинается с opacity=0, невидимый сброс stroke-dashoffset не даёт скачка. Первые 200 мс opacity плавно возрастает.",
+      "meaning": "Неопределённая загрузка; цикл не является процентом выполнения.",
+      "completion": "Скрывать сразу по фактической готовности; не ждать 10 секунд.",
+      "reducedMotion": "Статичный куб и текст «Загрузка…».",
+      "accessibility": "role=status и aria-live=polite на внешнем контейнере; SVG aria-hidden=true; aria-busy на загружаемой области."
+    },
+    "transitions": {
+      "pageEnter": {
+        "class": "cube-page-enter",
+        "durationMs": 320,
+        "properties": [
+          "opacity",
+          "translateY 8px → 0"
+        ]
+      },
+      "pageExit": {
+        "class": "cube-page-exit",
+        "durationMs": 200,
+        "properties": [
+          "opacity",
+          "translateY 0 → -4px"
+        ]
+      },
+      "menuEnter": {
+        "class": "cube-menu-enter",
+        "durationMs": 200
+      },
+      "menuExit": {
+        "class": "cube-menu-exit",
+        "durationMs": 120
+      },
+      "cardEnter": {
+        "class": "cube-card-enter",
+        "durationMs": 200,
+        "maxStaggerMs": 400
+      },
+      "dialogEnter": {
+        "class": "cube-dialog-enter",
+        "durationMs": 200
+      },
+      "dialogExit": {
+        "class": "cube-dialog-exit",
+        "durationMs": 120
+      },
+      "overlayEnter": {
+        "class": "cube-overlay-enter",
+        "durationMs": 200
+      },
+      "overlayExit": {
+        "class": "cube-overlay-exit",
+        "durationMs": 120
+      },
+      "button": {
+        "durationMs": 120,
+        "pressTranslateYPx": 1,
+        "hoverOpacity": 0.88
+      }
+    },
+    "skeleton": {
+      "class": "cube-skeleton",
+      "durationMs": 1600,
+      "iterations": "infinite",
+      "opacityRange": [
+        0.45,
+        0.8
+      ],
+      "layout": "Повторять реальные размеры контента, чтобы избежать сдвигов.",
+      "reducedMotion": "Статичная непрозрачность .6.",
+      "accessibility": "Скелетоны aria-hidden=true; одна текстовая метка статуса на всю область."
+    }
+  },
+  "components": {
+    "button": {
+      "classes": [
+        "cube-button",
+        "cube-button-primary"
+      ],
+      "minTargetPx": 44,
+      "focusRingPx": 2,
+      "disabled": "Использовать нативный disabled."
+    },
+    "input": {
+      "class": "cube-input",
+      "label": "Видимая связанная подпись обязательна.",
+      "error": "Текст ошибки + aria-describedby, не только цвет."
+    },
+    "card": {
+      "class": "cube-card"
+    },
+    "modal": {
+      "class": "cube-dialog",
+      "requirements": [
+        "Предпочтительно нативный dialog.showModal()",
+        "Доступное имя",
+        "Возврат фокуса",
+        "Закрытие Escape",
+        "Сохранение фокуса внутри модального окна"
+      ]
+    },
+    "loadingScreen": {
+      "class": "cube-loader",
+      "message": "Загрузка…",
+      "timeout": "При ошибке показать объяснение и действие повтора; не оставлять бесконечный загрузчик после отказа."
+    }
+  },
+  "responsive": {
+    "mobile": {
+      "rangePx": [
+        0,
+        639
+      ],
+      "columns": 4,
+      "gutterPx": 16,
+      "pagePaddingPx": 16,
+      "sidebar": "drawer"
+    },
+    "tablet": {
+      "rangePx": [
+        640,
+        1023
+      ],
+      "columns": 8,
+      "gutterPx": 24,
+      "pagePaddingPx": 24,
+      "sidebar": "collapsed"
+    },
+    "desktop": {
+      "rangePx": [
+        1024,
+        null
+      ],
+      "columns": 12,
+      "gutterPx": 24,
+      "pagePaddingPx": 32,
+      "sidebar": "240px"
+    },
+    "logo": "SVG сохраняет viewBox и пропорции; 144px на мобильном, 180px по умолчанию.",
+    "intro": "Масштабировать единый SVG, не обрезать логотип.",
+    "layoutNote": "Правила сетки и бокового меню задаются приложением; встроенный CSS реализует базовые элементы, не полный интерфейс CRM."
+  },
+  "assets": {
+    "logo-current": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 112\" role=\"img\" aria-label=\"cube CRM\"><title>cube CRM</title><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"cube-mark \" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:0\" transform=\"translate(108 39)\" d=\"M 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:1\" transform=\"translate(140 39)\" d=\"M 4 4 L 4 28 L 20 28 L 20 4\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:2\" transform=\"translate(172 39)\" d=\"M 4 0 L 4 28 L 20 28 L 20 12 L 4 12\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:3\" transform=\"translate(204 39)\" d=\"M 4 16 L 20 16 L 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:4\" transform=\"translate(252 39)\" d=\"M 20 0 L 4 0 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:5\" transform=\"translate(284 39)\" d=\"M 4 28 L 4 0 L 20 0 L 20 14 L 4 14 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:6\" transform=\"translate(316 39)\" d=\"M 4 28 L 4 0 L 16 16 L 28 0 L 28 28\" pathLength=\"1\"/></g></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "logo-light": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 112\" style=\"color:#000000\" role=\"img\" aria-label=\"cube CRM\"><title>cube CRM</title><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"cube-mark \" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:0\" transform=\"translate(108 39)\" d=\"M 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:1\" transform=\"translate(140 39)\" d=\"M 4 4 L 4 28 L 20 28 L 20 4\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:2\" transform=\"translate(172 39)\" d=\"M 4 0 L 4 28 L 20 28 L 20 12 L 4 12\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:3\" transform=\"translate(204 39)\" d=\"M 4 16 L 20 16 L 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:4\" transform=\"translate(252 39)\" d=\"M 20 0 L 4 0 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:5\" transform=\"translate(284 39)\" d=\"M 4 28 L 4 0 L 20 0 L 20 14 L 4 14 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:6\" transform=\"translate(316 39)\" d=\"M 4 28 L 4 0 L 16 16 L 28 0 L 28 28\" pathLength=\"1\"/></g></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "logo-dark": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 112\" style=\"color:#FFFFFF\" role=\"img\" aria-label=\"cube CRM\"><title>cube CRM</title><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"cube-mark \" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:0\" transform=\"translate(108 39)\" d=\"M 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:1\" transform=\"translate(140 39)\" d=\"M 4 4 L 4 28 L 20 28 L 20 4\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:2\" transform=\"translate(172 39)\" d=\"M 4 0 L 4 28 L 20 28 L 20 12 L 4 12\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:3\" transform=\"translate(204 39)\" d=\"M 4 16 L 20 16 L 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:4\" transform=\"translate(252 39)\" d=\"M 20 0 L 4 0 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:5\" transform=\"translate(284 39)\" d=\"M 4 28 L 4 0 L 20 0 L 20 14 L 4 14 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:6\" transform=\"translate(316 39)\" d=\"M 4 28 L 4 0 L 16 16 L 28 0 L 28 28\" pathLength=\"1\"/></g></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "icon-current": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" role=\"img\" aria-label=\"cube CRM\"><title>cube CRM</title><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"cube-mark \" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\"/></g></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "background-light": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1440 900\" aria-hidden=\"true\" preserveAspectRatio=\"xMidYMid slice\"><title>cube CRM</title><defs><pattern id=\"cube-pattern\" width=\"192\" height=\"192\" patternUnits=\"userSpaceOnUse\"><path d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 Z M 48 8 L 48 48 L 84 28 M 48 48 L 12 28 M 48 48 L 48 88\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1\" opacity=\".04\"/><path d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 Z M 48 8 L 48 48 L 84 28 M 48 48 L 12 28 M 48 48 L 48 88\" transform=\"translate(96 96)\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1\" opacity=\".04\"/></pattern></defs><rect width=\"100%\" height=\"100%\" fill=\"url(#cube-pattern)\"/></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "background-dark": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1440 900\" aria-hidden=\"true\" preserveAspectRatio=\"xMidYMid slice\"><title>cube CRM</title><defs><pattern id=\"cube-pattern\" width=\"192\" height=\"192\" patternUnits=\"userSpaceOnUse\"><path d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 Z M 48 8 L 48 48 L 84 28 M 48 48 L 12 28 M 48 48 L 48 88\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" opacity=\".05\"/><path d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 Z M 48 8 L 48 48 L 84 28 M 48 48 L 12 28 M 48 48 L 48 88\" transform=\"translate(96 96)\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" opacity=\".05\"/></pattern></defs><rect width=\"100%\" height=\"100%\" fill=\"url(#cube-pattern)\"/></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "login-intro": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\" aria-label=\"cube CRM\"><title>cube CRM</title><style>.intro-bg,.cube-mark,.cube-glyph{stroke-dasharray:1;stroke-dashoffset:1;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:forwards}.intro-bg{animation-name:draw;animation-duration:1s}.cube-mark{animation-name:draw;animation-duration:1.8s;animation-delay:.6s}.cube-glyph{animation-name:draw;animation-duration:.7s;animation-delay:calc(2.4s + var(--i)*.2s)}@keyframes draw{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.intro-bg,.cube-mark,.cube-glyph{animation:none;stroke-dashoffset:0}}</style><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"intro-bg\" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\" transform=\"translate(15 12) scale(.7)\" opacity=\".05\"/><path class=\"intro-bg\" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\" transform=\"translate(540 14) scale(.7)\" opacity=\".05\"/><path class=\"intro-bg\" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\" transform=\"translate(70 210) scale(.7)\" opacity=\".05\"/><path class=\"intro-bg\" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\" transform=\"translate(510 215) scale(.7)\" opacity=\".05\"/><g transform=\"translate(140 100)\"><path class=\"cube-mark \" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:0\" transform=\"translate(108 39)\" d=\"M 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:1\" transform=\"translate(140 39)\" d=\"M 4 4 L 4 28 L 20 28 L 20 4\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:2\" transform=\"translate(172 39)\" d=\"M 4 0 L 4 28 L 20 28 L 20 12 L 4 12\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:3\" transform=\"translate(204 39)\" d=\"M 4 16 L 20 16 L 20 4 L 4 4 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:4\" transform=\"translate(252 39)\" d=\"M 20 0 L 4 0 L 4 28 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:5\" transform=\"translate(284 39)\" d=\"M 4 28 L 4 0 L 20 0 L 20 14 L 4 14 L 20 28\" pathLength=\"1\"/><path class=\"cube-glyph\" style=\"--i:6\" transform=\"translate(316 39)\" d=\"M 4 28 L 4 0 L 16 16 L 28 0 L 28 28\" pathLength=\"1\"/></g></g></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "loader-10s": {
+      "mediaType": "image/svg+xml",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><title>cube CRM</title><style>.cube-mark{stroke-dasharray:1;stroke-dashoffset:1;animation:cube-build-loop 10s linear infinite}@keyframes cube-build-loop{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}60%,72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}@media(prefers-reduced-motion:reduce){.cube-mark{animation:none;stroke-dashoffset:0;opacity:1}}</style><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"cube-mark \" d=\"M 48 8 L 84 28 L 84 68 L 48 88 L 12 68 L 12 28 L 48 8 L 48 48 L 84 28 L 48 48 L 12 28 L 48 48 L 48 88\" pathLength=\"1\"/></g></svg>",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    },
+    "cube-css": {
+      "mediaType": "text/css",
+      "content": "/* Embedded SVG assets inherit currentColor when inserted inline. Set data-cube-theme on an ancestor. */\n:root,[data-cube-theme=\"light\"]{color-scheme:light;--cube-bg:#FAFAFC;--cube-surface:#FFFFFF;--cube-text:#000000;--cube-text-secondary:#52525B;--cube-logo:#000000;--cube-border:#D4D4D8;--cube-pattern:#000000;--cube-pattern-opacity:.04;--cube-accent:var(--cube-original-purple,#7C3AED);--cube-on-accent:#FFFFFF;--cube-focus:var(--cube-accent);--cube-radius:8px;--cube-font:Inter,Arial,system-ui,sans-serif;--cube-fast:120ms;--cube-normal:200ms;--cube-slow:320ms;--cube-ease:cubic-bezier(.22,1,.36,1)}\n[data-cube-theme=\"dark\"]{color-scheme:dark;--cube-bg:#111115;--cube-surface:#1A1A20;--cube-text:#FFFFFF;--cube-text-secondary:#A1A1AA;--cube-logo:#FFFFFF;--cube-border:#3F3F46;--cube-pattern:#FFFFFF;--cube-pattern-opacity:.05}\n.cube-app{background:var(--cube-bg);color:var(--cube-text);font-family:var(--cube-font);line-height:1.5;min-height:100dvh}\n.cube-brand{color:var(--cube-logo);display:inline-flex;align-items:center}.cube-brand svg{display:block;width:180px;height:auto}\n.cube-button{font:inherit;min-height:44px;padding:10px 16px;border:1px solid var(--cube-border);border-radius:var(--cube-radius);background:var(--cube-surface);color:var(--cube-text);transition:transform var(--cube-fast) var(--cube-ease),opacity var(--cube-fast) linear}\n.cube-button:hover{opacity:.88}.cube-button:active{transform:translateY(1px)}.cube-button:disabled{opacity:.45;cursor:not-allowed}.cube-button-primary{background:var(--cube-accent);color:var(--cube-on-accent);border-color:var(--cube-accent)}\n.cube-app :focus-visible{outline:2px solid var(--cube-focus);outline-offset:3px}\n.cube-card,.cube-dialog,.cube-input{background:var(--cube-surface);color:var(--cube-text);border:1px solid var(--cube-border);border-radius:var(--cube-radius)}\n.cube-card{padding:24px}.cube-input{min-height:44px;padding:10px 12px;font:inherit}.cube-input::placeholder{color:var(--cube-text-secondary)}\n.cube-page-enter{animation:cube-page-in var(--cube-slow) var(--cube-ease) both}.cube-page-exit{animation:cube-page-out var(--cube-normal) ease-in both}\n.cube-menu-enter,.cube-card-enter{animation:cube-surface-in var(--cube-normal) var(--cube-ease) both}.cube-menu-exit{animation:cube-surface-out var(--cube-fast) ease-in both}\n.cube-dialog-enter{animation:cube-dialog-in var(--cube-normal) var(--cube-ease) both}.cube-dialog-exit{animation:cube-dialog-out var(--cube-fast) ease-in both}\n.cube-overlay-enter{animation:cube-fade-in var(--cube-normal) linear both}.cube-overlay-exit{animation:cube-fade-out var(--cube-fast) linear both}\n.cube-skeleton{background:var(--cube-border);border-radius:4px;animation:cube-skeleton-pulse 1.6s ease-in-out infinite}\n.cube-loader{display:flex;align-items:center;gap:12px;color:var(--cube-text)}.cube-loader svg{width:48px;height:48px;flex-shrink:0}\n@keyframes cube-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\n@keyframes cube-page-out{to{opacity:0;transform:translateY(-4px)}}\n@keyframes cube-surface-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n@keyframes cube-surface-out{to{opacity:0;transform:translateY(4px)}}\n@keyframes cube-dialog-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}\n@keyframes cube-dialog-out{to{opacity:0;transform:translateY(4px) scale(.98)}}\n@keyframes cube-fade-in{from{opacity:0}to{opacity:1}}@keyframes cube-fade-out{to{opacity:0}}\n@keyframes cube-skeleton-pulse{0%,100%{opacity:.45}50%{opacity:.8}}\n@media(max-width:639px){.cube-card{padding:16px}.cube-brand svg{width:144px}}\n@media(prefers-reduced-motion:reduce){.cube-app *,.cube-app *::before,.cube-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.cube-page-enter,.cube-menu-enter,.cube-card-enter,.cube-dialog-enter{opacity:1;transform:none}.cube-skeleton{opacity:.6}}\n",
+      "provenance": "reconstructed_from_conversation_requirements; not original source bytes"
+    }
+  },
+  "integration": {
+    "dependencies": [],
+    "assetEncoding": "UTF-8; JSON strings contain actual SVG/CSS text, not base64.",
+    "steps": [
+      "Разобрать JSON; сверить format и version.",
+      "Прочитать status и configuration. Для production запретить пустой originalAccentHex.",
+      "Сохранить assets[ID].content в локальные .svg/.css либо вставить проверенный SVG в DOM.",
+      "Подключить cube-css один раз. Задать data-cube-theme=\"light\" или \"dark\" на корне приложения.",
+      "Установить --cube-original-purple в подтверждённый HEX.",
+      "Использовать logo-light/ dark при внешнем img либо logo-current inline внутри .cube-brand.",
+      "Для intro и loader применять inline SVG с унаследованным currentColor. Для автономного img добавить явный style=\"color:#000000\" или белый цвет на корневой SVG.",
+      "Переходы выхода должны закончиться до удаления узла; при reduced motion удалить немедленно.",
+      "Связать статусы загрузки с реальными запросами. Не имитировать прогресс таймером."
+    ],
+    "referenceResolution": "{a.b} означает путь в этом документе. Это соглашение брендбука, не автоматическая функция JSON или полная совместимость DTCG. Резолвер должен завершаться ошибкой при null обязательного акцента в production.",
+    "themePersistence": "Явный выбор пользователя хранить локально; при отсутствии использовать prefers-color-scheme. Применить тему до первого отображения.",
+    "svgIds": "Фоновые SVG содержат cube-pattern; при нескольких inline экземплярах назначить уникальный префикс id и url(#...).",
+    "security": "SVG содержит только статические path/g/pattern/style, без скриптов и внешних ресурсов. Не вставлять непроверенные пользовательские строки через innerHTML. При CSP разрешать встроенные стили согласно политике приложения или вынести SVG CSS во внешний файл.",
+    "htmlExamples": {
+      "light": "<main class=\"cube-app\" data-cube-theme=\"light\"><a class=\"cube-brand\" href=\"/\" aria-label=\"cube CRM — главная\"><!-- inline assets.logo-current.content --></a></main>",
+      "loader": "<section aria-busy=\"true\"><div class=\"cube-loader\" role=\"status\" aria-live=\"polite\"><!-- inline assets.loader-10s.content --><span>Загрузка…</span></div></section>",
+      "accent": "document.documentElement.style.setProperty(\"--cube-original-purple\", brandbook.configuration.originalAccentHex);"
+    },
+    "motionLifecycle": "Для пропуска входа заменить анимированный SVG статичным. Для ручного перезапуска смонтировать новый SVG. Не связывать критические действия только с animationend: оно отсутствует при reduced motion.",
+    "accessibility": [
+      "Основной текст: контраст не менее 4.5:1; крупный текст и существенная графика: не менее 3:1.",
+      "Для временного акцента #7C3AED белый текст имеет достаточный контраст; после замены проверить заново.",
+      "Сохранять видимый фокус и работу клавиатурой.",
+      "prefers-reduced-motion: reduce отключает все декоративные анимации.",
+      "Не озвучивать каждый 10-секундный цикл загрузчика."
+    ]
+  },
+  "validation": {
+    "performed": [
+      "JSON parse round-trip",
+      "XML parsing for all embedded SVG",
+      "No external SVG resource dependencies",
+      "Black light logo and primary text",
+      "White dark logo and primary text",
+      "10-second loader CSS and timeline",
+      "4.5-second intro timeline envelope",
+      "Reduced-motion rules present"
+    ],
+    "notPerformed": [
+      "Сверка с недоступными исходными SVG",
+      "Подтверждение исходного фиолетового",
+      "Проверка внутри конкретного CRM-приложения",
+      "Визуальная проверка во всех браузерах"
+    ],
+    "acceptanceChecklist": [
+      "Светлый фон + #000000 основной текст и логотип",
+      "Графитовый фон + #FFFFFF основной текст и логотип",
+      "Подтверждённый исходный фиолетовый",
+      "Загрузчик повторяется за 10000 мс без видимого сброса",
+      "Вход завершается статичным логотипом до 4500 мс",
+      "Системное уменьшение движения отключает анимации",
+      "Готовый интерфейс не ждёт окончания заставки"
+    ]
+  },
+  "validationSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "format",
+      "version",
+      "brand",
+      "status",
+      "provenance",
+      "configuration",
+      "tokens",
+      "themes",
+      "assets",
+      "animations",
+      "integration"
+    ],
+    "properties": {
+      "format": {
+        "const": "cube-crm-brandbook"
+      },
+      "version": {
+        "type": "string"
+      },
+      "configuration": {
+        "type": "object",
+        "required": [
+          "originalAccentHex",
+          "previewAccentHex"
+        ],
+        "properties": {
+          "originalAccentHex": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            ]
+          },
+          "previewAccentHex": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        }
+      },
+      "themes": {
+        "type": "object",
+        "required": [
+          "light",
+          "dark"
+        ],
+        "properties": {
+          "light": {
+            "type": "object",
+            "properties": {
+              "textPrimary": {
+                "const": "#000000"
+              },
+              "logo": {
+                "const": "#000000"
+              }
+            },
+            "required": [
+              "textPrimary",
+              "logo"
+            ]
+          },
+          "dark": {
+            "type": "object",
+            "properties": {
+              "textPrimary": {
+                "const": "#FFFFFF"
+              },
+              "logo": {
+                "const": "#FFFFFF"
+              }
+            },
+            "required": [
+              "textPrimary",
+              "logo"
+            ]
+          }
+        }
+      },
+      "assets": {
+        "type": "object",
+        "required": [
+          "logo-current",
+          "logo-light",
+          "logo-dark",
+          "icon-current",
+          "background-light",
+          "background-dark",
+          "login-intro",
+          "loader-10s",
+          "cube-css"
+        ],
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "mediaType",
+            "content",
+            "provenance"
+          ],
+          "properties": {
+            "mediaType": {
+              "enum": [
+                "image/svg+xml",
+                "text/css"
+              ]
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "animations": {
+        "type": "object",
+        "required": [
+          "loader",
+          "login"
+        ],
+        "properties": {
+          "loader": {
+            "type": "object",
+            "properties": {
+              "durationMs": {
+                "const": 10000
+              },
+              "iterations": {
+                "const": "infinite"
+              }
+            },
+            "required": [
+              "durationMs",
+              "iterations"
+            ]
+          },
+          "login": {
+            "type": "object",
+            "properties": {
+              "durationMs": {
+                "const": 4500
+              }
+            },
+            "required": [
+              "durationMs"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

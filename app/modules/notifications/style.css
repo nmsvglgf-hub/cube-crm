@@ -1,0 +1,7 @@
+.ntf{flex-direction:row;align-items:flex-start;gap:12px;padding:12px 14px}
+.ntf-ic{width:36px;height:36px;flex:none;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.ntf-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ntf-body b{font-weight:500}
+.ntf:not(.unread) .ntf-body b{font-weight:400;color:var(--mu)}
+.ntf-meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.ntf-dot{width:8px;height:8px;border-radius:50%;background:var(--ink)}

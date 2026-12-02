@@ -1,0 +1,229 @@
+/* Общие стили и компоненты. Цвета — только через переменные из tokens.css. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:var(--fs-md);line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:background var(--slow),color var(--slow)}
+/* Фоновый паттерн из кубов (брендбук: статичный, под непрозрачными карточками) */
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("../assets/background-dark.svg") center/cover}
+.light body::before{background-image:url("../assets/background-light.svg")}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+::selection{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+
+/* Логотип: однолинейный SVG, цвет = основной текст (чёрный / белый) */
+.brand{color:var(--tx);display:inline-flex}
+.brand svg{display:block;height:auto}
+
+/* Появление экрана: блоки поднимаются на 10 px каскадом (шаг --stagger, номер --i ставит роутер).
+   Анимируется свойство translate, а не transform — не ломает центрирование закреплённых панелей. */
+.page-enter > *,.page-enter .cols > *{animation:rise var(--slow) var(--ease) backwards;animation-delay:calc(var(--i,0) * var(--stagger))}
+/* backwards, а не both: после анимации у блока не остаётся translate — иначе закреплённые элементы внутри него «прилипли» бы к блоку */
+@keyframes rise{from{opacity:0;translate:0 10px}}
+/* Столбики и полосы графиков растут из основания (transform, без пересчёта раскладки) */
+.grow-y{transform-origin:50% 100%;animation:grow-y var(--slow) var(--ease) both;animation-delay:calc(120ms + var(--i,0) * 25ms)}
+.grow-x{transform-origin:0 50%;animation:grow-x var(--slow) var(--ease) both;animation-delay:calc(120ms + var(--i,0) * 40ms)}
+@keyframes grow-y{from{transform:scaleY(0)}}
+@keyframes grow-x{from{transform:scaleX(0)}}
+
+/* Заставка и загрузчик */
+.intro{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--tx);cursor:pointer;animation:fade var(--normal) linear}
+.intro svg{width:min(560px,90vw);height:auto}
+.intro.out{animation:fade-out var(--fast) ease-in forwards}
+.intro-skip{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);color:var(--mu);font-size:12px}
+@keyframes fade-out{to{opacity:0}}
+/* Прорисовка линий: куб, затем буквы с шагом 200 мс (тайминги из брендбука) */
+.intro-logo .cube-mark,.intro-logo .cube-glyph{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--ease) forwards}
+.intro-logo .cube-mark{animation-duration:1.8s;animation-delay:.6s}
+.intro-logo .cube-glyph{animation-duration:.7s;animation-delay:calc(2.4s + var(--i) * .2s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cube-loop{stroke-dasharray:1;stroke-dashoffset:1;animation:cube-loop 10s linear infinite}
+@keyframes cube-loop{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}60%,72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.loader{display:flex;align-items:center;gap:12px;color:var(--tx)}
+.loader img,.loader svg{width:48px;height:48px;flex:none}
+
+/* Каркас и разворот по брендбуку:
+   телефон < 640 — одна колонка и нижняя панель;
+   планшет 640–1023 — узкое боковое меню из иконок (72 px);
+   десктоп ≥ 1024 — боковое меню 240 px, контент до 1440 px.
+   --side — ширина бокового меню; все фиксированные панели центрируются с её учётом. */
+:root{--side:0px;--pad:16px}
+#app{min-height:100%;margin-left:var(--side)}
+body.bare{--side:0px}
+body.bare .sidebar,body.bare .tabbar,body.bare .fab{display:none}
+.screen{width:100%;margin:0 auto;min-height:100dvh;padding:20px var(--pad) calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+/* Колонки: на телефоне одна, шире — сколько поместится */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+/* Фиксированная нижняя панель действий модуля (карточка клиента, расчёт) */
+.bottom-bar{position:fixed;left:calc(50% + var(--side) / 2);transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(448px,calc(100% - var(--side) - 32px));z-index:25}
+
+@media (min-width:640px){
+  :root{--side:72px;--pad:24px}
+  .screen{max-width:760px;padding-top:24px;padding-bottom:112px}
+  .screen.web{max-width:none}
+  .cols{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .tabbar,.fab{display:none}
+}
+@media (min-width:1024px){
+  :root{--side:240px;--pad:32px}
+  .screen{padding-top:32px}
+  .screen.web{max-width:1440px;padding-bottom:48px}
+}
+
+/* Боковое меню (планшет и десктоп) */
+.sidebar{display:none}
+@media (min-width:640px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:20;display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--s1);box-shadow:inset -1px 0 0 var(--ln)}
+  .side-brand{display:flex;justify-content:center;padding:4px 0 16px;color:var(--tx)}
+  .side-brand .brand{display:none}
+  .side-brand .side-icon{width:36px;height:36px}
+  .side-link{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--radius);color:var(--mu);transition:background var(--fast),color var(--fast)}
+  .side-link:hover{color:var(--tx);background:var(--s2)}
+  .side-link.on{color:var(--tx);background:var(--s2);box-shadow:inset 3px 0 0 var(--ink)}
+  .side-link span{display:none}
+  .side-link.primary{background:var(--ink);color:var(--onink);margin-top:8px}
+  .side-sep{height:1px;background:var(--ln);margin:8px 4px}
+  .side-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+}
+@media (min-width:1024px){
+  .sidebar{padding:24px 16px}
+  .side-brand{justify-content:flex-start;padding:0 8px 24px}
+  .side-brand .brand{display:inline-flex}
+  .side-brand .side-icon{display:none}
+  .side-link{justify-content:flex-start}
+  .side-link span{display:inline}
+  .side-bottom{flex-direction:row;justify-content:space-between;align-items:center;padding:0 4px}
+}
+
+/* Карточки и строки */
+.card{background:var(--s1);border-radius:var(--radius-lg);padding:16px;box-shadow:inset 0 0 0 1px var(--ln);display:flex;flex-direction:column;gap:12px;min-width:0}
+.tap{transition:transform var(--fast) var(--ease),box-shadow var(--normal) var(--ease);cursor:pointer}
+@media (hover:hover){.tap:hover{box-shadow:inset 0 0 0 1px var(--l1)}}
+.tap:active{transform:scale(.98);transition-duration:60ms}
+.label{color:var(--mu);font-size:var(--fs-xs)}
+.link{color:var(--link);font-weight:500}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h1{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
+.h2{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.btn{min-height:44px;padding:0 16px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font-weight:500;cursor:pointer;transition:transform var(--fast) var(--ease),background var(--normal) var(--ease),opacity var(--normal)}
+@media (hover:hover){.btn:hover{background:color-mix(in srgb,var(--s2) 88%,var(--tx))}.btn.primary:hover{background:color-mix(in srgb,var(--ink) 88%,var(--tx))}}
+.btn:active{transform:scale(.97);transition-duration:60ms}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--ink);color:var(--onink);font-weight:500}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--ln)}
+@media (hover:hover){.btn.ghost:hover{background:var(--s2)}}
+.icon-btn{width:44px;height:44px;border:none;border-radius:50%;background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);display:flex;align-items:center;justify-content:center;flex:none;transition:transform var(--fast) var(--ease),background var(--normal)}
+.icon-btn:active{transform:scale(.92)}
+@media (hover:hover){.icon-btn:hover{background:var(--s2)}}
+.avatar{border-radius:50%;border:1.5px solid var(--l1);display:flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.input{height:44px;border:none;border-radius:var(--radius);background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);padding:0 12px;outline:none;font-size:16px;transition:box-shadow var(--normal) var(--ease)}
+.input::placeholder{color:var(--l1)}
+.input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+/* 16 px в полях — iOS не увеличивает страницу при фокусе */
+.err{color:var(--r);font-size:12px}
+
+/* Чекбокс-капля */
+.chk{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mu);background:transparent;position:relative;padding:0;flex:none}
+.chk i{position:absolute;inset:-1.5px;background:var(--g);transform:scale(0);border-radius:40% 60% 55% 45%/60% 40% 60% 40%;transition:transform var(--normal) var(--ease-in),border-radius var(--normal)}
+.chk.on i{transition:transform 420ms var(--spring),border-radius 420ms var(--ease)}
+.chk.on i{transform:scale(1);border-radius:50%}
+/* Зона нажатия 44 px вокруг галочки 26 px — вид не меняется */
+.chk::before{content:'';position:absolute;inset:-9px}
+
+/* Капельные индикаторы */
+.goo{filter:url(#goo)}
+.goo-sm{filter:url(#goo-sm)}
+/* Капли: голова догоняет быстро, хвост тянется следом — это и даёт эффект перетекания */
+.blob{transition:left var(--slow) var(--spring),transform var(--normal) var(--ease)}
+.blob2{transition:left 520ms var(--spring)}
+.dragging .blob{transition:transform var(--normal)}
+
+/* Нижняя панель */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(456px,calc(100% - 24px));height:64px;background:var(--s1);border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1px var(--ln);z-index:20;touch-action:pan-y}
+.tabbar .tabs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabbar .tab{border:none;background:transparent;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);transition:color var(--normal) var(--ease)}
+.tabbar .tab.on{color:var(--tx);font-weight:500}
+.tabbar .tab:active svg{transform:scale(.9)}
+.tabbar .tab svg{transition:transform var(--fast) var(--ease)}
+.fab{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));width:160px;height:170px;margin-left:-80px;pointer-events:none;z-index:30}
+.fab .drop{position:absolute;border-radius:50%;background:var(--ink);transition:transform 420ms var(--spring),opacity var(--normal)}
+.fab button{position:absolute;border:none;background:transparent;color:var(--onink);display:flex;align-items:center;justify-content:center;padding:0}
+/* Шторка голосового ввода: выезжает transform'ом (не высотой); уход быстрее появления */
+.sheet{position:fixed;left:calc(50% + var(--side) / 2);transform:translate(-50%,100%);bottom:0;width:min(560px,calc(100% - var(--side)));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:inset 0 1px 0 var(--ln);overflow:hidden;z-index:40;transition:transform var(--normal) var(--ease-in)}
+.sheet.open{transform:translate(-50%,0);transition:transform var(--slow) var(--ease)}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35;animation:fade .3s ease}
+.wv{width:12px;height:12px;border-radius:50%;background:var(--ink);animation:wv .9s ease-in-out infinite}
+.wv:nth-child(2){animation-delay:.12s}.wv:nth-child(3){animation-delay:.24s}.wv:nth-child(4){animation-delay:.36s}.wv:nth-child(5){animation-delay:.48s}
+@keyframes wv{0%,100%{transform:scale(1)}50%{transform:scale(2.6)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.pop{animation:pop var(--slow) var(--spring)}
+
+/* Переключатель темы */
+.theme-toggle{width:60px;height:34px;border-radius:999px;border:none;cursor:pointer;background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);position:relative;padding:0;flex:none}
+.theme-toggle::before{content:'';position:absolute;inset:-5px -2px}
+.tt-goo{position:absolute;inset:0}
+.tt-knob,.tt-tail,.tt-icon{position:absolute;border-radius:50%}
+.tt-knob{top:3px;left:29px;width:28px;height:28px;background:var(--ink);transition:left var(--slow) var(--spring)}
+.tt-tail{top:7px;left:33px;width:20px;height:20px;background:var(--ink);transition:left 520ms var(--spring)}
+.tt-icon{top:3px;left:29px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--onink);transition:left var(--slow) var(--spring)}
+.tt-sun{display:none}
+.light .tt-knob,.light .tt-icon{left:3px}
+.light .tt-tail{left:7px}
+.light .tt-sun{display:flex}
+.light .tt-moon{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after,::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .cube-loop,.cube-mark,.cube-glyph{stroke-dashoffset:0!important;opacity:1!important}
+}
+
+/* Колокольчик уведомлений: красный счётчик непрочитанных в правом верхнем углу */
+.bell{position:relative;color:var(--tx)}
+.badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--alert);color:#fff;font-size:var(--fs-xs);animation:pop var(--slow) var(--spring) both;font-weight:600;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+
+/* Окно «Новая задача» (core/task-sheet.js): шторка снизу на телефоне, окно по центру шире 640 px */
+/* Окна и шторки: появление --slow с замедлением, уход --normal с ускорением */
+.ts{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:none;max-height:92dvh;padding:0;border:none;border-radius:var(--radius-lg) var(--radius-lg) 0 0;background:var(--bg);color:var(--tx);box-shadow:inset 0 1px 0 var(--ln);overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform var(--normal) var(--ease-in)}
+.ts.in{transform:none;transition:transform var(--slow) var(--ease)}
+.ts::backdrop{background:rgb(0 0 0 / .5);animation:fade var(--normal) linear}
+/* Ручка шторки на телефоне — подсказка, что окно можно закрыть */
+.ts form::before{content:'';align-self:center;width:36px;height:4px;border-radius:999px;background:var(--ln);margin:-8px 0 2px}
+.ts form{display:flex;flex-direction:column;gap:14px;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+@media (min-width:640px){
+  .ts{inset:0;margin:auto;left:var(--side);width:min(560px,calc(100% - var(--side) - 48px));height:fit-content;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1px var(--ln);transform:translateY(8px) scale(.98);opacity:0;transition:transform var(--normal) var(--ease-in),opacity var(--normal) linear}
+  .ts.in{transform:none;opacity:1;transition:transform var(--slow) var(--ease),opacity var(--normal) linear}
+  .ts form::before{display:none}
+  .ts form{padding:24px}
+}
+.ts-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ts-row{display:flex;flex-wrap:wrap;gap:12px}
+.ts textarea.input{height:auto;padding:10px 12px;resize:vertical;font:inherit}
+.ts select.input{appearance:none;font:inherit;color:var(--tx)}
+.ts-x{width:44px;height:44px;margin:-4px;border:none;border-radius:50%;background:var(--s1);color:var(--mu);font-size:20px;line-height:1;flex:none;cursor:pointer;transition:background var(--normal),color var(--normal)}
+@media (hover:hover){.ts-x:hover{background:var(--s2);color:var(--tx)}}
+.ts-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ts-chip input{position:absolute;opacity:0;pointer-events:none}
+.ts-chip span,.ts-chip-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:none;border-radius:var(--radius);background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);color:var(--tx);font:inherit;font-size:var(--fs-sm);cursor:pointer;transition:background var(--normal) var(--ease),color var(--normal),box-shadow var(--normal),transform var(--fast) var(--ease)}
+@media (hover:hover){.ts-chip:hover span,.ts-chip-btn:not(.on):hover{box-shadow:inset 0 0 0 1px var(--l1)}}
+.ts-chip span:active,.ts-chip-btn:active{transform:scale(.96)}
+.ts-chip input:checked + span,.ts-chip-btn.on{background:var(--ink);color:var(--onink);box-shadow:none}
+.ts-chip input:focus-visible + span{outline:2px solid var(--l2);outline-offset:2px}
+.ts-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:2;background:var(--s1);border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--ln);padding:4px;display:flex;flex-direction:column}
+.ts-list button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;border:none;border-radius:var(--radius-sm);background:none;color:var(--tx);font:inherit;cursor:pointer}
+.ts-list button:hover{background:var(--s2)}
+.ts-client{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-lg);background:var(--s1);box-shadow:inset 0 0 0 1.5px var(--l2);animation:ts-pop var(--slow) var(--spring)}
+@keyframes ts-pop{from{transform:scale(.95);opacity:0}}
+.ts-switch{flex-direction:row;align-items:center;gap:10px;align-self:flex-end;min-height:44px;cursor:pointer}
+.ts-switch input{position:absolute;opacity:0}
+.ts-knob{width:44px;height:26px;border-radius:999px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--ln);position:relative;transition:background var(--normal)}
+.ts-knob::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--mu);transition:transform var(--normal) var(--ease),background var(--normal)}
+.ts-switch input:checked + .ts-knob{background:var(--ink)}
+.ts-switch input:checked + .ts-knob::after{transform:translateX(18px);background:var(--onink)}
+.ts-switch input:focus-visible + .ts-knob{outline:2px solid var(--l2);outline-offset:2px}
+.ts-err{color:var(--r);font-size:13px}
+.ts-err:empty{display:none}
+.ts .btn{display:inline-flex;align-items:center;gap:8px}

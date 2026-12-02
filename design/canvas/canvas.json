@@ -1,0 +1,137 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Bot.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Сообщения бота",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Client.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Клиент",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "DayPlan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "План дня",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Kanban.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "Канбан (веб)",
+      "w": 1280,
+      "x": 0,
+      "y": 1264
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Главный экран",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Table.dc.html": {
+      "expand": "fill",
+      "h": 680,
+      "is_interactive": true,
+      "title": "Таблица (веб)",
+      "w": 1280,
+      "x": 1360,
+      "y": 1264
+    },
+    "Profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Профиль",
+      "w": 390,
+      "x": 2600,
+      "y": 0
+    },
+    "Settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Настройки",
+      "w": 390,
+      "x": 3070,
+      "y": 0
+    },
+    "Calc.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Расчёт покупки",
+      "w": 390,
+      "x": 3540,
+      "y": 0
+    },
+    "WebDash.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Главная — дашборд (веб)",
+      "w": 1440,
+      "x": 2720,
+      "y": 1264
+    },
+    "Tokens.dc.html": {
+      "h": 844,
+      "title": "Бренд AXIS",
+      "w": 640,
+      "x": 1880,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-02T09:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "rowPhone": {
+      "kind": "title1",
+      "maxW": 2520,
+      "text": "Telegram Mini App",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "rowWeb": {
+      "kind": "title1",
+      "maxW": 4160,
+      "text": "Веб-приложение",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "DayPlan.dc.html",
+    "Client.dc.html",
+    "Bot.dc.html",
+    "Tokens.dc.html",
+    "Profile.dc.html",
+    "Settings.dc.html",
+    "Calc.dc.html",
+    "Kanban.dc.html",
+    "Table.dc.html",
+    "WebDash.dc.html"
+  ],
+  "pages": [],
+  "title": "AXIS — дизайн"
+}
