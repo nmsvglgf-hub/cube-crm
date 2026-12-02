@@ -28,7 +28,7 @@ export default {
 
 <div class="wd-kpi">
   <div class="card"><span class="label">Комиссия в работе</span><div class="row-between" style="align-items:flex-end"><div><div style="font-size:30px;font-weight:600;white-space:nowrap">1,2 млн ₽</div><div style="font-size:12px;color:var(--g)">+14% за неделю</div></div><svg width="110" height="44" viewBox="0 0 110 44" aria-hidden="true"><polyline points="${spark}" fill="none" stroke="var(--l2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div></div>
-  <div class="card"><span class="label">Брони в декабре</span><div><b style="font-size:30px;font-weight:600">1</b> <span class="label">из цели 3</span></div><div class="wd-prog"><span style="width:33%"></span></div></div>
+  <div class="card"><span class="label">Закреплений в декабре</span><div><b style="font-size:30px;font-weight:600">1</b> <span class="label">из цели 3</span></div><div class="wd-prog"><span style="width:33%"></span></div></div>
   <div class="card"><span class="label">Клиенты в работе</span><div><b style="font-size:30px;font-weight:600">${clients.length}</b> <span style="font-size:12px;color:var(--g)">+2 за неделю</span></div><div style="display:flex;gap:3px;height:6px">${counts.map((n, i) => `<span style="flex:${n};border-radius:var(--radius-sm);background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span>`).join('')}</div></div>
   <div class="card"><span class="label">Касания за неделю</span><div style="display:flex;align-items:center;gap:14px"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="28" cy="28" r="24" fill="none" stroke="var(--l2)" stroke-width="4" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="70" transform="rotate(-90 28 28)"/></svg><div><b style="font-size:24px;font-weight:600">15 / 28</b><div class="label">цель 4 в день</div></div></div></div>
 </div>
@@ -56,8 +56,8 @@ export default {
   </section>
   <a class="card tap" href="#/kanban" style="flex:1 1 300px">
     <div class="row-between"><span class="h2">Воронка</span><span style="font-size:13px;color:var(--link);font-weight:500">Канбан ›</span></div>
-    ${STAGES.map((s, i) => `<div style="display:flex;align-items:center;gap:10px"><span class="label" style="width:60px">${s}</span><div style="flex:1;height:22px;background:var(--bg);border-radius:var(--radius-sm);overflow:hidden"><span class="grow-x" style="--i:${i};display:block;height:100%;width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;border-radius:var(--radius-sm);background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b style="width:18px;text-align:right">${counts[i]}</b><span class="label" style="width:64px;text-align:right">${funnelSums[i]}</span></div>`).join('')}
-    <span class="label">Конверсия лид → бронь за 90 дней: 18% · средний цикл 11 дн.</span>
+    ${STAGES.map((s, i) => `<div style="display:flex;align-items:center;gap:10px"><span class="label" style="width:88px">${s}</span><div style="flex:1;height:22px;background:var(--bg);border-radius:var(--radius-sm);overflow:hidden"><span class="grow-x" style="--i:${i};display:block;height:100%;width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;border-radius:var(--radius-sm);background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b style="width:18px;text-align:right">${counts[i]}</b><span class="label" style="width:64px;text-align:right">${funnelSums[i]}</span></div>`).join('')}
+    <span class="label">Конверсия лид → закрепление за 90 дней: 18% · средний цикл 11 дн.</span>
   </a>
   <section class="card" style="flex:1 1 300px">
     <span class="h2">Требуют внимания</span>

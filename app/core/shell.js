@@ -29,6 +29,7 @@ const SIDE = [
   { label: 'План дня', icon: 'checklist', href: '#/day-plan', match: ['day-plan'] },
   { label: 'Клиенты', icon: 'users', href: '#/clients', match: ['clients', 'client'] },
   { label: 'Воронка', icon: 'kanban', href: '#/kanban', match: ['kanban'] },
+  { label: 'Сделки', icon: 'deal', href: '#/deals', match: ['deals'] },
   { label: 'Таблица', icon: 'table', href: '#/table', match: ['table'] },
   { label: 'Объекты', icon: 'flat', href: '#/objects', match: ['objects', 'object', 'object-new'] },
   { label: 'Условия', icon: 'building', href: '#/offers', match: ['offers'] },

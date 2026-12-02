@@ -6,10 +6,12 @@ import { initTelegram, haptic } from './telegram.js';
 import { createShell } from './shell.js';
 import { startRouter } from './router.js';
 import { playIntro } from './intro.js';
+import { drawBackdrop } from './backdrop.js';
 import { openTaskSheet } from './task-sheet.js';
 import { detectSession, needsLogin, logout } from './session.js';
 
 applyTheme();
+drawBackdrop();
 initTelegram();
 playIntro();
 

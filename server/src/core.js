@@ -9,7 +9,7 @@ export const LOCK_MS = 15 * 60 * 1000;
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 export const CODE_MS = 10 * 60 * 1000;
 export const PLATFORMS = ['avito', 'cian', 'yandex', 'telegram', 'whatsapp', 'max', 'email'];
-export const DEFAULT_STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Бронь'];
+export const DEFAULT_STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
 export class CoreError extends Error {
   constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
@@ -20,6 +20,8 @@ const DUMMY_HASH = await hashPassword('dummy-password-for-timing');
 
 export function createCore({ db, dataKey, notify, botToken = '', now = () => Date.now() }) {
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  // Этап «Бронь» переименован в «Закрепление» (2026-12-02) — у старых аккаунтов тоже
+  db.exec("UPDATE stages SET name = 'Закрепление' WHERE name = 'Бронь'");
   const c = makeCipher(dataKey);
   const one = (sql, ...a) => db.prepare(sql).get(...a);
   const all = (sql, ...a) => db.prepare(sql).all(...a);

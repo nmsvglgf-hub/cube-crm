@@ -1,11 +1,14 @@
 // Демо-данные для разработки интерфейса.
 // shortcut: статичные данные в памяти; заменить на запросы к API, когда появится бэкенд.
 
-export const STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Бронь'];
+export const STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
 export const clients = [
   { id: 'a', name: 'Анна Ковалёва', phone: '+7 916 482-17-35', note: 'Семья, 2 детей · из Telegram-канала', stage: 2, budget: 'до 14,5 млн', fee: '', pay: 'до 85 тыс.', type: '2-к, 55–65 м²', loc: 'Новая Москва, МО юго-запад', next: 'Звонок · вчера', status: 'r', lastTouchDays: 4 },
-  { id: 'i', name: 'Игорь Петров', phone: '+7 925 301-44-90', note: 'Инвестиция · рекомендация', stage: 4, budget: '9,8 млн', fee: '2 млн', pay: '', type: '1-к', loc: 'Химки', next: 'Договор 10:00', status: 'g', lastTouchDays: 1 },
+  { id: 'i', name: 'Игорь Петров', phone: '+7 925 301-44-90', note: 'Инвестиция · рекомендация', stage: 4, budget: '9,8 млн', fee: '2 млн', pay: '', type: '1-к', loc: 'Химки', next: 'Договор 10:00', status: 'g', lastTouchDays: 1,
+    deal: { kind: 'Бронь', object: 'ЖК в Химках · 1-к, 38 м², 9 этаж', price: '9,8 млн', sum: '50 тыс.', until: '5 дек', daysLeft: 3, step: 1 } },
+  { id: 'v', name: 'Виктория Лебедева', phone: '+7 916 205-90-14', note: 'Вторичка · своя квартира в продаже', stage: 4, budget: '15,2 млн', fee: '4 млн', pay: '', type: '2-к', loc: 'Сокол', next: 'Сделка в МФЦ 12 дек', status: '', lastTouchDays: 2,
+    deal: { kind: 'Аванс', object: 'Сокол · 2-к, 54 м², 5 этаж, вторичка', price: '15,2 млн', sum: '200 тыс.', until: '12 дек', daysLeft: 10, step: 2 } },
   { id: 'm', name: 'Мария Соколова', phone: '+7 903 777-12-08', note: 'Переезд из региона', stage: 1, budget: '21 млн', fee: '5 млн', pay: '', type: '3-к', loc: 'ЗАО', next: '15 дн. без касания', status: 'r', lastTouchDays: 15 },
   { id: 'd', name: 'Дмитрий В.', phone: '+7 977 220-31-56', note: 'Ждёт сдачу корпуса', stage: 1, budget: '11 млн', fee: '3 млн', pay: '', type: '2-к', loc: 'Новая Москва', next: 'Ждёт сдачу корпуса', status: 'y', lastTouchDays: 21 },
   { id: 's', name: 'Сергей Н.', phone: '+7 915 640-08-77', note: 'Голосовой ввод', stage: 1, budget: '12 млн', fee: '', pay: '', type: '2-к', loc: 'Мытищи', next: 'Позвонить завтра 11:00', status: '', lastTouchDays: 0 },
@@ -60,6 +63,9 @@ export const notifications = [
   { id: 'n5', kind: 'client', time: '1 дек', title: 'Мария С. без касания 16 дней', text: 'Бот предлагает написать про рассрочку', href: '#/client?id=m' },
   { id: 'n6', kind: 'offer', time: '30 ноя', title: 'Брокер-тур по ЖК в Химках 5 декабря', text: 'Начало в 11:00', href: '#/offers' }
 ];
+
+// Этапы сделки после закрепления клиента (экран «Сделки»)
+export const DEAL_STEPS = ['Закреплён', 'Договор', 'Регистрация', 'Комиссия'];
 
 export const byId = (id) => clients.find((c) => c.id === id);
 export const initials = (name) => (name || '?').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();

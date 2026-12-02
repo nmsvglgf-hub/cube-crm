@@ -55,7 +55,7 @@ export default {
     <div><div class="label">Комиссия в работе</div><div style="font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap">1,2 млн ₽</div><div style="font-size:12px;color:var(--g)">+14% за неделю</div></div>
     <svg width="130" height="56" viewBox="0 0 130 56" aria-hidden="true"><polyline points="${line} 126,56 4,56" fill="var(--l2)" fill-opacity=".12"/><polyline points="${line}" fill="none" stroke="var(--l2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="var(--l2)"/></svg>
   </div>
-  <div class="kpi3"><div><b>${clients.length}</b><span>клиентов в работе</span></div><div><b>18%</b><span>лид → бронь, 90 дн.</span></div><div><b>11 дн.</b><span>цикл до брони</span></div></div>
+  <div class="kpi3"><div><b>${clients.length}</b><span>клиентов в работе</span></div><div><b>18%</b><span>лид → закрепление, 90 дн.</span></div><div><b>11 дн.</b><span>цикл до закрепления</span></div></div>
 </section>
 
 <a class="card tap" href="#/day-plan">
@@ -71,7 +71,7 @@ export default {
 
 <a class="card tap" href="#/kanban">
   <div class="row-between"><span class="label">Воронка · ${clients.length} клиентов</span><b style="font-size:12px;font-weight:500">Канбан ›</b></div>
-  ${STAGES.map((s, i) => `<div class="fn"><span class="label" style="width:56px">${s}</span><div class="fn-t"><span style="width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b>${counts[i]}</b><span class="label" style="width:64px;text-align:right">${funnelSums[i]}</span></div>`).join('')}
+  ${STAGES.map((s, i) => `<div class="fn"><span class="label" style="width:88px">${s}</span><div class="fn-t"><span style="width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b>${counts[i]}</b><span class="label" style="width:64px;text-align:right">${funnelSums[i]}</span></div>`).join('')}
 </a>
 
 <section class="card">

@@ -16,9 +16,10 @@ import object from './object/index.js';
 import objectNew from './object-new/index.js';
 import integrations from './integrations/index.js';
 import login from './login/index.js';
+import deals from './deals/index.js';
 
 export const modules = {
   home, 'day-plan': dayPlan, clients, client, calc, offers, profile, settings,
   kanban, table, 'web-dash': webDash, notifications,
-  objects, object, 'object-new': objectNew, integrations, login
+  objects, object, 'object-new': objectNew, integrations, login, deals
 };
