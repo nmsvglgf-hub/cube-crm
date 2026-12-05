@@ -4,7 +4,7 @@ import { icon } from '../../core/icons.js';
 import { activePlan } from '../../core/subscription.js';
 import { planAllows } from '../../core/plans.js';
 import { bellButton } from '../../core/notify.js';
-import { themeToggle, logo, esc, toolsShortcut } from '../../core/ui.js';
+import { logo, esc, toolsShortcut } from '../../core/ui.js';
 import { clients, STAGES, funnelSums, pipelineTrend, offers, deadlines, tasks } from '../../core/data.js';
 
 const WEEK = { labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], vals: [5, 7, 3, 0, 0, 0, 0], goal: 4, cur: 2, future: 3, sum: '15 из 28 · цель 4 в день' };
@@ -51,10 +51,10 @@ export default {
     return `<div class="screen home">
 <header class="row-between">
   <div style="display:flex;flex-direction:column;gap:8px">${logo(144)}<span class="label">${new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}</span></div>
-  <div style="display:flex;gap:8px;align-items:center">${themeToggle()}${bellButton()}<a class="avatar tap" href="#/profile" aria-label="Личный профиль" style="width:44px;height:44px">Я</a></div>
+  <div style="display:flex;gap:8px;align-items:center">${bellButton()}<a class="avatar tap" href="#/profile" aria-label="Личный профиль" style="width:44px;height:44px">Я</a></div>
 </header>
 
-<section class="card">
+<section class="card tone-sec">
   <div class="row-between" style="align-items:flex-start">
     <div><div class="label">Комиссия в работе</div><div style="font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap">${rub(finance.pipeline)}</div><div class="label">По комиссиям из карточек</div></div>
 

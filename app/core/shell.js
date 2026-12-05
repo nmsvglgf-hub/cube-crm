@@ -8,7 +8,7 @@ const TABS = [
   { id: 'clients', label: 'Клиенты', icon: icon('users'), href: '#/clients' },
   null,
   { id: 'offers', label: 'Условия', icon: icon('building'), href: '#/offers' },
-  { id: 'tools', label: 'Инструменты', icon: icon('tools'), href: '#/tools' }
+  { id: 'tools', label: 'Сервисы', icon: icon('tools'), href: '#/tools' }
 ];
 
 const FILTERS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -39,7 +39,7 @@ const SIDE = [
 
 function createSidebar() {
   const nav = document.createElement('nav');
-  nav.className = 'sidebar';
+  nav.className = 'sidebar tone-sec';
   nav.id = 'main-sidebar';
   nav.setAttribute('aria-label', 'Разделы');
   nav.innerHTML = `
@@ -50,7 +50,7 @@ ${SIDE.map((s, i) => `${i === 0 ? '<div class="side-group">Работа</div>' :
 <div class="side-bottom"><a class="side-profile" href="#/profile" data-side-profile aria-label="Профиль" title="Профиль"><span class="avatar" style="width:36px;height:36px">Я</span><span>Мой профиль</span></a>${themeToggle()}</div>`;
   document.body.appendChild(nav);
   const toggle = document.createElement('button');
-  toggle.className = 'side-toggle';
+  toggle.className = 'side-toggle tone-sec';
   toggle.type = 'button';
   toggle.innerHTML = icon('menu', 22);
   toggle.setAttribute('aria-controls', nav.id);
@@ -88,7 +88,7 @@ export function createShell(root) {
   root.insertAdjacentHTML('beforebegin', FILTERS);
   const chrome = document.createElement('div');
   chrome.innerHTML = `
-<nav class="tabbar" aria-label="Разделы">
+<nav class="tabbar tone-sec" aria-label="Разделы">
   <div class="goo" style="position:absolute;inset:0">
     <span class="blob2" data-tail style="position:absolute;top:18px;width:28px;height:28px;border-radius:50%;background:var(--s2)"></span>
     <span class="blob" data-head style="position:absolute;top:10px;width:44px;height:44px;border-radius:50%;background:var(--s2)"></span>

@@ -73,7 +73,7 @@ export function startRouter(outlet, shell, guard = () => false) {
     shell.setVisible(mod.chrome !== false);
     // bare: экран без меню (вход) — прячем и боковое меню, контент во всю ширину
     document.body.classList.toggle('bare', !!mod.bare);
-    if (mod.tab) shell.setTab(mod.tab);
+    shell.setTab(mod.tab); // экран без вкладки снимает подсветку прежней
     shell.setModule(mod.id);
     document.title = 'cube CRM — ' + mod.title;
     window.scrollTo(0, 0);

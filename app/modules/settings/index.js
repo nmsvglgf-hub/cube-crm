@@ -2,6 +2,12 @@
 import { backLink, dragX } from '../../core/ui.js';
 import { getUi, setUi, PALETTES, effectiveTheme, currentPalette } from '../../core/store.js';
 import { haptic } from '../../core/telegram.js';
+import { listTasks, rules } from '../../core/tasks.js';
+import { RULES } from '../../core/task-logic.js';
+import { downloadIcs } from '../../core/calendar.js';
+
+// Задачи, которые можно поставить в календарь: с датой, сегодня и позже.
+const calTasks = () => { const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return listTasks().filter((t) => !t.done && t.date >= today); };
 
 const THEMES = [['tg', 'Системная'], ['dark', 'Тёмная'], ['light', 'Светлая']];
 const row = (label, value, last) => `<div class="set-row" style="${last ? '' : 'border-bottom:1px solid var(--ln)'}"><span style="flex:1">${label}</span><span class="label" style="font-size:14px">${value}</span></div>`;
@@ -32,6 +38,18 @@ export default {
   </div>
   <span>${n}</span>
 </button>`).join('')}</div>
+
+<span class="label">Календарь телефона · iPhone и Android</span>
+<div class="card" style="padding:0;gap:0;overflow:hidden">
+  <div class="set-row" style="border-bottom:1px solid var(--ln)"><span style="flex:1">Добавлять новую задачу в календарь</span><button class="switch${getUi().calendarAuto ? ' on' : ''}" data-cal-auto aria-pressed="${!!getUi().calendarAuto}" aria-label="Добавлять новую задачу в календарь"><i></i></button></div>
+  <button class="set-row set-cal" data-cal-export${calTasks().length ? '' : ' disabled'}><span style="flex:1">Выгрузить задачи в календарь</span><span class="label" style="font-size:14px">${calTasks().length ? `${calTasks().length} с датой ›` : 'нет задач с датой'}</span></button>
+</div>
+<span class="label" style="font-size:var(--fs-xs)">Телефон откроет файл календаря: на iPhone нажмите «Добавить все», на Android выберите календарь. Напоминание придёт от календаря — за то время, что выбрано в задаче.</span>
+
+<span class="label">Автозадачи · план дня ставит их сам</span>
+<div class="card" style="padding:0;gap:0;overflow:hidden">
+  ${RULES.map(([id, label], i) => `<div class="set-row"${i < RULES.length - 1 ? ' style="border-bottom:1px solid var(--ln)"' : ''}><span style="flex:1">${label}</span><button class="switch${rules()[id] ? ' on' : ''}" data-rule="${id}" aria-pressed="${rules()[id]}" aria-label="${label}"><i></i></button></div>`).join('')}
+</div>
 
 <span class="label">Напоминания бота · демонстрация</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">
@@ -75,6 +93,11 @@ export default {
       if (t) { haptic('light'); setUi({ theme: t.dataset.theme }); draw(); return; }
       const p = e.target.closest('[data-pal]');
       if (p) { haptic('light'); setUi({ palette: p.dataset.pal }); draw(); return; }
+      const r = e.target.closest('[data-rule]');
+      if (r) { const on = !rules()[r.dataset.rule]; setUi({ taskRules: { ...rules(), [r.dataset.rule]: on } }); r.classList.toggle('on', on); r.setAttribute('aria-pressed', on); haptic('light'); return; }
+      const c = e.target.closest('[data-cal-auto]');
+      if (c) { const on = !getUi().calendarAuto; setUi({ calendarAuto: on }); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); haptic('light'); return; }
+      if (e.target.closest('[data-cal-export]')) { haptic('light'); downloadIcs(calTasks()); return; }
       const s = e.target.closest('[data-switch]');
       if (s) { const on = !s.classList.contains('on'); s.classList.toggle('on', on); s.setAttribute('aria-pressed', on); }
     });

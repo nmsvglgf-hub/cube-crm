@@ -31,7 +31,7 @@ export default {
 </header>
 
 <div class="wd-kpi">
-  <div class="card"><span class="label">Комиссия в работе</span><strong style="font-size:30px;font-weight:600">${rub(finance.pipeline)}</strong><span class="label">${finance.missing ? `Неполные данные: ${finance.missing} карточек` : 'Остаток комиссии из карточек'}</span></div>
+  <div class="card tone-sec"><span class="label">Комиссия в работе</span><strong style="font-size:30px;font-weight:600">${rub(finance.pipeline)}</strong><span class="label">${finance.missing ? `Неполные данные: ${finance.missing} карточек` : 'Остаток комиссии из карточек'}</span></div>
   <div class="card"><span class="label">Клиенты на закреплении</span><strong style="font-size:30px;font-weight:600">${counts[4]}</strong><div class="wd-prog"><span style="width:${clients.length ? counts[4] / clients.length * 100 : 0}%"></span></div></div>
   <div class="card"><span class="label">Клиенты в базе</span><strong style="font-size:30px;font-weight:600">${clients.length}</strong><div style="display:flex;gap:3px;height:6px">${counts.map((n, i) => `<span style="flex:${n};border-radius:var(--radius-sm);background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span>`).join('')}</div></div>
   <div class="card"><span class="label">Без касания от 9 дней</span><strong style="font-size:30px;font-weight:600">${silence.length}</strong><span class="label">Из истории карточек клиентов</span></div>

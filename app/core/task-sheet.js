@@ -3,32 +3,15 @@
 // На телефоне — шторка снизу, шире — окно по центру.
 import { icon } from './icons.js';
 import { esc } from './ui.js';
-import { clients, tasks, STAGES, byId, initials } from './data.js';
+import { clients, STAGES, byId, initials } from './data.js';
 import { haptic } from './telegram.js';
+import { getUi } from './store.js';
+import { downloadIcs } from './calendar.js';
+import { addTask } from './tasks.js';
+import { KINDS, REPEATS, iso, shortName } from './task-logic.js';
 
-const KINDS = [['call', 'Звонок'], ['meet', 'Встреча'], ['show', 'Показ'], ['docs', 'Документы'], ['msg', 'Написать'], ['other', 'Другое']];
 const REMIND = [['', 'Без напоминания'], ['15', 'За 15 минут'], ['60', 'За час'], ['1440', 'За день']];
-const KEY = 'cube-tasks';
-
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayOffset = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-const shortName = (name) => { const [a, b] = name.split(' '); return b ? `${a} ${b[0]}.` : a; };
-
-// Сохранённая задача → строка плана дня (формат core/data.js tasks)
-function toPlan(t) {
-  const today = dayOffset(0);
-  const when = t.date === today ? '' : t.date === dayOffset(1) ? 'завтра' : new Date(t.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-  return { ...t, time: [when, t.time].filter(Boolean).join(' ') || 'сегодня', overdue: t.date < today };
-}
-
-function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
-function save(t) {
-  const all = loadSaved();
-  all.push(t);
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* без хранилища — до перезагрузки */ }
-}
-// Задачи, созданные раньше, — в общий список при запуске
-tasks.unshift(...loadSaved().map(toPlan));
 
 const clientCard = (c) => `<div class="ts-client">
   <span class="avatar" style="width:40px;height:40px">${esc(initials(c.name))}</span>
@@ -48,7 +31,8 @@ const chips = (name, list, value) => `<div class="ts-chips" role="radiogroup">${
 
 let dlg = null;
 
-export function openTaskSheet(clientId = '') {
+// preset — заполнение из ленты дня или быстрой фразы: { date, time, title, kind, address }
+export function openTaskSheet(clientId = '', preset = {}) {
   dlg?.remove();
   dlg = document.createElement('dialog');
   dlg.className = 'ts';
@@ -57,9 +41,9 @@ export function openTaskSheet(clientId = '') {
   <div class="row-between"><b id="ts-title" class="h2">Новая задача</b><button type="button" class="ts-x" data-close aria-label="Закрыть">×</button></div>
 
   <label class="ts-f"><span class="label">Что сделать</span>
-    <input class="input" name="title" required maxlength="140" autocomplete="off" placeholder="Например: позвонить, обсудить взнос"></label>
+    <input class="input" name="title" required maxlength="140" autocomplete="off" value="${esc(preset.title || '')}" placeholder="Например: позвонить, обсудить взнос"></label>
 
-  <div class="ts-f"><span class="label">Тип</span>${chips('kind', KINDS, 'call')}</div>
+  <div class="ts-f"><span class="label">Тип</span>${chips('kind', KINDS, preset.kind || 'call')}</div>
 
   <div class="ts-f"><span class="label">Клиент</span>
     <div data-client-slot></div>
@@ -73,15 +57,22 @@ export function openTaskSheet(clientId = '') {
     <div class="ts-f" style="flex:2 1 220px"><span class="label">Когда</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="ts-chip-btn on" data-day="0">Сегодня</button><button type="button" class="ts-chip-btn" data-day="1">Завтра</button>
-        <input class="input" type="date" name="date" value="${dayOffset(0)}" min="${dayOffset(0)}" aria-label="Дата" style="flex:1;min-width:140px">
+        <input class="input" type="date" name="date" value="${preset.date || dayOffset(0)}" min="${dayOffset(0)}" aria-label="Дата" style="flex:1;min-width:140px">
       </div></div>
-    <label class="ts-f" style="flex:1 1 110px"><span class="label">Время</span><input class="input" type="time" name="time" step="900"></label>
+    <label class="ts-f" style="flex:1 1 110px"><span class="label">Время</span><input class="input" type="time" name="time" step="900" value="${esc(preset.time || '')}"></label>
   </div>
 
   <div class="ts-row">
     <label class="ts-f" style="flex:1 1 180px"><span class="label">Напомнить</span>
       <select class="input" name="remind">${REMIND.map(([v, l]) => `<option value="${v}"${v === '60' ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-    <label class="ts-f ts-switch" style="flex:1 1 180px"><input type="checkbox" name="important"><span class="ts-knob" aria-hidden="true"></span><span>Важная</span></label>
+    <label class="ts-f" style="flex:1 1 180px"><span class="label">Повтор</span>
+      <select class="input" name="repeat">${REPEATS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+  </div>
+
+  <div class="ts-row">
+    <label class="ts-f" style="flex:2 1 220px"><span class="label">Адрес · для показа и встречи, попадёт в маршрут</span>
+      <input class="input" name="address" maxlength="160" autocomplete="street-address" value="${esc(preset.address || '')}" placeholder="Например: Мытищи, ул. Колпакова, 10"></label>
+    <label class="ts-f ts-switch" style="flex:1 1 140px"><input type="checkbox" name="important"><span class="ts-knob" aria-hidden="true"></span><span>Важная</span></label>
   </div>
 
   <label class="ts-f"><span class="label">Комментарий</span><textarea class="input" name="note" rows="2" maxlength="500" placeholder="Детали для себя"></textarea></label>
@@ -146,13 +137,14 @@ export function openTaskSheet(clientId = '') {
     const err = dlg.querySelector('[data-err]');
     if (!text) { err.textContent = 'Напишите, что нужно сделать, или выберите клиента'; title.focus(); return; }
     if (!f.elements.date.value) { err.textContent = 'Укажите дату'; f.elements.date.focus(); return; }
-    const t = {
-      id: 'u' + Date.now(), title: text, kind: f.elements.kind.value, clientId: client?.id || '',
+    const t = addTask({
+      title: text, kind: f.elements.kind.value, clientId: client?.id || '',
       date: f.elements.date.value, time: f.elements.time.value, remind: f.elements.remind.value,
+      repeat: f.elements.repeat.value, address: f.elements.address.value.trim(),
       important: f.elements.important.checked, note: f.elements.note.value.trim()
-    };
-    save(t);
-    tasks.unshift(toPlan(t));
+    });
+    // Внутри нажатия «Создать» — иначе телефон не откроет файл.
+    if (getUi().calendarAuto) downloadIcs([t], 'cube-crm-задача.ics');
     haptic('medium');
     close();
     if (location.hash.startsWith('#/day-plan')) dispatchEvent(new Event('cube:refresh'));
@@ -160,6 +152,7 @@ export function openTaskSheet(clientId = '') {
   });
 
   setClient(client);
+  syncDays();
   dlg.showModal();
   requestAnimationFrame(() => dlg.classList.add('in'));
   if (!matchMedia('(pointer: coarse)').matches) title.focus();
