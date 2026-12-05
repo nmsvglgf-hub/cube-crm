@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cube CRM — карта экранов</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+
 <!--
   Карта экранов (интеллект-карта): все окна приложения живыми, а между ними — связи от каждого элемента.
   Связи не рисуются вручную: каждый экран открыт в рамке, и датчик core/map-probe.js сообщает,
@@ -13,10 +13,10 @@
   Новый экран: добавить строку в NODES ниже.
 -->
 <style>
-:root{--bg:#111115;--s1:#1A1A20;--s2:#24242C;--ln:#3F3F46;--tx:#fff;--mu:#A1A1AA;--ink:#7C3AED;--back:#71717A;--task:#FBBF24;--tel:#4ADE80;--menu:#60A5FA;--ease:cubic-bezier(.22,1,.36,1)}
-@media (prefers-color-scheme:light){:root{--bg:#FAFAFC;--s1:#fff;--s2:#F4F4F5;--ln:#D4D4D8;--tx:#000;--mu:#52525B;--back:#A1A1AA;--task:#B45309;--tel:#15803D;--menu:#1D4ED8}}
+:root{--bg:#212121;--s1:#2B2B2B;--s2:#262626;--ln:#454545;--tx:#F2F2F2;--mu:#B4B4B4;--ink:#64B5F6;--back:#71717A;--task:#FBBF24;--tel:#4ADE80;--menu:#60A5FA;--ease:cubic-bezier(.22,1,.36,1)}
+@media (prefers-color-scheme:light){:root{--ink:#0072CE;--bg:#FFFFFF;--s1:#fff;--s2:#F4F4F5;--ln:#D4D4D8;--tx:#000;--mu:#52525B;--back:#A1A1AA;--task:#B45309;--tel:#15803D;--menu:#1D4ED8}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 .bar{position:fixed;inset:0 0 auto;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;background:var(--bg);box-shadow:inset 0 -1px 0 var(--ln)}
 .bar b{font-weight:600}
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .node.hi{box-shadow:inset 0 0 0 2px var(--ink)}
 .node header{height:44px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;cursor:move;user-select:none}
 .node header b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.node header span{color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node header span{color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clip{overflow:hidden;border-radius:0 0 12px 12px;position:relative}
 .clip iframe{border:0;transform-origin:0 0;pointer-events:none;background:var(--bg);display:block}
 .clip .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:12px}
@@ -99,7 +99,12 @@ const NODES = [
   { id: 'kanban', title: 'Воронка (канбан)', route: '#/kanban', folder: 'modules/kanban', w: WIDE, col: 3 },
   { id: 'deals', title: 'Сделки', route: '#/deals', folder: 'modules/deals', w: WIDE, col: 3 },
   { id: 'table', title: 'Таблица клиентов', route: '#/table', folder: 'modules/table', w: WIDE, col: 3 },
-  { id: 'calc', title: 'Расчёт покупки', route: '#/calc', folder: 'modules/calc', col: 4 },
+  { id: 'tools', title: 'Инструменты', route: '#/tools', folder: 'modules/tools', col: 4 },
+  { id: 'new-builds', title: 'Новостройки', route: '#/new-builds', folder: 'modules/new-builds', col: 4 },
+  { id: 'contracts', title: 'Договорная база', route: '#/contracts', folder: 'modules/contracts', col: 4 },
+  { id: 'promo', title: 'Промо-материалы', route: '#/promo', folder: 'modules/promo', col: 4 },
+  { id: 'market', title: 'Аналитика рынка', route: '#/market', folder: 'modules/market', col: 4 },
+  { id: 'calc', title: 'Калькулятор ипотеки', route: '#/calc', folder: 'modules/calc', col: 4 },
   { id: 'profile', title: 'Профиль', route: '#/profile', folder: 'modules/profile', col: 4 },
   { id: 'settings', title: 'Настройки', route: '#/settings', folder: 'modules/settings', col: 4 },
   { id: 'objects', title: 'Объекты', route: '#/objects', folder: 'modules/objects', w: WIDE, col: 5 },

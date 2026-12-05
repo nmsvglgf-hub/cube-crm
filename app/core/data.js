@@ -1,5 +1,8 @@
 // Демо-данные для разработки интерфейса.
-// shortcut: статичные данные в памяти; заменить на запросы к API, когда появится бэкенд.
+// Карточки демо-режима сохраняются локально в браузере. Серверный адаптер — следующий этап.
+
+import { canAddClient } from './plans.js';
+import { activePlan } from './subscription.js';
 
 export const STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
@@ -16,6 +19,32 @@ export const clients = [
   { id: 'k', name: 'Ксения Р.', phone: '+7 985 404-66-19', note: 'Второй показ', stage: 3, budget: '17 млн', fee: '6 млн', pay: '', type: '3-к', loc: 'Красногорск', next: 'Второй показ', status: 'y', lastTouchDays: 9 },
   { id: 'e', name: 'Елена Ш.', phone: '+7 999 318-27-41', note: 'Новый лид', stage: 0, budget: '8 млн', fee: '', pay: '', type: 'студия', loc: 'Люберцы', next: 'Первый звонок', status: '', lastTouchDays: 0 }
 ];
+
+const CLIENTS_KEY = 'cube-local-clients-v1';
+function readClients() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLIENTS_KEY) || 'null');
+    if (Array.isArray(saved) && saved.every((c) => c && typeof c.id === 'string' && typeof c.name === 'string')) return saved;
+  } catch { /* первое открытие или недоступное хранилище */ }
+  return clients;
+}
+const storedClients = readClients();
+if (storedClients !== clients) clients.splice(0, clients.length, ...storedClients);
+export const clientCount = () => readClients().length;
+
+export function saveClient(client) {
+  const records = readClients();
+  const record = { ...client };
+  if (record.id === 'new') {
+    if (!canAddClient(activePlan(), records.length)) throw Object.assign(new Error('client_limit'), { code: 'client_limit' });
+    record.id = crypto.randomUUID();
+  }
+  const next = records.filter((c) => c.id !== record.id).concat(record);
+  // При ошибке записи карточка остаётся в режиме редактирования.
+  localStorage.setItem(CLIENTS_KEY, JSON.stringify(next));
+  clients.splice(0, clients.length, ...next);
+  return record;
+}
 
 export const tasks = [
   { id: 't1', time: 'вчера', title: 'Позвонить Анне К. — обсудить взнос', overdue: true, clientId: 'a' },

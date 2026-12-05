@@ -4,7 +4,7 @@
 .wz-steps button i{width:20px;height:20px;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:var(--fs-xs);flex:none}
 .wz-steps button.on{background:var(--ink);color:var(--onink)}
 .wz-steps button.on i{background:color-mix(in srgb,var(--onink) 25%,transparent)}
-.wz-steps button.bad i{background:var(--r);color:#fff}
+.wz-steps button.bad i{background:var(--error-bg);color:var(--r)}
 .wz-steps button:disabled{opacity:.45;cursor:default}
 @media (max-width:639px){.wz-steps button span{display:none}.wz-steps button.on span{display:inline}}
 .wz-set{border:none;margin:0;padding:0}

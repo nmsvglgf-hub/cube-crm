@@ -1,5 +1,6 @@
 // Ядро: аккаунты, вход, привязка Telegram, воронка.
 // Работает с любой базой с интерфейсом node:sqlite (prepare/get/all/run); HTTP — отдельно, в http.js.
+import { PLANS, TOOL_ACCESS, planAllows, canAddClient } from '../../app/core/plans.js';
 import { readFileSync } from 'node:fs';
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { hashPassword, verifyPassword, generatePassword, generateCode, newToken, sha256, makeCipher, normalizeEmail, normalizePhone } from './crypto.js';
@@ -26,6 +27,22 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
   const one = (sql, ...a) => db.prepare(sql).get(...a);
   const all = (sql, ...a) => db.prepare(sql).all(...a);
   const run = (sql, ...a) => db.prepare(sql).run(...a);
+  const activePlan = (userId) => one('SELECT plan FROM subscriptions WHERE user_id = ?', userId)?.plan || 'starter';
+  const clientCount = (userId) => one('SELECT COUNT(*) AS count FROM clients WHERE user_id = ?', userId).count;
+  const requireTool = (userId, tool) => {
+    if (!planAllows(activePlan(userId), TOOL_ACCESS[tool])) throw new CoreError('plan_required', 403);
+  };
+  const transaction = (callback) => {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = callback();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  };
 
   // Логин — почта или телефон; возвращает { kind, value } или null
   const parseLogin = (login) => {
@@ -86,7 +103,7 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
       const s = token && one('SELECT * FROM sessions WHERE token_hash = ?', sha256(token));
       if (!s || s.expires_at < now()) throw new CoreError('unauthorized', 401);
       const u = one('SELECT * FROM users WHERE id = ?', s.user_id);
-      return { id: u.id, email: c.decrypt(u.email_enc), phone: c.decrypt(u.phone_enc), telegramLinked: !!u.tg_idx };
+      return { id: u.id, email: c.decrypt(u.email_enc), phone: c.decrypt(u.phone_enc), telegramLinked: !!u.tg_idx, plan: activePlan(u.id) };
     },
 
     logout(token) { run('DELETE FROM sessions WHERE token_hash = ?', sha256(String(token))); },
@@ -148,6 +165,31 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
       return { token: startSession(u.id) };
     },
 
+    requestPlan(userId, plan) {
+      if (!Object.hasOwn(PLANS, plan)) throw new CoreError('invalid_plan');
+      run('INSERT INTO subscriptions (user_id, requested_plan) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET requested_plan = excluded.requested_plan', userId, plan);
+      return { plan: activePlan(userId), requestedPlan: plan };
+    },
+
+    contracts(userId) {
+      requireTool(userId, 'contracts');
+      return all('SELECT id, body_enc FROM contracts WHERE user_id = ? ORDER BY created_at DESC, rowid DESC', userId)
+        .map((row) => ({ ...JSON.parse(c.decrypt(row.body_enc)), id: row.id }));
+    },
+
+    addContract(userId, { title, number, date, status }) {
+      requireTool(userId, 'contracts');
+      const name = typeof title === 'string' ? title.trim() : '';
+      if (!name || name.length > 160 || !['Черновик', 'На подписании', 'Подписан'].includes(status)) throw new CoreError('invalid_contract');
+      if (typeof number !== 'string' || number.length > 64 || typeof date !== 'string' ||
+          (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+            new Date(date).toISOString().slice(0, 10) !== date))) throw new CoreError('invalid_contract');
+      const id = randomUUID();
+      run('INSERT INTO contracts (id, user_id, body_enc, created_at) VALUES (?, ?, ?, ?)',
+        id, userId, c.encrypt(JSON.stringify({ title: name, number, date, status })), now());
+      return { id };
+    },
+
     // ---------- воронка ----------
     funnel(userId) {
       const stages = all('SELECT id, name, pos FROM stages WHERE user_id = ? ORDER BY pos', userId);
@@ -164,17 +206,20 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
       if (!n) throw new CoreError('name_required');
       const p = phone ? normalizePhone(phone) : null;
       if (phone && !p) throw new CoreError('bad_phone');
-      const first = one('SELECT id FROM stages WHERE user_id = ? ORDER BY pos LIMIT 1', userId);
-      let client = p && one('SELECT id FROM clients WHERE user_id = ? AND phone_idx = ?', userId, c.index(p));
-      if (!client) {
-        client = { id: randomUUID() };
-        run('INSERT INTO clients (id, user_id, name_enc, phone_enc, phone_idx, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          client.id, userId, c.encrypt(n), c.encrypt(p), c.index(p), source, now());
-      }
-      const id = randomUUID();
-      run('INSERT INTO deals (id, user_id, client_id, stage_id, budget, params, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        id, userId, client.id, first.id, budget, JSON.stringify(params), now());
-      return { id, clientId: client.id };
+      return transaction(() => {
+        const first = one('SELECT id FROM stages WHERE user_id = ? ORDER BY pos LIMIT 1', userId);
+        let client = p && one('SELECT id FROM clients WHERE user_id = ? AND phone_idx = ?', userId, c.index(p));
+        if (!client) {
+          if (!canAddClient(activePlan(userId), clientCount(userId))) throw new CoreError('client_limit', 403);
+          client = { id: randomUUID() };
+          run('INSERT INTO clients (id, user_id, name_enc, phone_enc, phone_idx, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            client.id, userId, c.encrypt(n), c.encrypt(p), c.index(p), source, now());
+        }
+        const id = randomUUID();
+        run('INSERT INTO deals (id, user_id, client_id, stage_id, budget, params, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          id, userId, client.id, first.id, budget, JSON.stringify(params), now());
+        return { id, clientId: client.id };
+      });
     },
 
     // ---------- подключения площадок и мессенджеров ----------

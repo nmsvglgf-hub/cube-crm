@@ -3,7 +3,7 @@ import { backLink, dragX } from '../../core/ui.js';
 import { getUi, setUi, PALETTES, effectiveTheme, currentPalette } from '../../core/store.js';
 import { haptic } from '../../core/telegram.js';
 
-const THEMES = [['tg', 'Как в Telegram'], ['dark', 'Тёмная'], ['light', 'Светлая']];
+const THEMES = [['tg', 'Системная'], ['dark', 'Тёмная'], ['light', 'Светлая']];
 const row = (label, value, last) => `<div class="set-row" style="${last ? '' : 'border-bottom:1px solid var(--ln)'}"><span style="flex:1">${label}</span><span class="label" style="font-size:14px">${value}</span></div>`;
 
 export default {
@@ -33,18 +33,18 @@ export default {
   <span>${n}</span>
 </button>`).join('')}</div>
 
-<span class="label">Напоминания бота</span>
+<span class="label">Напоминания бота · демонстрация</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">
   ${row('Утренний план', '08:30 ›')}${row('Порог тишины', '14 дней ›')}
   <div class="set-row"><span style="flex:1">Вечерняя эскалация</span><button class="switch on" data-switch aria-pressed="true" aria-label="Вечерняя эскалация"><i></i></button></div>
 </div>
 
-<span class="label">Материалы для клиента</span>
+<span class="label">Материалы для клиента · демонстрация</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">${row('Брендирование PDF', 'логотип, цвета ›')}${row('Контакты в подписи', '›', true)}</div>
 
 <span class="label">Аккаунт</span>
-<div class="card" style="padding:0;gap:0;overflow:hidden">${row('Подписка', 'Pro, 990 ₽/мес ›')}${row('Пригласить коллегу', '<span style="color:var(--link)">+1 месяц Pro ›</span>')}${row('Экспорт данных', 'Excel, CSV ›')}<button class="set-row set-exit" data-logout>Выйти</button></div>
-<span class="label" style="text-align:center;font-size:var(--fs-xs)">Клиентская база видна только вам · данные хранятся в РФ</span>
+<div class="card" style="padding:0;gap:0;overflow:hidden">${row('Подписка', 'В профиле')}${row('Приглашения и экспорт', 'Скоро')}<button class="set-row set-exit" data-logout>Выйти</button></div>
+<span class="label" style="text-align:center;font-size:var(--fs-xs)">Локальная версия · часть данных хранится в этом браузере</span>
 </div>`;
   },
 

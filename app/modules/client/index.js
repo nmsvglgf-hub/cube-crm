@@ -1,8 +1,10 @@
 // Карточка клиента: телефон, редактирование, этапы с каплей, звонок, выбор мессенджера, чат Telegram.
 import { icon } from '../../core/icons.js';
 import { backLink, dragX, esc } from '../../core/ui.js';
-import { byId, clients, STAGES, initials } from '../../core/data.js';
+import { byId, clients, STAGES, initials, saveClient, clientCount } from '../../core/data.js';
+import { formatMoneyInput, parseMoneyInput } from '../../core/finance.js';
 import { haptic } from '../../core/telegram.js';
+import { showPlans, accessRequirement } from '../../core/subscription.js';
 
 const FIELDS = [['budget', 'Бюджет'], ['fee', 'Взнос'], ['pay', 'Платёж в месяц'], ['type', 'Тип'], ['loc', 'Локация', true]];
 const HISTORY = [['Отправлен PDF: 3 ЖК, семейная ипотека', '28 ноября'], ['Расчёт: рассрочка против ипотеки', '27 ноября'], ['Первая встреча, запрос записан голосом', '25 ноября']];
@@ -37,6 +39,11 @@ function fields(c, editing) {
   }).join('');
 }
 
+const FINANCE = [['commission', 'Комиссия по сделке, ₽', 'number'], ['commissionExpectedDate', 'Ожидаемая дата выплаты', 'date'], ['commissionReceived', 'Получено комиссии — факт, ₽', 'number'], ['commissionReceivedDate', 'Дата получения', 'date']];
+function financeFields(c, editing) {
+  return `<div class="row-between"><span class="h2">Комиссия</span><a class="link" href="#/home">На графике ›</a></div><div class="label">Сумма агента по сделке. Прогноз — комиссия за вычетом полученного.</div><div class="client-finance-grid">${FINANCE.map(([key, label, type]) => `<label class="client-finance-field"><span class="label">${label}</span>${editing ? `<input class="input" data-f="${key}" type="${type === 'number' ? 'text' : type}" ${type === 'number' ? 'inputmode="decimal" data-money-input autocomplete="off"' : ''} value="${esc(type === 'number' ? formatMoneyInput(c[key]) : (c[key] ?? ''))}">` : `<b>${c[key] !== '' && c[key] != null ? (type === 'number' ? esc(formatMoneyInput(c[key])) + ' ₽' : esc(c[key])) : 'Не указано'}</b>`}</label>`).join('')}</div>`;
+}
+
 export default {
   id: 'client', title: 'Клиент', tab: 'clients', layout: 'mobile', chrome: false,
   css: new URL('./style.css', import.meta.url).href,
@@ -52,6 +59,7 @@ export default {
 </div>
 <div data-fields style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
 <div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:10px 12px;background:color-mix(in srgb,var(--r) 12%,var(--s1));box-shadow:none"><span style="color:var(--r)">${icon('bell', 18)}</span><span style="flex:1;font-size:13px">Позвонить: обсудить взнос</span><span style="color:var(--r);font-size:12px">вчера</span></div>
+<section class="card" data-finance></section>
 <span class="label">История касаний</span>
 <div class="hist">${HISTORY.map(([t, d]) => `<div><i></i><span>${t}</span><span class="label" style="font-size:var(--fs-xs)">${d}</span></div>`).join('')}</div>
 <div class="actions bottom-bar">
@@ -65,7 +73,8 @@ export default {
   },
 
   mount(root, params) {
-    const isNew = params.new === '1';
+    const events = new AbortController();
+    let isNew = params.new === '1';
     let c = isNew ? { id: 'new', name: '', phone: '', note: '', stage: 0, budget: '', fee: '', pay: '', type: '', loc: '' } : { ...(byId(params.id) || clients[0]) };
     let editing = isNew, draft = isNew ? { ...c } : null, err = '';
     const messages = [
@@ -79,6 +88,7 @@ export default {
       $('[data-ini]').textContent = initials(v.name);
       $('[data-head]').innerHTML = head(v, editing, err);
       $('[data-fields]').innerHTML = fields(v, editing);
+      $('[data-finance]').innerHTML = financeFields(v, editing);
       $('[data-edit-btns]').innerHTML = editing
         ? `<div style="display:flex;gap:6px">${isNew ? '' : '<button class="btn" data-cancel>Отмена</button>'}<button class="btn primary" data-save>Сохранить</button></div>`
         : `<button class="btn" data-edit style="display:flex;align-items:center;gap:6px">${icon('edit', 16)}Изменить</button>`;
@@ -97,7 +107,7 @@ export default {
     const offDrag = dragX(track, {
       threshold: 0,
       onMove: (x) => { drop.style.transform = 'scale(1.25,.8)'; placeDrop(Math.max(9, Math.min(track.clientWidth - 9, x))); },
-      onEnd: (x) => { drop.style.transform = 'none'; c.stage = Math.max(0, Math.min(4, Math.round((x - 6) / ((track.clientWidth - 12) / 4)))); haptic('light'); drawStages(); }
+      onEnd: (x) => { drop.style.transform = 'none'; c.stage = Math.max(0, Math.min(4, Math.round((x - 6) / ((track.clientWidth - 12) / 4)))); if (!isNew) { try { c = saveClient(c); } catch {} } if (draft) draft.stage = c.stage; haptic('light'); drawStages(); }
     });
 
     const overlay = $('[data-overlay]');
@@ -138,33 +148,60 @@ export default {
       chat();
     };
 
+    root.addEventListener('input', (e) => {
+      const input = e.target.closest('[data-money-input]');
+      if (!input || e.isComposing) return;
+      // Считаем цифры и десятичный знак слева от курсора, чтобы пробелы не сдвигали ввод.
+      const before = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\s/g, '').length;
+      const formatted = formatMoneyInput(input.value);
+      if (formatted === input.value) return;
+      input.value = formatted;
+      let position = 0, characters = 0;
+      while (position < formatted.length && characters < before) {
+        if (!/\s/.test(formatted[position])) characters++;
+        position++;
+      }
+      input.setSelectionRange(position, position);
+    }, { signal: events.signal });
+
     root.addEventListener('click', (e) => {
       const t = e.target;
       if (t.closest('[data-edit]')) { editing = true; draft = { ...c }; err = ''; drawCard(); return; }
       if (t.closest('[data-cancel]')) { editing = false; draft = null; err = ''; drawCard(); return; }
       if (t.closest('[data-save]')) {
-        root.querySelectorAll('[data-f]').forEach((i) => { draft[i.dataset.f] = i.value; });
+        root.querySelectorAll('[data-f]').forEach((i) => { draft[i.dataset.f] = i.hasAttribute('data-money-input') ? parseMoneyInput(i.value) : i.value; });
         if (!draft.name.trim()) { err = 'Введите имя клиента'; drawCard(); return; }
         if (digits(draft.phone).length !== 11) { err = 'Проверьте номер: нужно 11 цифр, например +7 916 000-00-00'; drawCard(); return; }
-        c = draft; editing = false; draft = null; err = ''; drawCard(); haptic('medium'); return;
+        for (const key of ['commission', 'commissionReceived']) {
+          if (draft[key] !== '' && draft[key] != null && (!Number.isFinite(Number(draft[key])) || Number(draft[key]) < 0)) { err = 'Введите сумму комиссии от 0, не более двух знаков после запятой'; drawCard(); return; }
+        }
+        if (Number(draft.commissionReceived) > 0 && !draft.commissionReceivedDate) { err = 'Укажите дату получения комиссии'; drawCard(); return; }
+        try { c = saveClient(draft); }
+        catch (error) {
+          if (error.code === 'client_limit') showPlans({ ...accessRequirement('client', { new: '1' }, clientCount()), refresh: false });
+          else { err = 'Не удалось сохранить карточку в браузере. Проверьте доступ к локальному хранилищу.'; drawCard(); }
+          return;
+        }
+        if (isNew) { isNew = false; history.replaceState(history.state, '', '#/client?id=' + encodeURIComponent(c.id)); }
+        editing = false; draft = null; err = ''; drawCard(); haptic('medium'); return;
       }
       const st = t.closest('[data-stage]');
-      if (st) { c.stage = +st.dataset.stage; drawStages(); return; }
+      if (st) { c.stage = +st.dataset.stage; if (draft) draft.stage = c.stage; if (!isNew) { try { c = saveClient(c); } catch {} } drawStages(); return; }
       if (t.closest('[data-write]')) { picker(); return; }
       if (t.closest('[data-close]')) { overlay.innerHTML = ''; return; }
       if (t.closest('[data-tg]')) { chat(); return; }
       if (t.closest('[data-max]')) { picker('Откроется чат с клиентом в MAX. Касание запишется в историю.'); return; }
       const q = t.closest('[data-quick]');
       if (q) send(QUICK[+q.dataset.quick][1]);
-    });
+    }, { signal: events.signal });
     root.addEventListener('submit', (e) => {
       if (!e.target.matches('[data-send]')) return;
       e.preventDefault();
       send(overlay.querySelector('[data-msg]').value);
-    });
+    }, { signal: events.signal });
 
     drawCard();
     drawStages();
-    return offDrag;
+    return () => { events.abort(); offDrag?.(); };
   }
 };

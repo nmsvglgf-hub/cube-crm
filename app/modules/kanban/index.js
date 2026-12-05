@@ -13,12 +13,12 @@ export default {
   <a class="btn ghost" href="#/table" style="display:flex;align-items:center">Таблица</a>
   <a class="btn primary" href="#/client?new=1" style="display:flex;align-items:center">Новый клиент</a>
 </div>
-<span class="label">Перетащите карточку в другую колонку</span>
-<div class="scroll-x"><div data-cols style="display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;min-width:1140px"></div></div>
+<span class="label">Перетащите карточку или откройте её и выберите этап</span>
+<div class="scroll-x"><div data-cols style="display:grid;grid-template-columns:repeat(5,minmax(280px,1fr));gap:12px;min-width:1448px"></div></div>
 </div>
-<style>.kcol{background:var(--s1);border-radius:var(--radius-lg);padding:12px;min-height:520px;display:flex;flex-direction:column;gap:8px;transition:background .25s}.kcol.over{background:color-mix(in srgb,var(--l2) 12%,var(--s1))}
-.kcard{background:var(--bg);box-shadow:inset 0 0 0 1px var(--ln);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:6px;cursor:grab}
-.kcard.landed{animation:land 420ms var(--spring)}@keyframes land{0%{transform:scale(.88,1.12)}60%{transform:scale(1.03,.97)}100%{transform:none}}</style>`;
+<style>.kcol{background:var(--s2);border-radius:var(--radius-lg);padding:12px;min-height:520px;display:flex;flex-direction:column;gap:8px;transition:background .25s}.kcol.over{background:color-mix(in srgb,var(--l2) 12%,var(--s1))}
+.kcard{background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:6px;cursor:grab}
+.kcard.landed{animation:fade var(--normal) var(--ease)}.kcard{padding:16px;gap:12px;font-size:14px}.kcard .row-between{align-items:flex-start;flex-wrap:wrap}</style>`;
   },
 
   mount(root) {

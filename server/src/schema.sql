@@ -89,3 +89,17 @@ CREATE TABLE IF NOT EXISTS integrations (
   updated_at  INTEGER NOT NULL,
   PRIMARY KEY (user_id, platform)
 );
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  plan TEXT NOT NULL DEFAULT 'starter' CHECK (plan IN ('starter', 'comfort', 'pro')),
+  requested_plan TEXT CHECK (requested_plan IN ('starter', 'comfort', 'pro'))
+);
+
+CREATE TABLE IF NOT EXISTS contracts (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body_enc TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS contracts_owner ON contracts(user_id, created_at);

@@ -1,0 +1,21 @@
+.mortgage-screen{max-width:1180px!important;gap:20px}
+.mortgage-header{display:flex;align-items:center;gap:12px}
+.mortgage-header h1{margin:0}
+.mortgage-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+.mortgage-layout>.card,.mortgage-schedule{padding:clamp(16px,3vw,28px)}
+.mortgage-inputs{gap:16px}
+.mortgage-field{display:grid;gap:6px}
+.mortgage-field input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:26px}
+.mortgage-result strong{font-size:clamp(30px,5vw,46px);line-height:1.15}
+.mortgage-result dl{display:grid;gap:10px;margin:6px 0}
+.mortgage-result dl div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mortgage-result dt{color:var(--mu)}
+.mortgage-result dd,.mortgage-result p{margin:0}
+.mortgage-result .btn{display:flex;align-items:center;justify-content:center}
+.mortgage-result [hidden],.mortgage-schedule[hidden]{display:none}
+.mortgage-result [data-result-error]{color:var(--r)}
+.mortgage-schedule summary{cursor:pointer;font-weight:600}
+.mortgage-scroll{overflow:auto;max-height:420px;margin-top:12px}
+.mortgage-scroll table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:var(--fs-sm)}
+.mortgage-scroll th,.mortgage-scroll td{padding:10px;text-align:right;border-bottom:1px solid var(--ln)}
+.mortgage-scroll thead{position:sticky;top:0;background:var(--s1)}

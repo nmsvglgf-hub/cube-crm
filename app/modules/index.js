@@ -1,5 +1,10 @@
 // Реестр модулей. Новый модуль: создать папку modules/<имя>/index.js и добавить строку сюда.
 import home from './home/index.js';
+import tools from './tools/index.js';
+import newBuilds from './new-builds/index.js';
+import contracts from './contracts/index.js';
+import promo from './promo/index.js';
+import market from './market/index.js';
 import dayPlan from './day-plan/index.js';
 import clients from './clients/index.js';
 import client from './client/index.js';
@@ -19,7 +24,7 @@ import login from './login/index.js';
 import deals from './deals/index.js';
 
 export const modules = {
-  home, 'day-plan': dayPlan, clients, client, calc, offers, profile, settings,
+  home, tools, 'new-builds': newBuilds, contracts, promo, market, 'day-plan': dayPlan, clients, client, calc, offers, profile, settings,
   kanban, table, 'web-dash': webDash, notifications,
   objects, object, 'object-new': objectNew, integrations, login, deals
 };

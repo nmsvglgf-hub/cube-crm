@@ -19,3 +19,8 @@
 .lg-demo a{color:var(--link);font-weight:500}
 .lg-or{display:flex;align-items:center;gap:12px;color:var(--mu);font-size:12px}
 .lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--ln)}
+
+.lg-box{gap:24px;max-width:400px}
+.lg-tabs{background:var(--s2);box-shadow:none}
+.lg-tabs button.on{background:var(--s1);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln)}
+.lg-form{gap:20px}

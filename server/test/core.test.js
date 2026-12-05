@@ -193,3 +193,24 @@ test('сервер отдаёт интерфейс и не выпускает з
     assert.equal((await fetch(base + '/../../etc/passwd')).status, 404);
   } finally { server.close(); }
 });
+
+test('тариф ядра ограничивает число клиентов и доступ к договорам', async () => {
+  const { db, core } = setup();
+  const { userId } = await core.register({ email: 'plans@example.com' });
+  assert.throws(() => core.requestPlan(userId, 'constructor'), { code: 'invalid_plan' });
+  assert.deepEqual(core.requestPlan(userId, 'pro'), { plan: 'starter', requestedPlan: 'pro' });
+  const first = core.createDeal(userId, { name: 'Клиент 1', phone: '+79990000001' });
+  for (let i = 2; i <= 10; i++) core.createDeal(userId, { name: `Клиент ${i}` });
+  assert.throws(() => core.createDeal(userId, { name: 'Клиент 11' }), { code: 'client_limit' });
+  assert.equal(core.createDeal(userId, { name: 'Повтор', phone: '+79990000001' }).clientId, first.clientId);
+  assert.throws(() => core.contracts(userId), { code: 'plan_required' });
+  db.prepare("UPDATE subscriptions SET plan = 'comfort' WHERE user_id = ?").run(userId);
+  assert.ok(core.createDeal(userId, { name: 'Клиент 11' }).clientId);
+  assert.throws(() => core.contracts(userId), { code: 'plan_required' });
+  db.prepare("UPDATE subscriptions SET plan = 'pro' WHERE user_id = ?").run(userId);
+  assert.ok(core.createDeal(userId, { name: 'Клиент 12' }).clientId);
+  const contract = { title: 'Договор № 1', number: '1', date: '2026-12-03', status: 'Черновик' };
+  const { id } = core.addContract(userId, contract);
+  assert.deepEqual(core.contracts(userId), [{ ...contract, id }]);
+  assert.ok(!db.prepare('SELECT body_enc FROM contracts').get().body_enc.includes(contract.title));
+});

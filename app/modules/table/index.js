@@ -16,15 +16,15 @@ export default {
   <span style="flex:1"></span>
   <a class="btn ghost" href="#/kanban" style="display:flex;align-items:center">Канбан</a>
   <button class="btn ghost" data-add>+ Колонка</button>
-  <button class="btn ghost">Импорт из Google Таблиц</button>
+  <button class="btn ghost" disabled title="Импорт пока не подключён">Импорт · скоро</button>
 </div>
 <span class="err" data-err></span>
-<div class="scroll-x" style="box-shadow:inset 0 0 0 1px var(--ln);border-radius:var(--radius-lg)"><table data-t style="border-collapse:collapse;width:100%;min-width:980px;font-size:13px"></table></div>
+<div class="scroll-x" style="box-shadow:inset 0 0 0 1px var(--ln);border-radius:var(--radius-lg)"><table data-t style="border-collapse:collapse;width:100%;min-width:980px;font-size:14px"></table></div>
 </div>
-<style>[data-t] th{text-align:left;font-weight:500;color:var(--mu);font-size:12px;padding:12px 14px;border-bottom:1.5px solid var(--l1);white-space:nowrap;background:var(--bg)}
-[data-t] td{padding:11px 14px;border-bottom:1px solid var(--ln);white-space:nowrap;background:var(--bg);cursor:text}
+<style>[data-t] th{text-align:left;font-weight:500;color:var(--mu);font-size:13px;padding:14px 16px;border-bottom:1.5px solid var(--l1);white-space:nowrap;background:var(--s1)}
+[data-t] td{padding:14px 16px;border-bottom:1px solid var(--ln);white-space:nowrap;background:var(--s1);cursor:text}
 [data-t] th:first-child,[data-t] td:first-child{position:sticky;left:0;font-weight:500}
-[data-t] tr:hover td{background:var(--s1)}
+[data-t] tr:hover td{background:var(--hover)}
 [data-t] td.sel{box-shadow:inset 0 0 0 1.5px var(--l2)}</style>`;
   },
 

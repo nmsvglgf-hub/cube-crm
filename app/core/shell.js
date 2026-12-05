@@ -1,5 +1,5 @@
 // Оболочка мобильного приложения: SVG-фильтры капель, нижняя панель, центральная капля и голосовой ввод.
-import { icon, dots } from './icons.js';
+import { icon } from './icons.js';
 import { dragX, logo, themeToggle, CUBE_PATH } from './ui.js';
 import { haptic } from './telegram.js';
 
@@ -8,7 +8,7 @@ const TABS = [
   { id: 'clients', label: 'Клиенты', icon: icon('users'), href: '#/clients' },
   null,
   { id: 'offers', label: 'Условия', icon: icon('building'), href: '#/offers' },
-  { id: 'profile', label: 'Ещё', icon: dots(), href: '#/profile' }
+  { id: 'tools', label: 'Инструменты', icon: icon('tools'), href: '#/tools' }
 ];
 
 const FILTERS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -34,21 +34,54 @@ const SIDE = [
   { label: 'Объекты', icon: 'flat', href: '#/objects', match: ['objects', 'object', 'object-new'] },
   { label: 'Условия', icon: 'building', href: '#/offers', match: ['offers'] },
   { label: 'Расчёт', icon: 'calc', href: '#/calc', match: ['calc'] },
-  { label: 'Интеграции', icon: 'plug', href: '#/integrations', match: ['integrations'] }
+  { label: 'Инструменты', icon: 'tools', href: '#/tools', match: ['tools'] }
 ];
 
 function createSidebar() {
   const nav = document.createElement('nav');
   nav.className = 'sidebar';
+  nav.id = 'main-sidebar';
   nav.setAttribute('aria-label', 'Разделы');
   nav.innerHTML = `
 <div class="side-brand">${logo(144)}<svg class="side-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="${CUBE_PATH}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-${SIDE.map((s) => `<a class="side-link" href="${s.href}" data-side="${s.match.join(' ')}" title="${s.label}">${icon(s.icon, 20)}<span>${s.label}</span></a>`).join('')}
+${SIDE.map((s, i) => `${i === 0 ? '<div class="side-group">Работа</div>' : i === 7 ? '<div class="side-group">Инструменты</div>' : ''}<a class="side-link" href="${s.href}" data-side="${s.match.join(' ')}" aria-label="${s.label}" title="${s.label}">${icon(s.icon, 20)}<span>${s.label}</span></a>`).join('')}
 <a class="side-link primary" href="#/client?new=1" title="Новый клиент">${icon('userPlus', 20)}<span>Новый клиент</span></a>
 <a class="side-link" href="#/day-plan" data-new-task title="Новая задача">${icon('checklist', 20)}<span>Новая задача</span></a>
-<div class="side-bottom">${themeToggle()}<a class="avatar" href="#/profile" data-side-profile aria-label="Профиль" title="Профиль" style="width:40px;height:40px">Я</a></div>`;
+<div class="side-bottom"><a class="side-profile" href="#/profile" data-side-profile aria-label="Профиль" title="Профиль"><span class="avatar" style="width:36px;height:36px">Я</span><span>Мой профиль</span></a>${themeToggle()}</div>`;
   document.body.appendChild(nav);
-  return (id) => nav.querySelectorAll('[data-side]').forEach((a) => a.classList.toggle('on', a.dataset.side.split(' ').includes(id)));
+  const toggle = document.createElement('button');
+  toggle.className = 'side-toggle';
+  toggle.type = 'button';
+  toggle.innerHTML = icon('menu', 22);
+  toggle.setAttribute('aria-controls', nav.id);
+  document.body.appendChild(toggle);
+
+  // Положение меню сохраняется на этом компьютере между открытиями CRM.
+  let collapsed = false;
+  try { collapsed = localStorage.getItem('cube-sidebar-collapsed') === '1'; } catch {}
+  const setCollapsed = (value) => {
+    collapsed = value;
+    document.body.classList.toggle('side-collapsed', value);
+    // Свёрнутая панель остаётся доступной как рейка иконок.
+    nav.inert = false;
+    toggle.setAttribute('aria-expanded', String(!value));
+    const label = value ? 'Открыть разделы' : 'Свернуть разделы';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    try { localStorage.setItem('cube-sidebar-collapsed', value ? '1' : '0'); } catch {}
+  };
+  toggle.addEventListener('click', () => setCollapsed(!collapsed));
+  nav.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    setCollapsed(true);
+    toggle.focus();
+  });
+  setCollapsed(collapsed);
+  return (id) => nav.querySelectorAll('[data-side]').forEach((a) => {
+    const active = a.dataset.side.split(' ').includes(id);
+    a.classList.toggle('on', active);
+    if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 
 export function createShell(root) {
@@ -86,7 +119,8 @@ export function createShell(root) {
   };
   const setIndex = (i) => {
     current = i;
-    placeBlob(i * tabW() + tabW() / 2);
+    head.style.opacity = tail.style.opacity = i >= 0 ? '1' : '0';
+    if (i >= 0) placeBlob(i * tabW() + tabW() / 2);
     chrome.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', TABS.indexOf(TABS.find((x) => x && x.id === t.dataset.tab)) === i));
   };
 
@@ -132,7 +166,7 @@ export function createShell(root) {
     timer = setTimeout(() => {
       timer = null; listening = true; setMenu(false); haptic('medium');
       main.style.transform = 'scale(1.25)';
-      showSheet(`<div style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px"><span class="label">Говорите. Отпустите, чтобы сохранить</span><div class="goo" style="display:flex;gap:8px;height:44px;align-items:center">${'<span class="wv"></span>'.repeat(5)}</div></div>`, 190);
+      showSheet(`<div style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px"><span class="label">Демонстрация голосового ввода · распознавание не подключено</span><div class="goo" style="display:flex;gap:8px;height:44px;align-items:center">${'<span class="wv"></span>'.repeat(5)}</div></div>`, 190);
     }, 380);
   });
   const release = () => {
@@ -140,9 +174,7 @@ export function createShell(root) {
     if (!listening) return;
     listening = false; main.style.transform = 'none';
     // shortcut: распознавание голоса — заглушка; подключить STT на бэкенде (например, российский провайдер)
-    showSheet(`<div style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px"><span class="label">Распознано</span>
-      <div class="card pop" style="align-self:stretch;gap:4px"><b style="font-weight:500">Новый клиент: Сергей</b><span class="label">2-к, до 12 млн, Мытищи · задача: позвонить завтра в 11:00</span></div>
-      <button class="btn primary" data-close-sheet>Сохранить</button></div>`, 250);
+    showSheet(`<div style="padding:24px;display:flex;flex-direction:column;gap:16px"><b>Голосовой ввод пока недоступен</b><span class="label">Добавьте клиента или задачу вручную через меню быстрых действий.</span><button class="btn" data-close-sheet>Понятно</button></div>`, 220);
     sheet.querySelector('[data-close-sheet]').addEventListener('click', () => showSheet('', 0));
   };
   fab.addEventListener('pointerup', release);
@@ -153,7 +185,7 @@ export function createShell(root) {
   return {
     setTab(id) {
       const i = TABS.findIndex((t) => t && t.id === id);
-      if (i >= 0) setIndex(i);
+      setIndex(i);
     },
     setModule(id) { setSide(id); },
     setVisible(v) { chrome.style.display = v ? '' : 'none'; }

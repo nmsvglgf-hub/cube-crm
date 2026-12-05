@@ -28,7 +28,7 @@ export const logoSvg = (cls = '') => `<svg viewBox="0 0 319 96" role="img" aria-
 export const logo = (width = 144) => `<a class="brand" href="#/home" aria-label="cube CRM — главная" style="width:${Math.max(144, width)}px">${logoSvg()}</a>`;
 
 export const backLink = (href, label = 'Назад') =>
-  `<a href="${href}" aria-label="${label}" style="width:44px;height:44px;display:flex;align-items:center;color:var(--mu)">${icon('back')}</a>`;
+  `<a data-route-back href="${esc(href)}" aria-label="${esc(label)}" style="width:44px;height:44px;display:flex;align-items:center;color:var(--mu)">${icon('back')}</a>`;
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -58,3 +58,6 @@ export function dragX(el, { onMove, onEnd, threshold = 6 }) {
   el.addEventListener('pointercancel', up);
   return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
 }
+
+// Единая большая кнопка инструментов на главной телефона и компьютера.
+export const toolsShortcut = () => `<a class="tools-shortcut" href="#/tools" aria-label="Инструменты — открыть раздел"><span class="tools-shortcut-icon">${icon('tools', 28)}</span><span class="tools-shortcut-copy"><span class="tools-shortcut-title">Инструменты</span><span class="tools-shortcut-description">Расчёты, условия и работа с объектами</span></span>${icon('next', 24)}</a>`;

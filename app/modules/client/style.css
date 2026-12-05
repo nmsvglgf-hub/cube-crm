@@ -26,3 +26,7 @@
 /* Подписи этапов — зона нажатия 44 px без изменения вида */
 .stage-names button{position:relative}
 .stage-names button::before{content:'';position:absolute;inset:-10px -2px}
+
+.client-finance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.client-finance-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.client-finance-field b{font-weight:500}

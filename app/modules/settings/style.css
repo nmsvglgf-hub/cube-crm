@@ -4,7 +4,7 @@
 .seg-btns{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg-btns button{border:none;background:transparent;color:var(--mu);font-size:13px}
 .seg-btns button.on{color:var(--onink);font-weight:500}
-.pal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pal-btn{border:none;padding:0;background:transparent;display:flex;flex-direction:column;gap:6px;font-size:12px}
 .pal-btn.on{font-weight:500}
 .pal-card{height:80px;border-radius:var(--radius-lg);background:var(--bg);box-shadow:inset 0 0 0 1px var(--ln);padding:8px;display:flex;flex-direction:column;gap:6px;transition:transform var(--normal) var(--ease),box-shadow var(--normal)}
@@ -19,3 +19,11 @@
 .switch.on{background:var(--ink)}
 .switch.on i{left:25px;background:var(--onink)}
 .set-exit{width:100%;border:none;background:none;color:var(--r);font:inherit;text-align:left;cursor:pointer}
+
+.seg3{background:var(--s2);border:1px solid var(--ln)}
+.seg-head,.seg-tail{background:var(--hover)}
+.seg-btns button.on{color:var(--tx)}
+.set-row{min-height:56px;height:auto;padding:16px;flex-wrap:wrap}
+
+.seg-head{box-shadow:inset 0 0 0 1px var(--l1)}
+.switch{box-shadow:inset 0 0 0 1px var(--l1)}

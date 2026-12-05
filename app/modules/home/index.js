@@ -1,7 +1,10 @@
 // Главный экран Mini App — дашборд агента.
+import { clientFinance, rub } from '../../core/finance.js';
 import { icon } from '../../core/icons.js';
+import { activePlan } from '../../core/subscription.js';
+import { planAllows } from '../../core/plans.js';
 import { bellButton } from '../../core/notify.js';
-import { themeToggle, logo, esc } from '../../core/ui.js';
+import { themeToggle, logo, esc, toolsShortcut } from '../../core/ui.js';
 import { clients, STAGES, funnelSums, pipelineTrend, offers, deadlines, tasks } from '../../core/data.js';
 
 const WEEK = { labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], vals: [5, 7, 3, 0, 0, 0, 0], goal: 4, cur: 2, future: 3, sum: '15 из 28 · цель 4 в день' };
@@ -18,7 +21,7 @@ function chart(period, sel) {
       <span class="hb-v" style="opacity:${sel === i || i === d.cur ? 1 : 0}">${fut ? '' : v}</span>
       <span class="hb-b${sel == null ? ' grow-y' : ''}" style="--i:${i};height:${fut ? 6 : Math.max(6, Math.round(v / max * H))}px;background:${bg};box-shadow:${fut ? 'inset 0 0 0 1px var(--ln)' : 'none'}"></span></button>`;
   }).join('');
-  return `<div class="row-between"><div><div class="label">Касания клиентов</div><div style="font-size:13px">${d.sum}</div></div>
+  return `<div class="row-between"><div><div class="label">Касания клиентов · демо</div><div style="font-size:13px">${d.sum}</div></div>
     <div class="seg"><button data-period="week" class="${period === 'week' ? 'on' : ''}">Неделя</button><button data-period="month" class="${period === 'month' ? 'on' : ''}">Месяц</button></div></div>
     <div class="hc"><span class="hc-goal" style="bottom:${goalPx}px"></span>${bars}</div>
     <div class="hc-l">${d.labels.map((l, i) => `<span style="color:${i === d.cur ? 'var(--tx)' : 'var(--mu)'}">${l}</span>`).join('')}</div>`;
@@ -28,7 +31,7 @@ function offerCard(i) {
   const o = offers[i];
   return `<div class="pop" style="display:flex;gap:10px"><span style="color:var(--link)">${icon('tag', 20)}</span>
     <div style="display:flex;flex-direction:column;gap:3px"><b style="font-weight:500">${esc(o.title)}</b><span class="label">${esc(o.meta)}</span><span style="font-size:12px">Подходит: ${esc(o.clients)}</span></div></div>
-    <div style="display:flex;gap:8px"><a class="btn primary" href="#/calc" style="display:flex;align-items:center">Расчёт</a><button class="btn">Черновик сообщения</button><span style="flex:1"></span><button class="btn" data-next-offer aria-label="Следующее условие">${icon('next', 18)}</button></div>`;
+    <div style="display:flex;gap:8px"><a class="btn primary" href="#/calc" style="display:flex;align-items:center">Расчёт</a><button class="btn" disabled title="Функция пока не подключена">Черновик · скоро</button><span style="flex:1"></span><button class="btn" data-next-offer aria-label="Следующее условие">${icon('next', 18)}</button></div>`;
 }
 
 export default {
@@ -36,6 +39,7 @@ export default {
   css: new URL('./style.css', import.meta.url).href,
 
   render() {
+    const finance = clientFinance(clients);
     const pts = pipelineTrend.map((v, i) => [Math.round(4 + i * (122 / 7)), Math.round(52 - (v - 0.5) / 0.75 * 46)]);
     const line = pts.map((p) => p.join(',')).join(' ');
     const last = pts[pts.length - 1];
@@ -46,17 +50,19 @@ export default {
     const silent = tasks.filter((t) => t.silence).length;
     return `<div class="screen home">
 <header class="row-between">
-  <div style="display:flex;flex-direction:column;gap:8px">${logo(144)}<span class="label">Ср, 2 декабря · Москва и МО</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px">${logo(144)}<span class="label">${new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}</span></div>
   <div style="display:flex;gap:8px;align-items:center">${themeToggle()}${bellButton()}<a class="avatar tap" href="#/profile" aria-label="Личный профиль" style="width:44px;height:44px">Я</a></div>
 </header>
 
 <section class="card">
   <div class="row-between" style="align-items:flex-start">
-    <div><div class="label">Комиссия в работе</div><div style="font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap">1,2 млн ₽</div><div style="font-size:12px;color:var(--g)">+14% за неделю</div></div>
-    <svg width="130" height="56" viewBox="0 0 130 56" aria-hidden="true"><polyline points="${line} 126,56 4,56" fill="var(--l2)" fill-opacity=".12"/><polyline points="${line}" fill="none" stroke="var(--l2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="var(--l2)"/></svg>
+    <div><div class="label">Комиссия в работе</div><div style="font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap">${rub(finance.pipeline)}</div><div class="label">По комиссиям из карточек</div></div>
+
   </div>
-  <div class="kpi3"><div><b>${clients.length}</b><span>клиентов в работе</span></div><div><b>18%</b><span>лид → закрепление, 90 дн.</span></div><div><b>11 дн.</b><span>цикл до закрепления</span></div></div>
+  <div class="kpi3"><div><b>${clients.length}</b><span>клиентов в работе</span></div><div><b>18%</b><span>конверсия · демо</span></div><div><b>11 дн.</b><span>цикл · демо</span></div></div>
 </section>
+
+${toolsShortcut()}
 
 <a class="card tap" href="#/day-plan">
   <div class="row-between"><span class="label">Сегодня</span><b style="font-size:12px;font-weight:500">План дня ›</b></div>
@@ -80,15 +86,15 @@ export default {
 </section>
 
 <section class="card">
-  <div class="row-between"><span class="label">Ближайшие сроки · 14 дней</span><span class="label">2–16 дек</span></div>
+  <div class="row-between"><span class="label">Ближайшие сроки · 14 дней</span><span class="label">Демонстрация</span></div>
   <div class="tl"><span class="tl-now"></span>${deadlines.map((d) => `<span class="tl-m" style="left:${Math.round(d.day / 14 * 100)}%;border-color:${d.color}"></span>`).join('')}</div>
   ${deadlines.map((d) => `<div style="display:flex;gap:10px;font-size:13px"><b style="width:44px;font-size:12px;color:${d.color}">${d.date}</b><span>${esc(d.text)}</span></div>`).join('')}
 </section>
 
-<section class="card tap" data-offers style="touch-action:pan-y">
-  <div class="row-between"><span class="label">Новые условия для ваших клиентов</span><span class="label" data-offer-n>1 / ${offers.length}</span></div>
+${planAllows(activePlan(), 'comfort') ? `<section class="card tap" data-offers style="touch-action:pan-y">
+  <div class="row-between"><span class="label">Условия · демонстрация</span><span class="label" data-offer-n>1 / ${offers.length}</span></div>
   <div data-offer>${offerCard(0)}</div>
-</section>
+</section>` : ''}
 </div>`;
   },
 
@@ -104,6 +110,7 @@ export default {
       if (b) { const i = +b.dataset.bar; st.sel = st.sel === i ? null : i; drawChart(); }
     });
     const box = root.querySelector('[data-offers]');
+    if (!box) return;
     const showOffer = () => {
       root.querySelector('[data-offer]').innerHTML = offerCard(st.offer);
       root.querySelector('[data-offer-n]').textContent = `${st.offer + 1} / ${offers.length}`;

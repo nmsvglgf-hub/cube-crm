@@ -56,7 +56,7 @@ export default {
 
   render() {
     return `<div class="screen" style="gap:16px">
-<div class="row-between">${backLink('#/settings')}<b style="font-weight:500">Интеграции</b><span style="width:44px"></span></div>
+<div class="row-between">${backLink('#/profile')}<b style="font-weight:500">Интеграции</b><span style="width:44px"></span></div>
 <span class="label" style="font-size:13px">Подключите площадки и мессенджеры — объекты будут выгружаться, а заявки и сообщения сами попадут в воронку. Ключи доступа хранятся только на сервере в зашифрованном виде.</span>
 ${GROUPS.map(([g, ids]) => `<span class="label">${g}</span><div class="ig-grid">${ids.map(card).join('')}</div>`).join('')}
 </div>`;

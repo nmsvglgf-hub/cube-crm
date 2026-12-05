@@ -5,15 +5,11 @@ import { applyTheme, setUi, effectiveTheme } from './store.js';
 import { initTelegram, haptic } from './telegram.js';
 import { createShell } from './shell.js';
 import { startRouter } from './router.js';
-import { playIntro } from './intro.js';
-import { drawBackdrop } from './backdrop.js';
 import { openTaskSheet } from './task-sheet.js';
 import { detectSession, needsLogin, logout } from './session.js';
 
 applyTheme();
-drawBackdrop();
 initTelegram();
-playIntro();
 
 // Переключатель темы может стоять в любом модуле — обрабатываем один раз здесь.
 document.addEventListener('click', (e) => {
@@ -40,5 +36,13 @@ document.addEventListener('click', async (e) => {
 });
 
 const outlet = document.getElementById('app');
+outlet.setAttribute('role', 'main');
+outlet.setAttribute('tabindex', '-1');
+const skip = document.createElement('a');
+skip.href = '#app';
+skip.className = 'skip-link';
+skip.textContent = 'К основному содержимому';
+skip.addEventListener('click', (event) => { event.preventDefault(); outlet.focus(); });
+document.body.prepend(skip);
 // Сначала узнаём, есть ли сервер ядра и вошёл ли агент; без сервера — демо-режим
 detectSession().finally(() => startRouter(outlet, createShell(outlet), needsLogin));

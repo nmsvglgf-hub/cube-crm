@@ -3,14 +3,18 @@
 const KEY = 'axis-ui';
 const subs = new Set();
 let state = load();
+// Миграция оформления не затрагивает остальные настройки и данные.
+if (!['cube', 'graphite'].includes(state.palette)) {
+  state.palette = 'cube';
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+}
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
 
 export const PALETTES = [
-  ['cube', 'Фиолетовый cube'], ['blue', 'Синий'], ['emerald', 'Изумруд'],
-  ['teal', 'Бирюза'], ['graphite', 'Монохром']
+  ['cube', 'Голубой cube'], ['graphite', 'Монохром']
 ];
 const DEFAULT_PALETTE = 'cube';
 const KNOWN = new Set(PALETTES.map(([id]) => id));
@@ -47,4 +51,12 @@ window.addEventListener('storage', (e) => {
   state = load();
   applyTheme();
   subs.forEach((f) => f(state));
+});
+
+// Системная тема обновляется без перезагрузки; явный выбор пользователя имеет приоритет.
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  if (!state.theme || state.theme === 'tg') {
+    applyTheme();
+    subs.forEach((f) => f(state));
+  }
 });

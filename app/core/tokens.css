@@ -1,75 +1,90 @@
-/* cube CRM — токены интерфейса. Источник: docs/cube-crm-brandbook.json (v1.0.0).
-   Меняйте значения здесь: обновятся все модули.
-   Структура: светлая и тёмная тема по брендбуку → палитры акцента (выбор в настройках). */
-
-/* Фиолетовый бренда: #7C3AED утверждён владельцем 2026-12-02 как основной акцент.
-   Чтобы сменить — поменяйте значение здесь, оно разойдётся по всей системе. */
-:root{ --cube-original-purple:#7C3AED; }
-
-/* Тёмная тема (графит) */
+/* cube CRM — нейтральная система и голубой акцент. Дизайн-контракт v2, 03.12.2026. */
+:root{--cube-accent-light:#0072CE;--cube-accent-dark:#64B5F6}
 .th{
-  --font:Inter,Arial,system-ui,sans-serif;
-  /* Три уровня, чтобы фон, меню и карточки не сливались (решение владельца 2026-12-02):
-     фон с рисунком — самый глубокий, боковое меню — сплошной тон с оттенком акцента, карточки — светлее фона. */
-  --bg:#09090C;      /* Фон (под рисунком core/backdrop.js) */
-  --s1:#1C1C23;      /* Поверхность — карточки, панели, формы */
-  --s2:#282831;      /* Поверхность 2 — кнопки и выделение внутри карточек (производный тон) */
-  --side-bg:color-mix(in srgb,var(--ink) 9%,#121217); /* Боковое меню — один цвет на всю панель */
-  --art-line:color-mix(in srgb,var(--ink) 24%,var(--bg)); /* Линии фонового рисунка — от акцента: меняются вместе с палитрой */
-  --art-face:color-mix(in srgb,var(--ink) 7%,var(--bg));  /* Освещённые грани рисунка — тоже от акцента */
-  --ln:#3F3F46;      /* Граница */
-  --tx:#FFFFFF;      /* Основной текст и логотип */
-  --mu:#A1A1AA;      /* Вторичный текст */
-  --ink:var(--cube-original-purple,#7C3AED); /* Акцент: главное действие и выбор */
-  --onink:#FFFFFF;   /* Текст на акценте */
-  --l1:#71717A;      /* Линия 1 — кромки, кольца аватаров, история */
-  --l2:var(--ink);   /* Линия 2 — прогресс, фокус, активный этап */
-  --r:#FB923C;       /* Статус «просрочено» — оранжевый */
-  --alert:#EF4444;   /* Красный — только счётчик непрочитанных уведомлений (решение владельца 2026-12-02) */
-  --g:#4ADE80;       /* Статус «готово» (светлый вариант success для тёмного фона) */
-  --y:#FBBF24;       /* Статус «уточнить» (светлый вариант warning для тёмного фона) */
-  --info:#60A5FA;
-  --link:color-mix(in srgb,var(--ink) 65%,#fff); /* Акцент как цвет текста: в тёмной теме светлее, контраст ≥ 4.5 для всех палитр */
-  --radius-sm:4px;--radius:8px;--radius-lg:12px;
-  /* Движение (одно на всю систему):
-     --ease — появление (замедление к концу), --ease-in — уход (ускорение), --spring — только «капли»;
-     длительности: --fast отклик на нажатие, --normal мелкие состояния и уход, --slow появление экранов и окон;
-     уход ≈ 60% появления; --stagger — шаг каскада карточек. */
-  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--spring:cubic-bezier(.34,1.4,.64,1);
-  --fast:120ms;--normal:200ms;--slow:320ms;--stagger:35ms;
-  /* Шрифт: минимум 12 px */
-  --fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px;--fs-xl:22px;--fs-2xl:28px;
+  --bg:#1B1B1B;
+  --s1:#2B2B2B;
+  --s2:#232323;
+  --side-bg:#161616;
+  --ln:#505050;
+  --tx:#F2F2F2;
+  --mu:#B4B4B4;
+  --ink:#64B5F6;
+  --onink:#102333;
+  --l1:#8C8C8C;
+  --l2:#64B5F6;
+  --r:#FFB08A;
+  --alert:#EF5350;
+  --g:#82D6A4;
+  --y:#F6BB7A;
+  --info:#7CC4FF;
+  --link:#7CC4FF;
+  --hover:#373737;
+  --pressed:#414141;
+  --secondary:#C6C6C6;
+  --disabled:#767676;
+  --accent-hover:#83C5FA;
+  --accent-pressed:#4AA5EA;
+  --accent-soft:#20384B;
+  --on-accent-soft:#9ED3FF;
+  --focus:#7CC4FF;
+  --selection-bg:#204B70;
+  --selection-text:#EAF5FF;
+  --success-bg:#20382B;
+  --warning-bg:#3F3023;
+  --error-bg:#412D23;
+  --overlay:rgba(0,0,0,0.52);
+  --on-alert:#181818;
+  --skeleton:#333333;
+  --skeleton-highlight:#3D3D3D;
   color-scheme:dark;
-  transition:background var(--slow),color var(--slow)
+  --popover-shadow:0 8px 28px rgba(0,0,0,0.30);
+  --dialog-shadow:0 20px 60px rgba(0,0,0,0.42);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius-sm:6px;--radius:10px;--radius-lg:14px;--radius-panel:16px;--radius-dialog:20px;
+  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--spring:var(--ease);
+  --fast:120ms;--normal:200ms;--slow:240ms;--stagger:24ms;
+  --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:28px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
 }
-
-/* Светлая тема: чёрный текст и логотип по брендбуку */
 .th.light{
-  --bg:#ECECF1;
+  --bg:#DCDCDC;
   --s1:#FFFFFF;
-  --s2:#F2F2F5;
-  --side-bg:color-mix(in srgb,var(--ink) 6%,#FFFFFF);
-  --art-line:color-mix(in srgb,var(--ink) 20%,var(--bg));
-  --art-face:color-mix(in srgb,var(--ink) 5%,#F8F8FA);
-  --ln:#D4D4D8;
-  --tx:#000000;
-  --mu:#52525B;
-  --l1:#A1A1AA;
-  --r:#B83C0A;       /* темнее брендового #C2410C: на сером фоне контраст ≥ 4.5 */
-  --alert:#DC2626;
-  --g:#15803D;       /* success */
-  --y:#92400E;       /* warning */
-  --info:#1D4ED8;
-  --link:color-mix(in srgb,var(--ink) 82%,#000); /* в светлой теме чуть темнее — контраст ≥ 4.5 и для изумруда */
-  color-scheme:light
+  --s2:#D9D9D9;
+  --side-bg:#D0D0D0;
+  --ln:#B8B8B8;
+  --tx:#171717;
+  --mu:#505050;
+  --ink:#0072CE;
+  --onink:#FFFFFF;
+  --l1:#686868;
+  --l2:#0072CE;
+  --r:#87340F;
+  --alert:#C62828;
+  --g:#115B33;
+  --y:#7E3C04;
+  --info:#005394;
+  --link:#005394;
+  --hover:#CECECE;
+  --pressed:#C5C5C5;
+  --secondary:#4C4C4C;
+  --disabled:#8A8A8A;
+  --accent-hover:#0065B8;
+  --accent-pressed:#00589F;
+  --accent-soft:#EAF4FF;
+  --on-accent-soft:#005A9E;
+  --focus:#0072CE;
+  --selection-bg:#D9EDFF;
+  --selection-text:#173A56;
+  --success-bg:#EDF8F1;
+  --warning-bg:#FFF3E8;
+  --error-bg:#FFF0E8;
+  --overlay:rgba(0,0,0,0.28);
+  --on-alert:#FFFFFF;
+  --skeleton:#CECECE;
+  --skeleton-highlight:#DEDEDE;
+  color-scheme:light;
+  --popover-shadow:0 6px 24px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06);
+  --dialog-shadow:0 20px 60px rgba(0,0,0,0.18);
 }
-
-/* Палитры акцента. По брендбуку основной — фиолетовый cube; остальные — выбор агента в настройках.
-   Меняют только акцент и линию прогресса; фон, поверхности и текст остаются брендовыми. */
-.th.pal-cube{--ink:var(--cube-original-purple,#7C3AED)}
-.th.pal-blue{--ink:#2563EB}
-.th.pal-emerald{--ink:#059669}
-.th.pal-teal{--ink:#0E7490}
-.th.pal-graphite{--ink:#FFFFFF;--onink:#000000}
-.th.light.pal-graphite{--ink:#000000;--onink:#FFFFFF}
-.th.pal-graphite{--link:var(--tx)}
+/* Старые классы палитр наследуют голубой. Явно выбранный монохром сохраняется. */
+.th.pal-graphite{--ink:var(--tx);--onink:var(--bg);--link:var(--tx);--accent-hover:var(--secondary);--accent-pressed:var(--mu)}
