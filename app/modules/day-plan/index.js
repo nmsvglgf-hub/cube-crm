@@ -1,6 +1,6 @@
 // План дня: быстрый ввод (текст и голос), брифинг, «Сейчас», список или лента по часам,
 // действия прямо из задачи, перенос одним нажатием, итог и следующий шаг, маршрут показов.
-import { backLink, esc } from '../../core/ui.js';
+import { backLink, esc, dismissable } from '../../core/ui.js';
 import { icon } from '../../core/icons.js';
 import { clients, byId } from '../../core/data.js';
 import { haptic } from '../../core/telegram.js';
@@ -44,14 +44,14 @@ const actionBtn = (t, cls = 'dp-act') => {
 
 function row(t, today) {
   const c = byId(t.clientId);
-  const meta = [c && shortName(c.name), KIND[t.kind], t.repeat && REPEAT[t.repeat].toLowerCase(), t.auto && 'автозадача', t.date !== today && dayLabel(t.date, today)].filter(Boolean).join(' · ');
+  const meta = [KIND[t.kind], t.repeat && REPEAT[t.repeat].toLowerCase(), t.auto && 'автозадача', t.date !== today && dayLabel(t.date, today)].filter(Boolean).join(' · ');
   return `<div class="dp-task${t.done ? ' done' : ''}" data-id="${esc(t.id)}">
   <div class="dp-row">
     <span class="dp-time">${t.time ? esc(t.time) : ''}</span>
     <button class="chk${t.done ? ' on' : ''}" data-done="${esc(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Вернуть в работу' : 'Отметить выполненной'}: ${esc(t.title)}"><i></i></button>
     <span class="dp-body">
       <span class="dp-title">${t.important ? '<span class="dot" style="background:var(--y)" aria-label="Важная"></span>' : ''}${esc(t.title)}</span>
-      ${meta ? `<span class="dp-meta">${esc(meta)}</span>` : ''}
+      <span class="dp-meta">${c ? `<button class="peek-name" data-peek="${esc(c.id)}" aria-label="Быстрая карточка: ${esc(c.name)}">${esc(shortName(c.name))}</button>${meta ? ' · ' : ''}` : ''}${esc(meta)}</span>
       ${t.outcome ? `<span class="dp-meta">Итог: ${esc(t.outcome)}</span>` : ''}
     </span>
     ${t.done ? '' : actionBtn(t)}
@@ -65,7 +65,7 @@ function briefing(all, open, now, today) {
   const todays = all.filter((t) => t.date === today);
   const done = todays.filter((t) => t.done).length;
   const overdue = open.filter((t) => t.date < today).length;
-  const quiet = clients.filter((c) => (c.lastTouchDays || 0) >= 14).length;
+  const quiet = clients.filter((c) => !c.outcome && (c.lastTouchDays || 0) >= 14).length;
   const next = open.filter((t) => t.date === today && t.time).sort(byTime)[0];
   const h = now.getHours();
   if (h < 12) return `<b>Доброе утро</b><span>Сегодня ${plural(todays.length, 'задача', 'задачи', 'задач')}${next ? `, первая в ${esc(next.time)} — ${esc(next.title.replace(/\.$/, ''))}` : ''}. ${overdue ? `Просрочено: ${overdue}. ` : ''}${quiet ? `Ждут касания: ${plural(quiet, 'клиент', 'клиента', 'клиентов')}.` : ''}</span>`;
@@ -164,7 +164,7 @@ function askOutcome(task, next, redraw) {
   document.body.appendChild(dlg);
   const f = dlg.querySelector('form');
   const close = () => { dlg.classList.remove('in'); setTimeout(() => { dlg.close(); dlg.remove(); redraw(); }, 200); };
-  dlg.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) close(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-x]')) close(); }); // крестик, «Пропустить» или затемнение
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -186,11 +186,16 @@ export default {
   render,
 
   mount(root) {
+    let offMenu = () => {};
     const redraw = () => {
       const y = scrollY, focus = document.activeElement?.dataset?.done || document.activeElement?.dataset?.more;
+      offMenu();
       root.innerHTML = render();
       scrollTo(0, y);
       if (focus) root.querySelector(`[data-done="${focus}"],[data-more="${focus}"]`)?.focus();
+      // Меню переноса закрывается Esc, нажатием мимо или уходом фокуса
+      const box = openMenu && root.querySelector(`.dp-task[data-id="${CSS.escape(openMenu)}"]`);
+      offMenu = box ? dismissable(box, () => { offMenu = () => {}; openMenu = ''; redraw(); }) : () => {};
     };
     let quick = null;
     const showParse = (input) => {
@@ -250,5 +255,6 @@ export default {
         haptic('medium');
       }
     });
+    return () => offMenu();
   }
 };

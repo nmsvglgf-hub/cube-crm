@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS publications (
 -- Подключения площадок и мессенджеров: ключи доступа только в зашифрованном виде
 CREATE TABLE IF NOT EXISTS integrations (
   user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  platform    TEXT NOT NULL,                 -- avito | cian | yandex | telegram | whatsapp | max | email
+  platform    TEXT NOT NULL,                 -- PLATFORMS в core.js: площадки, мессенджеры, телефония, календарь, почта, «Мой налог»
   creds_enc   TEXT,
   status      TEXT NOT NULL DEFAULT 'off',
   updated_at  INTEGER NOT NULL,

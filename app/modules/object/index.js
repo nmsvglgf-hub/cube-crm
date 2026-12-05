@@ -4,6 +4,28 @@ import { backLink, esc } from '../../core/ui.js';
 import { getObject, totals, archiveObject, STATUS, rub } from '../../core/objects.js';
 import { PLATFORMS, STEPS, visibleFields, label, summary, firstInvalidStep } from '../../core/object-rules.js';
 import { isConnected } from '../../core/integrations.js';
+import { clients, byId } from '../../core/data.js';
+import { faceSvg } from '../../core/avatar.js';
+import { matchClients, REACTIONS } from '../../core/client-logic.js';
+import { linksForObject, setLink, removeLink, addEvent } from '../../core/client-links.js';
+
+// Покупатели и продавец объекта: связанные карточки клиентов + кто подходит по запросу
+function people(o) {
+  const links = linksForObject(o.id);
+  const seller = links.find((l) => l.role === 'seller');
+  const buyers = links.filter((l) => l.role === 'buyer');
+  const have = new Set(buyers.map((l) => l.clientId));
+  const fit = matchClients(o, clients).filter((m) => !have.has(m.client.id)).slice(0, 4);
+  const who = (c, extra) => `<div class="ob-person"><span class="avatar face" style="width:36px;height:36px" data-peek="${esc(c.id)}">${faceSvg(c.name)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><button class="peek-name" data-peek="${esc(c.id)}" style="align-self:flex-start">${esc(c.name)}</button>${extra}</span>`;
+  const status = (k) => (REACTIONS.find(([x]) => x === k) || [, k])[1];
+  return `<section class="card ob-people">
+    <div class="row-between"><span class="h2">Покупатели</span><span class="label">${buyers.length} в работе</span></div>
+    ${buyers.map((l) => { const c = byId(l.clientId); return c ? `${who(c, `<span class="label">${esc(status(l.status))}</span>`)}<button class="ts-x" data-unbuyer="${esc(c.id)}" aria-label="Убрать ${esc(c.name)} из покупателей">×</button></div>` : ''; }).join('') || '<span class="label">Никто из клиентов ещё не смотрит этот объект</span>'}
+    ${fit.length ? `<span class="label" style="margin-top:8px">Подходит клиентам</span>${fit.map((m) => `${who(m.client, `<span class="label">${esc(m.why.join(' · '))}</span>`)}<button class="btn" data-offer="${esc(m.client.id)}">Предложить</button></div>`).join('')}` : ''}
+    <span class="h2" style="margin-top:8px">Продавец</span>
+    ${seller && byId(seller.clientId) ? `${who(byId(seller.clientId), '<span class="label">собственник</span>')}<button class="ts-x" data-unseller="${esc(seller.clientId)}" aria-label="Убрать продавца">×</button></div>` : `<form class="ob-seller" data-seller><select class="input" name="client" aria-label="Клиент-продавец"><option value="">Выберите клиента</option>${clients.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="btn">Указать</button></form>`}
+  </section>`;
+}
 
 const day = (i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); };
 
@@ -41,18 +63,19 @@ export default {
 </header>
 
 <div class="ob-grid">
+  ${people(o)}
   <section class="card">
     <div class="row-between"><span class="h2">Площадки</span><span class="label">статус выгрузки</span></div>
     ${PLATFORMS.map(([p, n]) => {
       const s = o.pubs?.[p];
       const [l, c] = s ? STATUS[s.status] : [isConnected(p) ? 'Не выгружен' : 'Не подключена', 'var(--mu)'];
-      const v = s ? s.views.reduce((a, b) => a + b, 0) : 0;
-      return `<div class="ob-pub"><span class="ob-mark">${n[0]}</span><div style="flex:1;min-width:0"><b style="font-weight:500">${n}</b><div style="font-size:12px;color:${c}">${l}${s?.reason ? ' · ' + esc(s.reason) : ''}</div></div>${s ? `<div class="ob-nums"><span><b>${v}</b>просм.</span><span><b>${s.contacts}</b>конт.</span><span><b>${s.favorites}</b>избр.</span><span><b>${s.calls}</b>звонки</span></div>` : (isConnected(p) ? '' : `<a href="#/integrations" class="label" style="color:var(--link)">Подключить ›</a>`)}</div>`;
+      const v = s && isConnected(p) ? s.views.reduce((a, b) => a + b, 0) : 0;
+      return `<div class="ob-pub"><span class="ob-mark">${n[0]}</span><div style="flex:1;min-width:0"><b style="font-weight:500">${n}</b><div style="font-size:12px;color:${c}">${l}${s?.reason ? ' · ' + esc(s.reason) : ''}</div></div>${s && isConnected(p) ? `<div class="ob-nums"><span><b>${v}</b>просм.</span><span><b>${s.contacts}</b>конт.</span><span><b>${s.favorites}</b>избр.</span><span><b>${s.calls}</b>звонки</span></div>` : (isConnected(p) ? '' : `<a href="#/integrations" class="label" style="color:var(--link)">Подключить ›</a>`)}</div>`;
     }).join('')}
   </section>
 
   <section class="card">
-    <div class="row-between"><span class="h2">Статистика</span><span class="label">14 дней, все площадки</span></div>
+    <div class="row-between"><span class="h2">Статистика</span><span class="label">14 дней · подключённые площадки · пример</span></div>
     <div class="ob-kpi">
       <div><b>${t.views}</b><span>просмотров</span></div><div><b>${t.contacts}</b><span>контактов</span></div>
       <div><b>${t.favorites}</b><span>в избранном</span></div><div><b>${t.calls}</b><span>звонков</span></div>
@@ -76,7 +99,24 @@ export default {
   },
 
   mount(root, { id }) {
+    const o = getObject(id);
+    const redraw = () => dispatchEvent(new Event('cube:refresh'));
+    root.addEventListener('submit', (e) => {
+      if (!e.target.matches('[data-seller]')) return;
+      e.preventDefault();
+      const cid = e.target.elements.client.value;
+      if (!cid) return;
+      setLink(cid, id, { role: 'seller', status: 'shown' });
+      addEvent(cid, 'object', `Продаёт: ${summary(o.data)}`, id);
+      redraw();
+    });
     root.addEventListener('click', (e) => {
+      const offer = e.target.closest('[data-offer]');
+      if (offer) { setLink(offer.dataset.offer, id, { role: 'buyer', status: 'match' }); addEvent(offer.dataset.offer, 'object', `В подборку: ${summary(o.data)}`, id); redraw(); return; }
+      const ub = e.target.closest('[data-unbuyer]');
+      if (ub) { removeLink(ub.dataset.unbuyer, id, 'buyer'); redraw(); return; }
+      const us = e.target.closest('[data-unseller]');
+      if (us) { removeLink(us.dataset.unseller, id, 'seller'); redraw(); return; }
       if (!e.target.closest('[data-archive]')) return;
       if (!confirm('Снять объект с публикации на всех площадках? Его можно будет опубликовать снова.')) return;
       archiveObject(id);

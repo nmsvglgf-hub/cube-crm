@@ -22,9 +22,10 @@ import objectNew from './object-new/index.js';
 import integrations from './integrations/index.js';
 import login from './login/index.js';
 import deals from './deals/index.js';
+import funnelSetup from './funnel-setup/index.js';
 
 export const modules = {
   home, tools, 'new-builds': newBuilds, contracts, promo, market, 'day-plan': dayPlan, clients, client, calc, offers, profile, settings,
   kanban, table, 'web-dash': webDash, notifications,
-  objects, object, 'object-new': objectNew, integrations, login, deals
+  objects, object, 'object-new': objectNew, integrations, login, deals, 'funnel-setup': funnelSetup
 };

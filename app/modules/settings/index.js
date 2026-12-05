@@ -5,6 +5,7 @@ import { haptic } from '../../core/telegram.js';
 import { listTasks, rules } from '../../core/tasks.js';
 import { RULES } from '../../core/task-logic.js';
 import { downloadIcs } from '../../core/calendar.js';
+import { STAGES } from '../../core/data.js';
 
 // Задачи, которые можно поставить в календарь: с датой, сегодня и позже.
 const calTasks = () => { const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return listTasks().filter((t) => !t.done && t.date >= today); };
@@ -45,6 +46,9 @@ export default {
   <button class="set-row set-cal" data-cal-export${calTasks().length ? '' : ' disabled'}><span style="flex:1">Выгрузить задачи в календарь</span><span class="label" style="font-size:14px">${calTasks().length ? `${calTasks().length} с датой ›` : 'нет задач с датой'}</span></button>
 </div>
 <span class="label" style="font-size:var(--fs-xs)">Телефон откроет файл календаря: на iPhone нажмите «Добавить все», на Android выберите календарь. Напоминание придёт от календаря — за то время, что выбрано в задаче.</span>
+
+<span class="label">Воронка</span>
+<div class="card" style="padding:0;gap:0;overflow:hidden"><a class="set-row" href="#/funnel-setup"><span style="flex:1">Своя воронка</span><span class="label" style="font-size:14px">${STAGES.length} этапов ›</span></a></div>
 
 <span class="label">Автозадачи · план дня ставит их сам</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">

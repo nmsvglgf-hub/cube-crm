@@ -1,6 +1,8 @@
 // Таблица клиентов (веб): закреплённая первая колонка, свои поля (в демо до 3, в продукте до 10).
 import { esc } from '../../core/ui.js';
-import { clients, STAGES, statusColor } from '../../core/data.js';
+import { clients, STAGES } from '../../core/data.js';
+import { outcomeLabel } from '../../core/funnel-logic.js';
+import { clientState } from '../../core/client-links.js';
 
 const BASE = [['name', 'Клиент'], ['stage', 'Этап'], ['budget', 'Бюджет'], ['fee', 'Взнос'], ['loc', 'Локация'], ['next', 'Следующая задача']];
 const EXTRA = [['source', 'Источник'], ['approved', 'Ипотека одобрена'], ['kids', 'Дети']];
@@ -32,10 +34,12 @@ export default {
     let extra = 0;
     const t = root.querySelector('[data-t]');
     const cell = (c, k) => {
-      if (k === 'stage') return `<span class="dot" style="width:7px;height:7px;margin-right:8px;background:${c.stage >= 3 ? 'var(--g)' : c.stage >= 1 ? 'var(--y)' : 'var(--mu)'}"></span>${STAGES[c.stage]}`;
+      // Точка — «здоровье» клиента (задачи, касания, реакции), подпись — этап или исход
+      if (k === 'stage') return `<span class="dot" style="width:7px;height:7px;margin-right:8px;background:${clientState(c).health.color}"></span>${esc(c.outcome ? outcomeLabel(c.outcome) : STAGES[c.stage])}`;
       const v = c[k] ?? '';
       if (k === 'fee' && !v) return '<span style="color:var(--y)">уточнить</span>';
-      if (k === 'next') return `<span style="color:${c.status === 'r' ? 'var(--r)' : 'var(--tx)'}">${esc(v)}</span>`;
+      if (k === 'name') return `<button class="peek-name" data-peek="${esc(c.id)}">${esc(v)}</button>`;
+      if (k === 'next') { const st = clientState(c); return st.next ? `<span style="color:${st.health.color}">${esc(st.next.title)}</span>` : '<span style="color:var(--y)">нет шага</span>'; }
       return esc(v || '—');
     };
     const draw = () => {

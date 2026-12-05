@@ -1,11 +1,9 @@
-.stage-names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:6px}
-.stage-names button{border:none;background:transparent;padding:0;height:24px;font-size:var(--fs-xs);color:var(--mu)}
-.stage-names button:first-child{text-align:left}.stage-names button:last-child{text-align:right}
+.stage-names{display:grid;margin-top:6px}
+.stage-names button{display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap;border:none;background:transparent;padding:0 1px;min-height:24px;font-size:var(--fs-xs);color:var(--mu)}
 .stage-names button.on{color:var(--tx);font-weight:500}
 .stage-track{position:relative;height:26px;cursor:grab;touch-action:pan-y}
-.st-line{position:absolute;left:6px;right:6px;top:12px;height:1.5px;background:var(--l2);opacity:.6}
-.st-dot{position:absolute;top:8px;width:10px;height:10px;margin-left:1px;border-radius:50%;background:var(--ln)}
-.st-dot:last-of-type{margin-left:-11px}
+.st-line{position:absolute;top:12px;height:1.5px;background:var(--l2);opacity:.6}
+.st-dot{position:absolute;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ln)}
 .st-head{position:absolute;top:4px;width:18px;height:18px;border-radius:50%;background:var(--ink)}
 .st-tail{position:absolute;top:7px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
 .hist{position:relative;padding-left:20px;display:flex;flex-direction:column;gap:12px;font-size:13px}
@@ -30,3 +28,18 @@
 .client-finance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
 .client-finance-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .client-finance-field b{font-weight:500}
+
+/* Связи клиента со всей системой */
+.cl-health{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm)}
+.cl-task{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--radius);background:var(--s2)}
+.cl-obj{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--ln)}
+.cl-obj-t{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.cl-react{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.cl-react .on{background:var(--accent-soft);color:var(--on-accent-soft)}
+.cl-rel{display:flex;align-items:center;gap:10px;min-height:44px}
+.cl-rel-add{display:flex;flex-wrap:wrap;gap:8px}
+.cl-rel-add .input{flex:1 1 140px}
+.cl-rel-add .err{flex:1 1 100%}.cl-rel-add .err:empty{display:none}
+.dp-chip{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font-size:var(--fs-sm);cursor:pointer}
+.cl-outcome{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--radius);background:var(--s2)}
+.stage-names.many button{white-space:normal;hyphens:auto}

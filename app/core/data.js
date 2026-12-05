@@ -39,7 +39,8 @@ export function saveClient(client) {
     if (!canAddClient(activePlan(), records.length)) throw Object.assign(new Error('client_limit'), { code: 'client_limit' });
     record.id = crypto.randomUUID();
   }
-  const next = records.filter((c) => c.id !== record.id).concat(record);
+  // Правка остаётся на своём месте в списке, новая карточка — в конец
+  const next = records.some((c) => c.id === record.id) ? records.map((c) => (c.id === record.id ? record : c)) : records.concat(record);
   // При ошибке записи карточка остаётся в режиме редактирования.
   localStorage.setItem(CLIENTS_KEY, JSON.stringify(next));
   clients.splice(0, clients.length, ...next);
@@ -72,30 +73,14 @@ export const money = [
   ['Дек', 0.42, false], ['Янв', 0.38, false], ['Фев', 0.25, false]
 ];
 
-export const pipelineTrend = [0.62, 0.7, 0.66, 0.8, 0.9, 0.86, 1.05, 1.2];
-
-export const funnelSums = ['0,9 млн', '3,1 млн', '1,4 млн', '1,2 млн', '0,3 млн'];
-
-export const deadlines = [
-  { day: 1, date: '3 дек', text: 'Показ ЖК · Олег Л.', color: 'var(--l2)' },
-  { day: 3, date: '5 дек', text: 'Истекает бронь Игоря П.', color: 'var(--r)' },
-  { day: 8, date: '10 дек', text: 'Конец акции в Мытищах · Сергей Н.', color: 'var(--y)' },
-  { day: 13, date: '15 дек', text: 'Сдача корпуса · Дмитрий В.', color: 'var(--l1)' }
-];
-
-// Уведомления. shortcut: демо-данные; позже их будет присылать бот и сервер.
-export const notifications = [
-  { id: 'n1', kind: 'task', time: 'вчера', title: 'Просрочено: позвонить Анне К.', text: 'Обсудить первоначальный взнос', href: '#/client?id=a' },
-  { id: 'n2', kind: 'client', time: '09:12', title: 'Игорь П. написал в Telegram', text: '«Можно договор сегодня до обеда?»', href: '#/client?id=i' },
-  { id: 'n3', kind: 'offer', time: '08:40', title: 'Рассрочка 0% продлена до 31 января', text: 'Подходит: Мария С., Дмитрий В.', href: '#/offers' },
-  { id: 'n4', kind: 'deadline', time: '08:00', title: 'Через 3 дня истекает бронь Игоря П.', text: '5 декабря', href: '#/client?id=i' },
-  { id: 'n5', kind: 'client', time: '1 дек', title: 'Мария С. без касания 16 дней', text: 'Бот предлагает написать про рассрочку', href: '#/client?id=m' },
-  { id: 'n6', kind: 'offer', time: '30 ноя', title: 'Брокер-тур по ЖК в Химках 5 декабря', text: 'Начало в 11:00', href: '#/offers' }
-];
-
 // Этапы сделки после закрепления клиента (экран «Сделки»)
 export const DEAL_STEPS = ['Закреплён', 'Договор', 'Регистрация', 'Комиссия'];
 
 export const byId = (id) => clients.find((c) => c.id === id);
-export const initials = (name) => (name || '?').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-export const statusColor = (s) => (s ? `var(--${s})` : 'var(--mu)');
+
+// Удаление карточки (используется при слиянии дублей)
+export function removeClient(id) {
+  const next = readClients().filter((c) => c.id !== id);
+  localStorage.setItem(CLIENTS_KEY, JSON.stringify(next));
+  clients.splice(0, clients.length, ...next);
+}

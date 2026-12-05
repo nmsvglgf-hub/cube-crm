@@ -74,6 +74,9 @@ export function completeTask(id) {
   return { task: t, next };
 }
 
+// Задачи второй карточки переходят основной (слияние дублей)
+export const reassignTasks = (from, to) => write(read().map((t) => (t.clientId === from ? { ...t, clientId: to } : t)));
+
 export const reopenTask = (id) => updateTask(id, { done: false, doneAt: undefined });
 export const rescheduleTask = (id, preset) => { const t = read().find((x) => x.id === id); return t && updateTask(id, shiftTask(t, preset, new Date())); };
 

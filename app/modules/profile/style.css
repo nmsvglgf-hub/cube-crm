@@ -1,0 +1,66 @@
+/* Профиль агента. Цвета и движение — из core/tokens.css */
+.pf{gap:16px}
+.pf-title{font-weight:600}
+.pf-gear svg{transition:rotate var(--slow) var(--spring)}
+@media (hover:hover){.pf-gear:hover svg{rotate:60deg}}
+.pf-gear:active svg{rotate:120deg}
+
+/* Шапка: фото с кнопкой-камерой, имя, контакт */
+.pf-head{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 4px;text-align:center}
+.pf-photo{position:relative;margin-bottom:8px}
+.pf-cam{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:38px;height:38px;padding:0;border:none;border-radius:50%;background:var(--ink);color:var(--onink);box-shadow:0 0 0 3px var(--bg);cursor:pointer;transition:scale var(--normal) var(--spring)}
+.pf-cam::before{content:'';position:absolute;inset:-4px}
+@media (hover:hover){.pf-cam:hover{scale:1.08}}
+.pf-cam:active{scale:.9}
+.pf-cam-menu{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;z-index:5;display:flex;flex-direction:column;min-width:180px;padding:6px;border-radius:var(--radius);background:var(--s1);box-shadow:var(--popover-shadow);transform-origin:50% 0;animation:v3-menu var(--normal) var(--spring)}
+.pf-cam-menu button{min-height:44px;padding:0 12px;border:none;border-radius:var(--radius-sm);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.pf-cam-menu button:hover,.pf-cam-menu button:focus-visible{background:var(--hover)}
+.pf-cam-menu [data-del]{color:var(--r)}
+.pf-name{margin:0;font-size:var(--fs-xl);font-weight:700;letter-spacing:-0.02em;line-height:1.25}
+.pf-name-empty{border:none;background:none;padding:4px 8px;color:var(--link);cursor:pointer;font-family:inherit}
+.pf-busy{animation:pf-busy 900ms var(--ease) infinite alternate}
+@keyframes pf-busy{to{opacity:.45}}
+
+/* Цифры */
+.pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pf-stats .card{align-items:center;gap:2px;padding:14px 8px;text-align:center}
+.pf-stats b{font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums}
+.pf-stats .label{font-size:var(--fs-xs);line-height:1.3}
+
+/* Тариф с полосой лимита */
+.pf-plan{gap:10px}
+.pf-plan .label{display:block}
+.pf-plan-name{font-size:var(--fs-lg)}
+.pf-bar{height:8px;border-radius:var(--radius-pill);background:var(--s2);overflow:hidden}
+.pf-bar i{display:block;height:100%;border-radius:inherit;background:var(--ink)}
+.pf-bar i.full{background:var(--alert)}
+.pf-small{min-height:36px;padding:0 14px;font-size:var(--fs-sm)}
+
+/* Визитка */
+.pf-dl{display:grid;gap:10px;margin:0}
+.pf-dl div{display:flex;justify-content:space-between;gap:12px}
+.pf-dl dt{color:var(--mu);font-size:var(--fs-sm)}
+.pf-dl dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.pf-links{display:flex;flex-wrap:wrap;gap:6px}
+.pf-card .btn.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+
+/* Подключения */
+.pf-int{color:inherit}
+.pf-marks{display:flex;flex-wrap:wrap;gap:8px}
+.pf-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--radius-sm);background:var(--s2);color:var(--mu);font-weight:600;font-size:var(--fs-sm);position:relative}
+.pf-mark.on{background:var(--accent-soft);color:var(--on-accent-soft)}
+.pf-mark.on::after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--g);box-shadow:0 0 0 2px var(--s1)}
+
+/* Аккаунт */
+.pf-acc{gap:0}
+.pf-acc .h2{margin-bottom:8px}
+.pf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--ln)}
+.pf-row .label{text-align:right;overflow-wrap:anywhere}
+.pf-exit{min-height:52px;border:none;border-top:1px solid var(--ln);background:none;color:var(--r);font:inherit;font-weight:500;text-align:left;padding:0;cursor:pointer}
+
+@media (min-width:1024px){
+  .pf{max-width:720px}
+}
+.pf-bar i.warn{background:var(--y)}
+.pf-group{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pf-mark{min-width:36px;width:auto;padding:0 6px;font-size:var(--fs-xs)}

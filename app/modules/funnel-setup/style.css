@@ -1,0 +1,19 @@
+/* Своя воронка: список этапов с полями */
+.fs{gap:14px}
+.fs-tpl{display:flex;flex-wrap:wrap;gap:6px}
+.fs-list{display:flex;flex-direction:column;gap:8px}
+.fs-row{gap:10px;padding:12px}
+.fs-top{display:flex;align-items:center;gap:4px}
+.fs-top .input{flex:1;min-width:0;margin-right:4px}
+.fs-top .icon-btn{width:36px;height:36px;color:var(--mu);font-size:16px}
+.fs-top .icon-btn:disabled,.fs-top .ts-x:disabled{opacity:.35}
+.fs-num{width:24px;flex:none;color:var(--mu);font-size:var(--fs-sm);text-align:center}
+.fs-nums{display:flex;flex-wrap:wrap;gap:8px 16px;padding-left:28px}
+.fs-nums label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--mu)}
+.fs-nums span{display:flex;align-items:center;gap:6px;color:var(--tx);font-size:var(--fs-sm)}
+.fs-nums .input{width:76px}
+.fs-note{padding-left:28px;font-size:var(--fs-xs)}
+.fs-note:empty{display:none}
+.fs-save{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.fs-ok{color:var(--g)}
+.fs-ok:empty,.fs .err:empty{display:none}

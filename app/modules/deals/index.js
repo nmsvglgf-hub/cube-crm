@@ -2,20 +2,23 @@
 // shortcut: берёт демо-данные из core/data.js, как воронка и таблица; перейти на /api/funnel вместе с ними.
 import { icon } from '../../core/icons.js';
 import { esc } from '../../core/ui.js';
-import { clients, STAGES, DEAL_STEPS, initials } from '../../core/data.js';
+import { clients, STAGES, DEAL_STEPS } from '../../core/data.js';
+import { faceSvg } from '../../core/avatar.js';
+import { untilInfo } from '../../core/funnel-logic.js';
+import { depositStage } from '../../core/funnel.js';
 
-const LAST = STAGES.length - 1;
 const FILTERS = [['all', 'Все'], ['Бронь', 'Бронь'], ['Аванс', 'Аванс']];
 
 // Срок брони или аванса: до 3 дней — оранжевый, иначе обычный текст
 const term = (d) => `<span style="color:${d.daysLeft <= 3 ? 'var(--r)' : 'var(--tx)'}">${esc(d.until)}${d.daysLeft <= 3 ? ` · ${d.daysLeft} дн.` : ''}</span>`;
 
 const card = (c) => {
-  const d = c.deal || {};
+  // Срок из формы воронки (untilDate) пересчитывается каждый день
+  const d = { ...(c.deal || {}), ...(untilInfo(c.deal?.untilDate) || {}) };
   return `<article class="card deal-card">
   <div class="row-between" style="align-items:flex-start">
     <a href="#/client?id=${c.id}" style="display:flex;align-items:center;gap:12px;min-width:0">
-      <span class="avatar" style="width:40px;height:40px">${esc(initials(c.name))}</span>
+      <span class="avatar face" style="width:40px;height:40px" data-peek="${c.id}" role="button" aria-label="Быстрая карточка: ${esc(c.name)}">${faceSvg(c.name)}</span>
       <span style="display:flex;flex-direction:column;min-width:0"><b style="font-weight:600">${esc(c.name)}</b><span class="label deal-ellipsis">${esc(d.object || c.type + ', ' + c.loc)}</span></span>
     </a>
     <span class="deal-kind">${esc(d.kind || 'Бронь')}</span>
@@ -39,17 +42,18 @@ export default {
 
   render(params) {
     const f = params.f || 'all';
-    const all = clients.filter((c) => c.stage === LAST);
+    // В «Сделках» — клиенты в работе с этапа аванса или брони и дальше
+    const all = clients.filter((c) => c.stage >= depositStage() && !c.outcome).map((c) => ({ ...c, deal: { ...(c.deal || {}), ...(untilInfo(c.deal?.untilDate) || {}) } }));
     const list = f === 'all' ? all : all.filter((c) => (c.deal?.kind || 'Бронь') === f);
     const soon = all.filter((c) => c.deal?.daysLeft <= 3).length;
     return `<div class="screen web">
 <div class="row-between" style="flex-wrap:wrap;gap:12px">
-  <div><div class="h1">Сделки</div><span class="label" style="font-size:var(--fs-sm)">${all.length} на этапе «${STAGES[LAST]}»${soon ? ` · <span style="color:var(--r)">${soon} со сроком до 3 дней</span>` : ''}</span></div>
+  <div><div class="h1">Сделки</div><span class="label" style="font-size:var(--fs-sm)">${all.length} в работе с этапа «${STAGES[depositStage()]}»${soon ? ` · <span style="color:var(--r)">${soon} со сроком до 3 дней</span>` : ''}</span></div>
   <a class="btn ghost" href="#/kanban" style="display:inline-flex;align-items:center;gap:8px">${icon('kanban', 18)} Воронка</a>
 </div>
 <div class="ts-chips" role="tablist">${FILTERS.map(([id, n]) => `<a class="ts-chip-btn${id === f ? ' on' : ''}" role="tab" aria-selected="${id === f}" href="#/deals?f=${encodeURIComponent(id)}">${n} · ${id === 'all' ? all.length : all.filter((c) => (c.deal?.kind || 'Бронь') === id).length}</a>`).join('')}</div>
 ${list.length ? `<div class="cols">${list.map(card).join('')}</div>`
-    : `<div class="card" style="align-items:center;text-align:center;padding:32px 16px"><span class="h2">Закреплённых клиентов нет</span><span class="label" style="font-size:var(--fs-sm)">Переведите клиента на этап «${STAGES[LAST]}» в воронке — он появится здесь.</span><a class="btn primary" href="#/kanban" style="display:inline-flex;align-items:center">Открыть воронку</a></div>`}
+    : `<div class="card" style="align-items:center;text-align:center;padding:32px 16px"><span class="h2">Пока нет клиентов с авансом или бронью</span><span class="label" style="font-size:var(--fs-sm)">Переведите клиента на этап «${STAGES[depositStage()]}» в воронке — он появится здесь.</span><a class="btn primary" href="#/kanban" style="display:inline-flex;align-items:center">Открыть воронку</a></div>`}
 </div>`;
   }
 };

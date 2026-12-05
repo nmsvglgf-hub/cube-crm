@@ -1,6 +1,7 @@
 import { icon } from '../../core/icons.js';
 import { backLink } from '../../core/ui.js';
 import { getPlan, planAllows, TOOL_ACCESS } from '../../core/plans.js';
+import { meAvatar } from '../../core/me.js';
 import { activePlan } from '../../core/subscription.js';
 
 const TOOLS = [
@@ -17,7 +18,7 @@ export default {
   render() {
     const current = activePlan();
     return `<div class="screen web tools-screen">
-      <header class="row-between">${backLink('#/home')}<a class="avatar" href="#/profile" aria-label="Личный профиль">Я</a></header>
+      <header class="row-between">${backLink('#/home')}<a class="avatar" href="#/profile" aria-label="Личный профиль">${meAvatar(44)}</a></header>
       <div class="tools-heading"><span class="tools-heading-icon">${icon('tools', 28)}</span><div><h1 class="h1">Инструменты</h1><p class="label">Всё для работы с запросом клиента.</p></div></div>
       <div class="cols">${TOOLS.map((tool) => {
         const required = TOOL_ACCESS[tool.id];

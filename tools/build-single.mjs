@@ -19,8 +19,11 @@ const walk = (d) => readdirSync(join(app, d)).flatMap((f) => {
 const jsFiles = [...walk('core'), ...walk('modules')].filter((p) => p.endsWith('.js') && !p.endsWith('.test.js'));
 
 // SVG из assets/ в CSS — как data:-адреса
-const inlineAssets = (css, from) => css.replace(/url\("([^"]+\.svg)"\)/g, (_, u) =>
-  `url("${dataUrl('image/svg+xml', read(posix.join(posix.dirname(from), u)))}")`);
+const inlineAssets = (css, from) => css.replace(/url\("([^"]+\.(svg|woff2))"\)/g, (_, u, ext) => {
+  const p = posix.join(posix.dirname(from), u);
+  // Шрифты — двоичные: читаем без кодировки
+  return `url("${ext === 'svg' ? dataUrl('image/svg+xml', read(p)) : dataUrl('font/woff2', readFileSync(join(app, p)))}")`;
+});
 
 function toFactory(p) {
   const exported = [];

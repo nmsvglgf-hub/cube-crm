@@ -1,6 +1,17 @@
 import { backLink } from '../../core/ui.js';
 import { formatMoneyInput, parseMoneyInput } from '../../core/finance.js';
 import { mortgageSchedule } from './mortgage.js';
+import { byId } from '../../core/data.js';
+import { parseMoney } from '../../core/client-logic.js';
+import { addEvent } from '../../core/client-links.js';
+import { esc } from '../../core/ui.js';
+
+// Калькулятор с клиентом (#/calc?client=<id>): стоимость — из бюджета, взнос — из карточки.
+const start = (c) => {
+  const price = parseMoney(c?.budget);
+  const fee = parseMoney(c?.fee);
+  return { price: price || null, deposit: price ? (fee && fee < price ? fee : Math.round(price * 0.2)) : null };
+};
 
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 });
 const rub = (value) => money.format(value);
@@ -14,15 +25,19 @@ const rows = [
 export default {
   id: 'calc', title: 'Калькулятор ипотеки', layout: 'web',
   css: new URL('./style.css', import.meta.url).href,
-  render() {
+  render(params = {}) {
+    const c = byId(params.client);
+    const init = start(c);
+    const value = (row) => init[row.key] ?? row.initial;
     return `<div class="screen web mortgage-screen">
-      <header class="mortgage-header">${backLink('#/tools')}<h1 class="h1">Калькулятор ипотеки</h1></header>
+      <header class="mortgage-header">${backLink(c ? `#/client?id=${encodeURIComponent(c.id)}` : '#/tools')}<h1 class="h1">Калькулятор ипотеки</h1></header>
+      ${c ? `<div class="card calc-client"><span>Расчёт для <button class="peek-name" data-peek="${esc(c.id)}">${esc(c.name)}</button> · бюджет ${esc(c.budget || 'не указан')}${c.fee ? ` · взнос ${esc(c.fee)}` : ''}</span><button class="btn primary" data-save-calc>Сохранить в ленту клиента</button><span class="label" data-saved role="status"></span></div>` : ''}
       <div class="mortgage-layout">
         <section class="card mortgage-inputs" aria-label="Параметры ипотеки">
           ${rows.map((row) => `<div class="mortgage-field">
             <label for="mortgage-${row.key}">${row.label}</label>
-            <input id="mortgage-${row.key}" class="input" type="text" inputmode="decimal" data-value="${row.key}" value="${formatMoneyInput(row.initial)}">
-            <input type="range" min="${row.min}" max="${row.max}" step="${row.step}" value="${row.initial}" data-range="${row.key}" aria-label="${row.label} — ползунок">
+            <input id="mortgage-${row.key}" class="input" type="text" inputmode="decimal" data-value="${row.key}" value="${formatMoneyInput(value(row))}">
+            <input type="range" min="${row.min}" max="${row.key === 'price' ? Math.max(row.max, value(row)) : row.max}" step="${row.step}" value="${value(row)}" data-range="${row.key}" aria-label="${row.label} — ползунок">
             ${row.key === 'deposit' ? '<span class="label" data-share></span>' : ''}
           </div>`).join('')}
         </section>
@@ -43,8 +58,9 @@ export default {
       </details>
     </div>`;
   },
-  mount(outlet) {
+  mount(outlet, params = {}) {
     const root = outlet.querySelector('.mortgage-screen');
+    const client = byId(params.client);
     const field = (key) => root.querySelector(`[data-value="${key}"]`);
     const range = (key) => root.querySelector(`[data-range="${key}"]`);
     const schedule = root.querySelector('[data-schedule]');
@@ -81,6 +97,12 @@ export default {
     });
     root.addEventListener('focusout', (event) => {
       if (event.target.hasAttribute('data-value')) event.target.value = formatMoneyInput(event.target.value);
+    });
+    root.querySelector('[data-save-calc]')?.addEventListener('click', () => {
+      const pay = root.querySelector('[data-payment]').textContent;
+      if (!client || pay === '—') return;
+      addEvent(client.id, 'calc', `Расчёт ипотеки: ${field('price').value} ₽, взнос ${field('deposit').value} ₽, ${field('years').value} лет под ${field('rate').value}% — платёж ${pay}`);
+      root.querySelector('[data-saved]').textContent = 'Сохранено в ленту клиента';
     });
     show.addEventListener('click', (event) => {
       event.preventDefault();

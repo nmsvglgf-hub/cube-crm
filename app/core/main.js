@@ -3,9 +3,13 @@
 import './map-probe.js';
 import { applyTheme, setUi, effectiveTheme } from './store.js';
 import { initTelegram, haptic } from './telegram.js';
+import { phoneInput } from './ui.js';
+// Своя воронка агента — до первой отрисовки экранов
+import './funnel.js';
 import { createShell } from './shell.js';
 import { startRouter } from './router.js';
 import { openTaskSheet } from './task-sheet.js';
+import { openClientPeek } from './client-peek.js';
 import { detectSession, needsLogin, logout } from './session.js';
 
 applyTheme();
@@ -15,8 +19,28 @@ initTelegram();
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-toggle-theme]')) return;
   haptic('light');
-  setUi({ theme: effectiveTheme() === 'light' ? 'dark' : 'light' });
+  const next = () => setUi({ theme: effectiveTheme() === 'light' ? 'dark' : 'light' });
+  // Новая тема расходится кругом от переключателя; без поддержки или при «меньше движения» — сразу
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return next();
+  const html = document.documentElement;
+  html.style.setProperty('--vt-x', e.clientX + 'px');
+  html.style.setProperty('--vt-y', e.clientY + 'px');
+  html.classList.add('vt-theme');
+  document.startViewTransition(next).finished.finally(() => html.classList.remove('vt-theme'));
 });
+
+// Волна от точки нажатия на кнопках, пунктах меню и чипах
+const RIPPLE = '.btn,.side-link,.tab,.ts-chip-btn,.icon-btn,.tools-shortcut,.drop-btn,.ts-list button,.kb-menu button';
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest(RIPPLE);
+  if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2;
+  const box = document.createElement('span');
+  box.className = 'rpl';
+  box.innerHTML = `<i style="width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px"></i>`;
+  el.prepend(box);
+  box.firstChild.addEventListener('animationend', () => box.remove());
+}, { passive: true });
 
 // «Новая задача» тоже из любого места: data-new-task или data-new-task="<id клиента>"
 document.addEventListener('click', (e) => {
@@ -26,6 +50,24 @@ document.addEventListener('click', (e) => {
   haptic('light');
   openTaskSheet(b.dataset.newTask);
 });
+
+// «＋ Добавить номер» в любой форме с phoneFields()
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add-phone]');
+  if (!b) return;
+  const n = b.parentElement.querySelectorAll('[data-phone]').length;
+  b.insertAdjacentHTML('beforebegin', phoneInput('', n));
+  b.previousElementSibling.focus();
+});
+
+// Быстрая карточка клиента из любого места: data-peek="<id клиента>"
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-peek]');
+  if (!b || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (openClientPeek(b.dataset.peek)) haptic('light');
+}, true);
 
 // Выход из любого места: data-logout
 document.addEventListener('click', async (e) => {

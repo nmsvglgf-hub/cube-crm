@@ -18,3 +18,8 @@
 .ob-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--ln)}
 .ob-row span:last-child{text-align:right}
 @media (max-width:420px){.ob-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Покупатели и продавец */
+.ob-person{display:flex;align-items:center;gap:10px;min-height:48px}
+.ob-seller{display:flex;flex-wrap:wrap;gap:8px}
+.ob-seller .input{flex:1 1 180px}

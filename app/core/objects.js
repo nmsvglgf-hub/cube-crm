@@ -1,6 +1,8 @@
 // Объекты агента: демо-объекты + созданные в приложении (localStorage) + черновик мастера.
 // shortcut: хранение в браузере; когда фронт подключится к ядру (server/) — читать и писать через /api/objects.
 
+import { isConnected } from './integrations.js';
+
 const KEY = 'cube-objects', DRAFT = 'cube-object-draft';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -57,9 +59,10 @@ export const getDraft = () => read(DRAFT, null);
 export const setDraft = (d) => write(DRAFT, d);
 export const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch {} };
 
-// Итоги по объекту на всех площадках
-export function totals(o) {
-  const ps = Object.values(o.pubs || {});
+// Итоги по объекту: только площадки, подключённые в «Интеграциях» — без подключения статистике неоткуда прийти.
+// shortcut: цифры просмотров смоделированы (series); когда площадки начнут присылать статистику через ядро — брать её.
+export function totals(o, connected = isConnected) {
+  const ps = Object.entries(o.pubs || {}).filter(([p]) => connected(p)).map(([, v]) => v);
   const sum = (k) => ps.reduce((a, p) => a + (p[k] || 0), 0);
   const views = ps.reduce((a, p) => a + p.views.reduce((x, y) => x + y, 0), 0);
   const byDay = Array.from({ length: 14 }, (_, i) => ps.reduce((a, p) => a + (p.views[i] || 0), 0));

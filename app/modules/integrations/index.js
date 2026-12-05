@@ -2,7 +2,7 @@
 // Окно подключения — та же шторка/окно, что «Новая задача» (стили .ts в core/base.css).
 import { backLink, esc } from '../../core/ui.js';
 import { haptic } from '../../core/telegram.js';
-import { GROUPS, INTEGRATIONS, isConnected, setConnected, connectedAt, feedUrl, inboxAddress } from '../../core/integrations.js';
+import { GROUPS, INTEGRATIONS, isConnected, setConnected, connectedAt, feedUrl, inboxAddress, hookUrl } from '../../core/integrations.js';
 import { api, apiMode } from '../../core/session.js';
 
 const card = (id) => {
@@ -37,6 +37,7 @@ function sheet(id) {
   ${it.warn ? `<div class="ig-warn">${it.warn}</div>` : ''}
   ${it.feed ? `<div class="ts-f"><span class="label">Ссылка на фид ваших объектов</span>${copy(feedUrl(it.feed))}</div>` : ''}
   ${it.inbox ? `<div class="ts-f"><span class="label">Адрес для пересылки писем о заявках</span>${copy(inboxAddress())}</div>` : ''}
+  ${it.hook ? `<div class="ts-f"><span class="label">Адрес для уведомлений о звонках</span>${copy(hookUrl(it.hook))}</div>` : ''}
   ${it.telegram ? (tgApp
     ? `<label class="ts-f"><span class="label">Пароль от аккаунта cube CRM — подтверждает, что Telegram ваш</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>`
     : '<div class="ig-warn" style="color:var(--tx)">Откройте cube CRM внутри Telegram и привяжите аккаунт там: Telegram передаст, кто вы, а вы подтвердите привязку паролем.</div>') : ''}

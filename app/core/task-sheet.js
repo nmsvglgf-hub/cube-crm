@@ -2,8 +2,9 @@
 // Открывается с любого экрана: элемент с data-new-task (можно data-new-task="<id клиента>").
 // На телефоне — шторка снизу, шире — окно по центру.
 import { icon } from './icons.js';
-import { esc } from './ui.js';
-import { clients, STAGES, byId, initials } from './data.js';
+import { faceSvg } from './avatar.js';
+import { esc, dismissable } from './ui.js';
+import { clients, STAGES, byId } from './data.js';
 import { haptic } from './telegram.js';
 import { getUi } from './store.js';
 import { downloadIcs } from './calendar.js';
@@ -14,7 +15,7 @@ const REMIND = [['', 'Без напоминания'], ['15', 'За 15 мину�
 const dayOffset = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 
 const clientCard = (c) => `<div class="ts-client">
-  <span class="avatar" style="width:40px;height:40px">${esc(initials(c.name))}</span>
+  <span class="avatar face" style="width:40px;height:40px">${faceSvg(c.name)}</span>
   <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
     <b style="font-weight:500">${esc(c.name)}</b>
     <span class="label">${STAGES[c.stage]} · ${esc(c.budget)} · ${esc(c.loc)}</span>
@@ -48,8 +49,8 @@ export function openTaskSheet(clientId = '', preset = {}) {
   <div class="ts-f"><span class="label">Клиент</span>
     <div data-client-slot></div>
     <div data-picker style="position:relative">
-      <input class="input" data-search style="width:100%" placeholder="Найти по имени или телефону" autocomplete="off" aria-label="Найти клиента">
-      <div class="ts-list" data-results hidden></div>
+       <input class="input" data-search role="combobox" aria-expanded="false" aria-controls="ts-results" style="width:100%" placeholder="Найти по имени или телефону" autocomplete="off" aria-label="Найти клиента">
+      <div class="ts-list" id="ts-results" data-results hidden></div>
     </div>
   </div>
 
@@ -94,7 +95,7 @@ export function openTaskSheet(clientId = '', preset = {}) {
     client = c;
     slot.innerHTML = c ? clientCard(c) : '';
     picker.hidden = !!c;
-    results.hidden = true;
+    hideResults();
     search.value = '';
     hint();
   };
@@ -103,16 +104,18 @@ export function openTaskSheet(clientId = '', preset = {}) {
     const kind = f.elements.kind.value;
     title.placeholder = client ? `${Object.fromEntries(KINDS)[kind]} — ${shortName(client.name)}` : 'Например: позвонить, обсудить взнос';
   };
+  let offResults = () => {};
+  const hideResults = () => { offResults(); offResults = () => {}; results.hidden = true; search.setAttribute('aria-expanded', 'false'); };
   const showResults = () => {
     const q = search.value.trim().toLowerCase();
     const digits = q.replace(/\D/g, '');
     const found = clients.filter((c) => !q || c.name.toLowerCase().includes(q) || (digits && c.phone.replace(/\D/g, '').includes(digits))).slice(0, 5);
     results.innerHTML = found.length
-      ? found.map((c) => `<button type="button" data-pick="${c.id}"><span class="avatar" style="width:28px;height:28px;font-size:var(--fs-xs)">${esc(initials(c.name))}</span><span style="flex:1;text-align:left">${esc(c.name)}</span><span class="label">${STAGES[c.stage]}</span></button>`).join('')
+      ? found.map((c) => `<button type="button" data-pick="${c.id}"><span class="avatar face" style="width:28px;height:28px">${faceSvg(c.name)}</span><span style="flex:1;text-align:left">${esc(c.name)}</span><span class="label">${STAGES[c.stage]}</span></button>`).join('')
       : '<div class="label" style="padding:10px 12px">Клиент не найден</div>';
-    results.hidden = false;
+    if (results.hidden) { results.hidden = false; search.setAttribute('aria-expanded', 'true'); offResults = dismissable(picker, hideResults); }
   };
-  const close = () => { dlg.classList.remove('in'); setTimeout(() => { dlg.close(); dlg.remove(); }, 200); };
+  const close = () => { hideResults(); dlg.classList.remove('in'); setTimeout(() => { dlg.close(); dlg.remove(); }, 200); };
 
   search.addEventListener('input', showResults);
   search.addEventListener('focus', showResults);
@@ -121,7 +124,6 @@ export function openTaskSheet(clientId = '', preset = {}) {
 
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) return close(); // нажали на затемнение
-    if (!e.target.closest('[data-picker]')) results.hidden = true;
     const pick = e.target.closest('[data-pick]');
     if (pick) { setClient(byId(pick.dataset.pick)); haptic('light'); return; }
     if (e.target.closest('[data-unlink]')) { setClient(null); search.focus(); return; }

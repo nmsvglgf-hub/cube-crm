@@ -9,7 +9,7 @@ export const MAX_FAILED = 5;
 export const LOCK_MS = 15 * 60 * 1000;
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 export const CODE_MS = 10 * 60 * 1000;
-export const PLATFORMS = ['avito', 'cian', 'yandex', 'telegram', 'whatsapp', 'max', 'email'];
+export const PLATFORMS = ['avito', 'cian', 'yandex', 'domclick', 'telegram', 'whatsapp', 'max', 'vk', 'phone', 'calendar', 'email', 'mytax'];
 export const DEFAULT_STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
 export class CoreError extends Error {

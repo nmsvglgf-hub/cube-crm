@@ -6,3 +6,18 @@
 .client-next{font-size:14px;line-height:20px;margin-top:4px;color:var(--secondary)}
 .client-overdue{color:var(--r)}
 @media(min-width:1024px){.client-list .card{padding:16px 20px!important}.client-list .card:hover{background:var(--s2)}}
+
+/* Сегменты, «здоровье», дубли */
+.cl-segs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cl-segs .dp-chip{flex:none}
+.dp-chip{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font-size:var(--fs-sm);cursor:pointer;white-space:nowrap}
+.dp-chip.on{background:var(--accent-soft);color:var(--on-accent-soft)}
+.cl-tools{gap:8px}
+.cl-sort{height:40px;font-size:var(--fs-sm);max-width:60%}
+.cl-row{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+.cl-main{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cl-dot{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border:2px solid var(--s1)}
+.cl-badge{font-weight:500}
+.cl-dups{gap:8px}
+.cl-dup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clients-screen [data-dups]:empty{display:none}

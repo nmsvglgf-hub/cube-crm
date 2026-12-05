@@ -1,5 +1,7 @@
 /* Общие стили и компоненты. Цвета — только через переменные из tokens.css. */
 *{box-sizing:border-box}
+/* Атрибут hidden всегда прячет: без этого любой display у класса держит «закрытое» окно на экране. */
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:var(--fs-md);line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:background var(--slow),color var(--slow)}
 a{color:inherit;text-decoration:none}
@@ -22,13 +24,13 @@ button{cursor:pointer}
 .intro.out{animation:fade-out var(--fast) ease-in forwards}
 .intro-skip{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);color:var(--mu);font-size:12px}
 @keyframes fade-out{to{opacity:0}}
-/* Прорисовка линий: куб, затем буквы с шагом 200 мс (тайминги из брендбука) */
-.intro-logo .cube-mark,.intro-logo .cube-glyph{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--ease) forwards}
-.intro-logo .cube-mark{animation-duration:1.8s;animation-delay:.6s}
-.intro-logo .cube-glyph{animation-duration:.7s;animation-delay:calc(2.4s + var(--i) * .2s)}
-@keyframes draw{to{stroke-dashoffset:0}}
-.cube-loop{stroke-dasharray:1;stroke-dashoffset:1;animation:cube-loop 10s linear infinite}
-@keyframes cube-loop{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}60%,72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+/* Заставка «Грани»: грани встают снизу по очереди с пружиной, надпись выезжает следом */
+.intro-logo .cube-face{transform-box:fill-box;transform-origin:50% 50%;animation:cube-face 700ms var(--spring) both;animation-delay:calc(200ms + var(--i) * 140ms)}
+@keyframes cube-face{from{opacity:0;scale:.4;translate:0 18px}}
+.intro-logo .cube-word{animation:cube-word 600ms var(--ease) 820ms both}
+@keyframes cube-word{from{opacity:0;translate:-16px 0}}
+.cube-loop{transform-box:fill-box;transform-origin:50% 50%;animation:cube-loop 1.2s var(--ease) infinite;animation-delay:calc(var(--i) * 160ms)}
+@keyframes cube-loop{0%,100%{scale:1}40%{scale:.82;opacity:.25}}
 .loader{display:flex;align-items:center;gap:12px;color:var(--tx)}
 .loader img,.loader svg{width:48px;height:48px;flex:none}
 
@@ -114,6 +116,9 @@ body.bare .sidebar,body.bare .side-toggle,body.bare .tabbar,body.bare .fab{displ
 .icon-btn:active{background:var(--pressed)}
 @media (hover:hover){.icon-btn:hover{background:var(--s2)}}
 .avatar{border-radius:50%;border:1.5px solid var(--l1);display:flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+/* Аватар-рисунок по имени (core/avatar.js): без рамки, картинка во весь круг */
+.avatar.face{border:none;padding:0;position:relative}
+.av-svg{width:100%;height:100%;border-radius:50%;display:block}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .input{height:44px;border:none;border-radius:var(--radius);background:var(--s1);box-shadow:inset 0 0 0 1px var(--l1);padding:0 12px;min-width:0;max-width:100%;outline:none;font-size:16px;transition:box-shadow var(--normal) var(--ease)}
 .input::placeholder{color:var(--mu)}
@@ -175,7 +180,7 @@ body.bare .sidebar,body.bare .side-toggle,body.bare .tabbar,body.bare .fab{displ
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after,::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .cube-loop,.cube-mark,.cube-glyph{stroke-dashoffset:0!important;opacity:1!important}
+  .cube-loop,.cube-face,.cube-word{scale:1!important;translate:none!important}
 }
 
 /* Колокольчик уведомлений: красный счётчик непрочитанных в правом верхнем углу */
@@ -288,8 +293,6 @@ button:disabled{cursor:not-allowed}
 .tabbar .blob2{display:none}
 .tabbar .blob{border-radius:var(--radius)!important}
 .fab .drop{transition:transform var(--normal) var(--ease),opacity var(--normal)}
-.fab [data-main]{width:48px!important;height:48px!important;left:56px!important;top:118px!important}
-.fab [data-fab]{width:48px!important;height:48px!important;left:56px!important;top:118px!important}
 .tools-shortcut-description{opacity:1;color:var(--mu)}
 .tools-shortcut>svg{color:var(--link)}
 .ts{background:var(--s1);border-radius:var(--radius-dialog) var(--radius-dialog) 0 0}
@@ -348,3 +351,213 @@ h1.h1{margin:0}
 /* Белые рабочие блоки на сером фоне светлой темы. */
 .light .tools-shortcut{background:var(--s1)}
 .light .tools-shortcut:hover{background:var(--s2)}
+
+/* Быстрая карточка клиента (core/client-peek.js) */
+.peek-in{display:flex;flex-direction:column;gap:12px;padding:20px}
+.peek-health{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.peek-next{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:var(--radius);background:var(--s2)}
+.peek-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.peek-act .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button[data-peek],span[data-peek]{cursor:pointer}
+.peek-name{border:none;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ln);text-underline-offset:3px}
+
+/* Телефоны: поля друг под другом, кнопка «Добавить номер» */
+.phones{display:flex;flex-direction:column;gap:6px;flex:1 1 100%}
+.phones .input[data-phone]{flex:none}
+.phones-add{align-self:flex-start;min-height:36px;padding:0 10px;font-size:var(--fs-xs)}
+
+/* ══ Дизайн v3: ChatGPT + Telegram. Нейтральные поверхности, голубой акцент, Inter, движение на каждое действие. ══ */
+body{font-feature-settings:"cv11","calt";text-rendering:optimizeLegibility}
+.h1,h1.h1{font-weight:700;letter-spacing:-0.022em}
+.h2{letter-spacing:-0.012em}
+::selection{background:var(--selection-bg);color:var(--selection-text)}
+input,textarea{caret-color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:var(--l1) transparent}
+
+/* Карточки: тонкая граница, мягкий наведённый фон, нажатие — лёгкое сжатие */
+.card{border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1px var(--ln)}
+.tap{transition:scale var(--normal) var(--spring),background-color var(--normal) var(--ease),box-shadow var(--normal) var(--ease)}
+@media (hover:hover){.tap:hover{background-color:var(--hover);box-shadow:inset 0 0 0 1px var(--ln)}.light .tap:hover{background-color:#FAFAFB}}
+.tap:active{scale:.985;background:var(--pressed)}
+/* Главная карточка — голубая подложка вместо тёмно-синей */
+.card.tone-sec{background:var(--accent-soft);box-shadow:none}
+.card.tone-sec .label{color:var(--on-accent-soft)}
+
+/* Кнопки-пилюли, нажатие пружинит */
+.btn,.ts-chip span,.ts-chip-btn,.phones-add{border-radius:var(--radius-pill)}
+.btn{font-weight:600;letter-spacing:-0.005em;transition:scale var(--normal) var(--spring),background-color var(--normal) var(--ease),color var(--normal),box-shadow var(--normal)}
+.btn:active,.icon-btn:active,.ts-chip-btn:active,.ts-chip span:active,.ts-x:active,.theme-toggle:active{scale:.95;transform:none}
+.btn:not(.primary):not(:disabled){box-shadow:inset 0 0 0 1px var(--ln)}
+@media (hover:hover){.btn:not(.primary):not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--l1)}}
+.btn.primary{box-shadow:none}
+.icon-btn,.ts-x{border-radius:50%;transition:scale var(--normal) var(--spring),background-color var(--fast) var(--ease)}
+.ts-chip span,.ts-chip-btn{transition:scale var(--normal) var(--spring),background-color var(--normal) var(--ease),color var(--normal),box-shadow var(--normal)}
+.ts-chip span,.ts-chip-btn:not(.on){box-shadow:inset 0 0 0 1px var(--ln)}
+.ts-chip input:checked+span,.ts-chip-btn.on{background:var(--ink);color:var(--onink);box-shadow:none;animation:v3-pop var(--normal) var(--spring)}
+
+/* Поля: серая подложка как строка ввода ChatGPT, фокус — голубое кольцо */
+.input{border-radius:var(--radius);background:var(--s1);box-shadow:inset 0 0 0 1px var(--ln);transition:box-shadow var(--normal) var(--ease),background-color var(--normal) var(--ease)}
+@media (hover:hover){.input:hover{box-shadow:inset 0 0 0 1px var(--l1)}}
+.input:focus,.input:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 4px var(--accent-soft)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;transition:outline-offset var(--fast) var(--ease)}
+
+/* Волна от точки нажатия (core/main.js добавляет .rpl) */
+.btn,.side-link,.tab,.ts-chip-btn,.icon-btn,.tools-shortcut,.drop-btn,.ts-list button,.kb-menu button{position:relative}
+.rpl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.rpl i{position:absolute;border-radius:50%;background:var(--ripple);scale:0;animation:v3-ripple 520ms var(--ease) forwards}
+.btn.primary .rpl i{background:rgba(255,255,255,0.24)}
+@keyframes v3-ripple{to{scale:1;opacity:0}}
+
+/* Появление экрана: блоки поднимаются каскадом, карточки сетки и строки списков — следом */
+@keyframes v3-rise{from{opacity:0;translate:0 14px;scale:.985}}
+@keyframes v3-fade{from{opacity:0}}
+@keyframes v3-pop{0%{scale:.85;opacity:0}100%{scale:1;opacity:1}}
+@keyframes v3-pop-up{from{opacity:0;translate:0 12px;scale:.96}}
+@keyframes v3-menu{from{opacity:0;scale:.92;translate:0 -6px}}
+.page-enter{animation:none}
+.page-enter>*:not(.bottom-bar):not([data-snack]){animation:v3-rise var(--slow) var(--ease) both;animation-delay:calc(var(--i,0) * var(--stagger) * 1.5)}
+.page-enter .cols>*{animation:v3-rise var(--slow) var(--ease) both;animation-delay:calc(var(--i,0) * var(--stagger) * 1.5)}
+.page-enter>.bottom-bar{animation:v3-pop-up var(--slow) var(--spring) both;animation-delay:120ms}
+[data-list]>*{animation:v3-rise var(--normal) var(--ease) both}
+[data-list]>*:nth-child(2){animation-delay:calc(var(--stagger) * 1)}[data-list]>*:nth-child(3){animation-delay:calc(var(--stagger) * 2)}
+[data-list]>*:nth-child(4){animation-delay:calc(var(--stagger) * 3)}[data-list]>*:nth-child(5){animation-delay:calc(var(--stagger) * 4)}
+[data-list]>*:nth-child(6){animation-delay:calc(var(--stagger) * 5)}[data-list]>*:nth-child(7){animation-delay:calc(var(--stagger) * 6)}
+[data-list]>*:nth-child(n+8){animation-delay:calc(var(--stagger) * 7)}
+.pop{animation:v3-pop var(--slow) var(--spring)}
+.err:not(:empty),.ts-err:not(:empty){animation:v3-shake 360ms var(--ease)}
+@keyframes v3-shake{20%{translate:-4px 0}40%{translate:4px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+
+/* Всплывающие меню и подсказки раскрываются из точки вызова */
+.kb-menu,.ts-list,[role=menu],[role=listbox]{transform-origin:top right;animation:v3-menu var(--normal) var(--spring);border-radius:var(--radius);box-shadow:var(--popover-shadow)}
+.ts-list{transform-origin:top center}
+.kb-bar:not([hidden]){animation:v3-pop-up var(--slow) var(--spring)}
+.badge{animation:v3-pop var(--slow) var(--spring) both}
+
+/* Окна: на телефоне шторка снизу, шире — всплывают с пружиной; фон затемняется плавно */
+.ts{border-radius:var(--radius-dialog) var(--radius-dialog) 0 0;background:var(--s1)}
+.ts.in{transition:transform var(--slow) var(--spring)}
+.ts::backdrop{animation:v3-fade var(--normal) var(--ease)}
+.ts[open] form>*{animation:v3-rise var(--slow) var(--ease) both}
+.ts[open] form>*:nth-child(2){animation-delay:30ms}.ts[open] form>*:nth-child(3){animation-delay:60ms}.ts[open] form>*:nth-child(4){animation-delay:90ms}.ts[open] form>*:nth-child(n+5){animation-delay:120ms}
+.plans-dialog[open]{animation:v3-pop var(--slow) var(--spring)}
+@media (min-width:640px){
+  .ts{border-radius:var(--radius-dialog);transform:translateY(16px) scale(.94)}
+  .ts.in{transform:none;transition:transform var(--slow) var(--spring),opacity var(--normal) linear}
+}
+
+/* Боковое меню как в ChatGPT: светлая колонка, пункты-строки, подсветка выбранного переезжает пилюлей */
+@media (min-width:640px){
+  .sidebar{background:var(--side-bg);box-shadow:inset -1px 0 0 var(--ln);gap:2px}
+  .side-bottom{background:var(--side-bg)}
+  .side-link{position:relative;z-index:1;border-radius:var(--radius-sm);color:var(--secondary);transition:color var(--fast) var(--ease),background-color var(--fast) var(--ease)}
+  .side-link.on,.side-link.on:hover{background:transparent;box-shadow:none;color:var(--tx);font-weight:600}
+  .side-link.on svg{color:var(--link)}
+  .side-link svg{transition:scale var(--normal) var(--spring)}
+  .side-link:hover svg{scale:1.1}
+  .side-link:active svg{scale:.9}
+  .side-link.primary{box-shadow:none;background:var(--ink);color:var(--onink);font-weight:600;margin:8px 0 2px}
+  .side-link.primary svg{color:var(--onink)}
+  .side-link.primary:hover{background:var(--accent-hover)}
+  .side-pill{position:absolute;left:0;top:0;z-index:0;border-radius:var(--radius-sm);background:var(--hover);pointer-events:none;transition:translate var(--slow) var(--spring),height var(--normal) var(--ease),width var(--normal) var(--ease),opacity var(--fast)}
+  .side-link,.side-group,.side-brand{animation:v3-rise var(--slow) var(--ease) both;animation-delay:calc(var(--n,0) * 22ms)}
+  .side-toggle{transition:transform var(--slow) var(--ease),scale var(--normal) var(--spring)}
+  .side-toggle:active{scale:.9}
+}
+/* Нижняя панель: белая «пилюля» с мягкой тенью, как у мессенджера */
+.tabbar{border-radius:var(--radius-panel);background:var(--s1);box-shadow:var(--popover-shadow)}
+.tabbar .blob{background:var(--accent-soft)!important;border-radius:16px!important;transition:left var(--slow) var(--spring),width var(--normal) var(--ease),transform var(--normal) var(--ease)}
+.tabbar .tab.on{color:var(--link);font-weight:600}
+.tabbar .tab svg{transition:scale var(--normal) var(--spring),translate var(--normal) var(--spring)}
+.tabbar .tab.on svg{translate:0 -1px;scale:1.08}
+.fab .drop{background:var(--ink)}
+
+/* Смена темы — круг расходится от переключателя (View Transitions) */
+html.vt-theme::view-transition-old(root){animation:none}
+html.vt-theme::view-transition-new(root){animation:v3-reveal 560ms var(--ease)}
+@keyframes v3-reveal{from{clip-path:circle(0 at var(--vt-x,50%) var(--vt-y,0))}to{clip-path:circle(150vmax at var(--vt-x,50%) var(--vt-y,0))}}
+
+.skeleton,.sk{background:linear-gradient(90deg,var(--skeleton) 0,var(--skeleton-highlight) 50%,var(--skeleton) 100%) 0 0/200% 100%;animation:v3-shimmer 1.4s linear infinite}
+@keyframes v3-shimmer{to{background-position:-200% 0}}
+
+@media (prefers-reduced-motion:reduce){
+  .rpl{display:none}
+  html.vt-theme::view-transition-new(root){animation:none}
+}
+
+/* Графики: полосы растут слева, столбцы — снизу, каскадом по номеру --i */
+@keyframes grow-x{from{scale:0 1}}
+@keyframes grow-y{from{scale:1 0}}
+.grow-x{transform-origin:0 50%;animation:grow-x var(--slow) var(--ease) both}
+.grow-y,.wd-money-bar{transform-origin:50% 100%;animation:grow-y var(--slow) var(--spring) both;animation-delay:calc(var(--i,0) * var(--stagger))}
+.wd-money-month:nth-child(n){--i:0}
+.wd-money-month:nth-child(2) .wd-money-bar{animation-delay:35ms}.wd-money-month:nth-child(3) .wd-money-bar{animation-delay:70ms}.wd-money-month:nth-child(4) .wd-money-bar{animation-delay:105ms}.wd-money-month:nth-child(n+5) .wd-money-bar{animation-delay:140ms}
+/* Кольцо прогресса дорисовывается */
+@keyframes v3-ring{from{stroke-dashoffset:163}}
+svg circle[stroke-dasharray="163"]{animation:v3-ring 900ms var(--ease) 200ms both}
+
+/* ══ Нижняя панель телефона: меню по долгому нажатию и логотип на центральной кнопке ══ */
+.tabbar .tab,[data-fab],.drop-btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tb-scrim{position:fixed;inset:0;z-index:19;background:var(--overlay);animation:v3-fade var(--normal) var(--ease);transition:opacity var(--fast) var(--ease-in)}
+.tb-scrim.out{opacity:0}
+/* Меню вкладки: карточка с «хвостиком» к нажатой кнопке, пункты как строки настроек Telegram —
+   значок в голубой плитке, название и пояснение, разделитель от текста до края */
+.tb-pop{position:fixed;z-index:31;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;flex-direction:column;max-height:calc(100dvh - 140px);padding:6px 0;border-radius:var(--radius-lg);background:var(--s1);box-shadow:var(--popover-shadow);transform-origin:var(--ox,50%) 100%;animation:tb-pop var(--slow) var(--spring);transition:opacity var(--fast) var(--ease-in),scale var(--fast) var(--ease-in),translate var(--fast) var(--ease-in)}
+.tb-pop::after{content:'';position:absolute;bottom:-6px;left:calc(var(--ox,50%) - 7px);width:14px;height:14px;border-radius:3px;background:var(--s1);rotate:45deg}
+.tb-pop.out{opacity:0;scale:.92;translate:0 8px}
+@keyframes tb-pop{from{opacity:0;scale:.55;translate:0 20px}}
+.tb-pop-title{padding:8px 16px 6px;font-size:var(--fs-xs);font-weight:600;letter-spacing:.02em;color:var(--mu)}
+.tb-item{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;margin:0 6px;padding:8px 10px;border-radius:var(--radius);color:var(--tx);outline-offset:-2px;animation:v3-rise var(--normal) var(--ease) both;animation-delay:calc(60ms + var(--n,0) * 30ms);transition:background-color var(--fast) var(--ease)}
+.tb-item+.tb-item::before{content:'';position:absolute;top:0;left:60px;right:10px;height:1px;background:var(--ln)}
+.tb-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--on-accent-soft);transition:scale var(--normal) var(--spring)}
+.tb-tx{display:flex;flex-direction:column;min-width:0}
+.tb-tx b{font-size:15px;font-weight:600;line-height:1.3}
+.tb-tx small{font-size:13px;line-height:1.35;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){.tb-item:hover{background:var(--hover)}.tb-item:hover .tb-ic{scale:1.06}}
+.tb-item:hover::before,.tb-item:hover+.tb-item::before,.tb-item:focus-visible::before,.tb-item:focus-visible+.tb-item::before{opacity:0}
+.tb-item:active{background:var(--pressed)}
+.tb-item:active .tb-ic{scale:.92}
+.tb-item:focus-visible{background:var(--hover)}
+/* Открытый сейчас раздел: плитка заливается акцентом */
+.tb-item.on .tb-ic{background:var(--ink);color:var(--onink)}
+.tb-item.on b{color:var(--link)}
+/* Вкладка с открытым меню поднимается */
+.tabbar .tab[aria-expanded=true]{color:var(--link)}
+.tabbar .tab[aria-expanded=true] svg{scale:1.15;translate:0 -2px}
+
+/* Центральная кнопка: логотип «Грани» */
+.fab button[data-fab]{color:var(--onink);transition:scale var(--normal) var(--spring)}
+.fab button[data-fab]:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.fab-logo{width:38px;height:38px;overflow:visible;transition:rotate var(--slow) var(--spring),scale var(--normal) var(--spring)}
+.fab-face{transition:translate var(--slow) var(--spring),opacity var(--normal) var(--ease)}
+[data-fab].press .fab-logo{scale:.82}
+/* Открыто: куб поворачивается и грани расходятся */
+[data-fab].open .fab-logo{rotate:60deg}
+[data-fab].open .fab-face:nth-child(1){translate:0 -12px}
+[data-fab].open .fab-face:nth-child(2){translate:10px 6px}
+[data-fab].open .fab-face:nth-child(3){translate:-10px 6px}
+/* Удержание: грани по очереди наливаются цветом — видно, что сейчас откроется меню */
+[data-fab].press .fab-face{animation:fab-charge 420ms var(--ease) both;animation-delay:calc(var(--i) * 110ms + 80ms)}
+@keyframes fab-charge{to{opacity:1}}
+/* Меню открылось: грани вспыхивают наружу и собираются обратно */
+[data-fab].burst .fab-logo{animation:fab-spin 560ms var(--spring)}
+[data-fab].burst .fab-face{animation:fab-burst 560ms var(--spring)}
+@keyframes fab-spin{0%{scale:.82}40%{scale:1.18}100%{scale:1}}
+@keyframes fab-burst{40%{translate:var(--bx) var(--by)}}
+.fab-face:nth-child(1){--bx:0px;--by:-16px}.fab-face:nth-child(2){--bx:14px;--by:8px}.fab-face:nth-child(3){--bx:-14px;--by:8px}
+/* Подписи капель */
+.drop-label{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;padding:3px 8px;border-radius:var(--radius-pill);background:var(--s1);color:var(--tx);font-size:var(--fs-xs);font-weight:600;white-space:nowrap;box-shadow:var(--popover-shadow);pointer-events:none}
+
+/* Центральная кнопка 68 px: выступает над панелью, отделена от неё кольцом цвета фона */
+.fab [data-main]{box-shadow:0 0 0 4px var(--bg)}
+
+/* Фото агента в аватаре: круг во весь размер, появляется с пружиной */
+.avatar:has(.me-photo){border:none;padding:0;overflow:hidden;background:var(--s2)}
+.me-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;animation:v3-pop var(--slow) var(--spring)}
+
+/* Переключатель вкл/выкл (настройки, профиль) */
+.switch::before{content:'';position:absolute;inset:-7px -4px}
+.switch{width:52px;height:30px;border-radius:var(--radius-lg);border:none;padding:0;position:relative;background:var(--s2);transition:background .3s}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mu);transition:left var(--normal) var(--ease),background var(--normal)}
+.switch.on{background:var(--ink)}
+.switch.on i{left:25px;background:var(--onink)}
+.switch{box-shadow:inset 0 0 0 1px var(--l1)}

@@ -19,3 +19,4 @@
 .mortgage-scroll table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:var(--fs-sm)}
 .mortgage-scroll th,.mortgage-scroll td{padding:10px;text-align:right;border-bottom:1px solid var(--ln)}
 .mortgage-scroll thead{position:sticky;top:0;background:var(--s1)}
+.calc-client{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}

@@ -1,99 +1,124 @@
-/* cube CRM — цвет по правилу 60/30/10: 60% нейтральный фон и карточки, 30% тёмно-синий (.tone-sec), 10% голубой акцент (--ink, --link). */
-:root{--cube-accent-light:#0072CE;--cube-accent-dark:#64B5F6}
+/* cube CRM — дизайн v3 (06.12.2026): нейтральные серые поверхности в духе ChatGPT, голубой акцент в духе Telegram, шрифт Inter.
+   Цвета, радиусы и движение — только отсюда. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/inter-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500 600;font-display:swap;src:url("../assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:500 600;font-display:swap;src:url("../assets/fonts/inter-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/inter-cyrillic-700-normal.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/inter-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{--cube-accent-light:#1A73D4;--cube-accent-dark:#6AB3F3}
 .th{
-  --bg:#15171A;
-  --s1:#22262B;
-  --s2:#1C1F23;
-  --side-bg:#15253A;
-  --ln:#474E57;
-  --tx:#F2F2F2;
+  /* Тёмная: графит ChatGPT */
+  --bg:#212121;
+  --s1:#2A2A2A;
+  --s2:#333333;
+  --side-bg:#181818;
+  --ln:#3A3A3A;
+  --tx:#ECECEC;
   --mu:#B4B4B4;
-  --ink:#64B5F6;
-  --onink:#102333;
-  --l1:#8C8C8C;
-  --l2:#64B5F6;
-  --r:#FFB08A;
+  --ink:#1A73D4;
+  --onink:#FFFFFF;
+  --l1:#767676;
+  --l2:#6AB3F3;
+  --r:#FF9A8A;
   --alert:#EF5350;
-  --g:#82D6A4;
-  --y:#F6BB7A;
-  --info:#7CC4FF;
-  --link:#7CC4FF;
-  --hover:#2C3137;
-  --pressed:#353B42;
-  --secondary:#C6C6C6;
-  --disabled:#767676;
-  --accent-hover:#83C5FA;
-  --accent-pressed:#4AA5EA;
-  --accent-soft:#20384B;
-  --on-accent-soft:#9ED3FF;
-  --focus:#7CC4FF;
-  --selection-bg:#204B70;
-  --selection-text:#EAF5FF;
-  --success-bg:#20382B;
-  --warning-bg:#3F3023;
-  --error-bg:#412D23;
-  --overlay:rgba(0,0,0,0.52);
+  --g:#6FD49A;
+  --y:#F5C26B;
+  --info:#6AB3F3;
+  --link:#6AB3F3;
+  --hover:#383838;
+  --pressed:#424242;
+  --secondary:#D0D0D0;
+  --disabled:#8E8E8E;
+  --accent-hover:#1E7FE8;
+  --accent-pressed:#1766BD;
+  --accent-soft:#1C3250;
+  --on-accent-soft:#9CCCF7;
+  --focus:#6AB3F3;
+  --selection-bg:#1E4A7A;
+  --selection-text:#F2F8FF;
+  --success-bg:#1E3527;
+  --warning-bg:#3A3020;
+  --error-bg:#3D2422;
+  --overlay:rgba(0,0,0,0.56);
   --on-alert:#181818;
-  --skeleton:#2C3137;
-  --skeleton-highlight:#353B42;
+  --skeleton:#2F2F2F;
+  --skeleton-highlight:#3A3A3A;
+  --ripple:rgba(255,255,255,0.14);
   color-scheme:dark;
-  --popover-shadow:0 8px 28px rgba(0,0,0,0.30);
-  --dialog-shadow:0 20px 60px rgba(0,0,0,0.42);
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --radius-sm:6px;--radius:10px;--radius-lg:14px;--radius-panel:16px;--radius-dialog:20px;
-  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--spring:var(--ease);
-  --fast:120ms;--normal:200ms;--slow:240ms;--stagger:24ms;
-  --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:28px;
+  --av-ink:#14181D;
+  --av-1-bg:#1D3A57;--av-1-fg:#7DB9EE;
+  --av-2-bg:#17403F;--av-2-fg:#73C9BF;
+  --av-3-bg:#26402B;--av-3-fg:#94CF9A;
+  --av-4-bg:#4A3A1F;--av-4-fg:#E7BF79;
+  --av-5-bg:#4D2D27;--av-5-fg:#EFA08E;
+  --av-6-bg:#2D3644;--av-6-fg:#A9B7CA;
+  --popover-shadow:0 12px 32px rgba(0,0,0,0.36),0 0 0 1px rgba(255,255,255,0.06);
+  --dialog-shadow:0 24px 64px rgba(0,0,0,0.5);
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* Скругления мессенджера: карточки 20, поля 14, кнопки и чипы — «пилюли» */
+  --radius-sm:10px;--radius:14px;--radius-lg:20px;--radius-panel:24px;--radius-dialog:28px;--radius-pill:999px;
+  /* Движение: вход с замедлением, уход быстрее; пружина — CSS linear() с запасным cubic-bezier */
+  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);
+  --spring:cubic-bezier(.34,1.36,.64,1);
+  --fast:160ms;--normal:260ms;--slow:420ms;--stagger:35ms;
+  --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:30px;
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
 }
+@supports (transition-timing-function:linear(0,1)){
+  .th{--spring:linear(0,0.063 2.5%,0.237 5.4%,0.496 9.2%,0.766 13.8%,0.947 18.2%,1.044 22.8%,1.077 26.6%,1.074 31.3%,1.039 38.4%,1.008 46.7%,0.996 57.3%,1)}
+}
 .th.light{
-  --bg:#F2F4F7;
+  /* Светлая: белые карточки на сером, как настройки Telegram */
+  --bg:#F4F4F5;
   --s1:#FFFFFF;
-  --s2:#E8ECF1;
-  --side-bg:#14243A;
-  --ln:#CBD2DB;
-  --tx:#171717;
-  --mu:#505050;
-  --ink:#0072CE;
+  --s2:#EDEDEF;
+  --side-bg:#F9F9F9;
+  --ln:#E3E3E6;
+  --tx:#0D0D0D;
+  --mu:#5D5D5D;
+  --ink:#1A73D4;
   --onink:#FFFFFF;
-  --l1:#686868;
-  --l2:#0072CE;
-  --r:#87340F;
-  --alert:#C62828;
-  --g:#115B33;
-  --y:#7E3C04;
-  --info:#005394;
-  --link:#005394;
-  --hover:#E6EAF0;
-  --pressed:#DCE2E9;
-  --secondary:#4C4C4C;
-  --disabled:#8A8A8A;
-  --accent-hover:#0065B8;
-  --accent-pressed:#00589F;
-  --accent-soft:#EAF4FF;
-  --on-accent-soft:#005A9E;
-  --focus:#0072CE;
-  --selection-bg:#D9EDFF;
-  --selection-text:#173A56;
-  --success-bg:#EDF8F1;
-  --warning-bg:#FFF3E8;
-  --error-bg:#FFF0E8;
-  --overlay:rgba(0,0,0,0.28);
+  --l1:#8F8F8F;
+  --l2:#1A73D4;
+  --r:#B3261E;
+  --alert:#D93025;
+  --g:#137333;
+  --y:#8A4B00;
+  --info:#1A6FCC;
+  --link:#1A6FCC;
+  --hover:#EBEBED;
+  --pressed:#E0E0E3;
+  --secondary:#3A3A3A;
+  --disabled:#8F8F8F;
+  --accent-hover:#1766BD;
+  --accent-pressed:#145AA6;
+  --accent-soft:#E7F1FC;
+  --on-accent-soft:#155FAF;
+  --focus:#1A73D4;
+  --selection-bg:#CFE4FB;
+  --selection-text:#0D2A4A;
+  --success-bg:#E8F5EC;
+  --warning-bg:#FFF4E0;
+  --error-bg:#FDECEA;
+  --overlay:rgba(0,0,0,0.32);
   --on-alert:#FFFFFF;
-  --skeleton:#E3E7EC;
-  --skeleton-highlight:#EEF1F5;
+  --skeleton:#EBEBED;
+  --skeleton-highlight:#F5F5F6;
+  --ripple:rgba(0,0,0,0.08);
   color-scheme:light;
-  --popover-shadow:0 6px 24px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06);
-  --dialog-shadow:0 20px 60px rgba(0,0,0,0.18);
+  --av-ink:#14181D;
+  --av-1-bg:#DCEBFA;--av-1-fg:#6FAEE6;
+  --av-2-bg:#D7F0EC;--av-2-fg:#5DB8AC;
+  --av-3-bg:#DFF1DF;--av-3-fg:#7DC184;
+  --av-4-bg:#F8EBD3;--av-4-fg:#E2AE57;
+  --av-5-bg:#FBE3DC;--av-5-fg:#E98B74;
+  --av-6-bg:#E3E8EF;--av-6-fg:#93A3B8;
+  --popover-shadow:0 12px 32px rgba(0,0,0,0.10),0 0 0 1px rgba(0,0,0,0.06);
+  --dialog-shadow:0 24px 64px rgba(0,0,0,0.16);
 }
-/* Старые классы палитр наследуют голубой. Явно выбранный монохром сохраняется. */
+/* Выбранный монохромный акцент сохраняется */
 .th.pal-graphite{--ink:var(--tx);--onink:var(--bg);--link:var(--tx);--accent-hover:var(--secondary);--accent-pressed:var(--mu)}
-/* 30%: тёмно-синие зоны — боковое меню, нижняя панель, главная карточка. Токены внутри переопределены, поэтому любой элемент в зоне читается. */
-.th .tone-sec{
-  --bg:#1B2E48;--s1:#14243A;--s2:#1E3452;--side-bg:#14243A;
-  --tx:#F2F5F9;--mu:#B3C0D1;--secondary:#C9D3DF;--ln:#2C405A;--l1:#7F93AD;
-  --hover:#1E334F;--pressed:#26405F;--link:#7CC4FF;--focus:#7CC4FF;
-  --accent-soft:#20405F;--on-accent-soft:#9ED3FF;color-scheme:dark;
-  background-color:var(--s1);color:var(--tx);
-}
-.th:not(.light) .tone-sec{--s1:#1A2E4A;--side-bg:#1A2E4A;--s2:#22395A;--hover:#22395A}
+/* Прежняя тёмно-синяя зона отменена: класс остаётся, но берёт нейтральные цвета меню */
+.th .tone-sec{background-color:var(--side-bg);color:var(--tx)}

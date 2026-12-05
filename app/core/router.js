@@ -2,6 +2,7 @@
 import { modules } from '../modules/index.js';
 import { accessRequirement, showPlans } from './subscription.js';
 import { clientCount } from './data.js';
+import { syncTouches } from './client-links.js';
 import { esc, backLink } from './ui.js';
 
 const loadedCss = new Set();
@@ -19,6 +20,16 @@ const desktop = matchMedia('(min-width: 1024px)');
 const ALIAS = { desktop: { home: 'web-dash' }, narrow: { 'web-dash': 'home' } };
 
 // guard() → true, если нужен вход: тогда открывается только модуль с public: true
+// Корень экрана (outlet) общий для всех модулей. Обработчики, которые модуль вешает на него в mount,
+// снимаются при уходе с экрана — иначе после каждого захода нажатия срабатывали бы по нескольку раз.
+function mountScreen(mod, outlet, params) {
+  const added = [];
+  outlet.addEventListener = function (type, fn, opts) { added.push([type, fn, opts]); return EventTarget.prototype.addEventListener.call(this, type, fn, opts); };
+  let own;
+  try { own = mod.mount?.(outlet, params); } finally { delete outlet.addEventListener; }
+  return () => { own?.(); added.forEach(([type, fn, opts]) => outlet.removeEventListener(type, fn, opts)); };
+}
+
 export function startRouter(outlet, shell, guard = () => false) {
   let cleanup = null;
   let shown = null;
@@ -38,6 +49,7 @@ export function startRouter(outlet, shell, guard = () => false) {
     if (key === shown) return;
     shown = key;
     cleanup?.();
+    syncTouches();
     ensureCss(mod.css);
     const locked = accessRequirement(path, params, clientCount());
     outlet.innerHTML = locked ? `<div class="screen">${backLink('#/tools')}<h1 class="h1">${esc(mod.title)}</h1>
@@ -68,7 +80,7 @@ export function startRouter(outlet, shell, guard = () => false) {
     scr?.classList.add('page-enter');
     [...(scr?.children || [])].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
     scr?.querySelectorAll('.cols > *').forEach((el, i) => el.style.setProperty('--i', Math.min(i + 2, 10)));
-    cleanup = locked ? null : mod.mount?.(outlet, params) || null;
+    cleanup = locked ? null : mountScreen(mod, outlet, params);
     // chrome: false — у модуля своя нижняя панель действий, общую (телефон) прячем
     shell.setVisible(mod.chrome !== false);
     // bare: экран без меню (вход) — прячем и боковое меню, контент во всю ширину

@@ -1,14 +1,13 @@
 // Окно уведомлений: непрочитанные сверху с точкой акцента; нажатие отмечает прочитанным и ведёт к источнику.
 import { icon } from '../../core/icons.js';
 import { backLink, esc } from '../../core/ui.js';
-import { notifications } from '../../core/data.js';
-import { isRead, markRead, markAllRead, unreadCount } from '../../core/notify.js';
+import { notifications, isRead, markRead, markAllRead, unreadCount } from '../../core/notify.js';
 
 const KIND = {
   task: ['checklist', 'var(--r)'],
-  client: ['users', 'var(--l2)'],
-  offer: ['tag', 'var(--g)'],
-  deadline: ['bell', 'var(--y)']
+  deal: ['bell', 'var(--r)'],
+  back: ['users', 'var(--l2)'],
+  quiet: ['users', 'var(--y)']
 };
 
 const item = (n) => {
@@ -22,9 +21,10 @@ const item = (n) => {
 };
 
 const list = () => {
-  const unread = notifications.filter((n) => !isRead(n.id));
-  const read = notifications.filter((n) => isRead(n.id));
-  return `${unread.length ? `<div class="label">Новые · ${unread.length}</div>${unread.map(item).join('')}` : '<div class="card label" style="text-align:center">Новых уведомлений нет</div>'}
+  const all = notifications();
+  const unread = all.filter((n) => !isRead(n.id));
+  const read = all.filter((n) => isRead(n.id));
+  return `${unread.length ? `<div class="label">Новые · ${unread.length}</div>${unread.map(item).join('')}` : '<div class="card label" style="text-align:center">Новых уведомлений нет. Здесь появятся просроченные задачи, истекающие брони и клиенты без касания</div>'}
 ${read.length ? `<div class="label" style="margin-top:8px">Прочитанные</div>${read.map(item).join('')}` : ''}`;
 };
 

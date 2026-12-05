@@ -1,9 +1,9 @@
 // Заставка входа и загрузчик по брендбуку cube CRM.
-import { logoSvg, CUBE_PATH } from './ui.js';
+import { logoSvg, cubeMark } from './ui.js';
 
 const SEEN = 'cube-intro-seen';
 
-// Заставка 4,5 с: фон → куб → буквы по очереди. Один раз за сессию, не блокирует интерфейс,
+// Заставка ~2,4 с: грани куба встают по очереди с пружиной, затем выезжает надпись. Один раз за сессию, не блокирует интерфейс,
 // пропускается нажатием; при «уменьшении движения» не показывается.
 export function playIntro() {
   let seen = false;
@@ -22,9 +22,9 @@ export function playIntro() {
     setTimeout(() => el.remove(), 120);
   };
   el.addEventListener('click', close);
-  setTimeout(close, 4500);
+  setTimeout(close, 2400);
 }
 
-// Загрузчик: неопределённая загрузка, цикл 10 с. Скрывать сразу по готовности данных.
+// Загрузчик: грани по очереди «дышат», цикл 1,2 с. Скрывать сразу по готовности данных.
 export const loader = (text = 'Загрузка…') =>
-  `<div class="loader" role="status" aria-live="polite"><svg viewBox="0 0 96 96" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="cube-loop" d="${CUBE_PATH}" pathLength="1"/></g></svg><span>${text}</span></div>`;
+  `<div class="loader" role="status" aria-live="polite"><svg viewBox="0 0 96 96" aria-hidden="true">${cubeMark('cube-loop')}</svg><span>${text}</span></div>`;

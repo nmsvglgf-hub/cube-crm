@@ -1,6 +1,8 @@
 // Логика задач без браузера: даты, перенос, повтор, приоритет, автозадачи, разбор быстрой фразы.
 // Всё — чистые функции, проверяются node --test (task-logic.test.js).
 
+import { FUNNEL } from './client-logic.js';
+
 export const KINDS = [['call', 'Звонок'], ['meet', 'Встреча'], ['show', 'Показ'], ['docs', 'Документы'], ['msg', 'Написать'], ['other', 'Другое']];
 export const REPEATS = [['', 'Не повторять'], ['day', 'Каждый день'], ['week', 'Каждую неделю'], ['month', 'Каждый месяц']];
 
@@ -56,7 +58,7 @@ export function scoreTask(t, client, now) {
   }
   if (client) {
     if (client.stage === 0 && (t.kind === 'call' || t.kind === 'msg')) { s += 25; why.push('новый лид — чем быстрее, тем выше шанс'); }
-    if (client.stage >= 3) { s += client.stage * 5; why.push(client.stage === 4 ? 'клиент на закреплении' : 'близко к сделке'); }
+    if (client.stage >= FUNNEL.last - 1) { s += client.stage * 5; why.push(client.stage === FUNNEL.last ? 'клиент на закреплении' : 'близко к сделке'); }
     if ((client.lastTouchDays || 0) >= 14) { s += 10; why.push(`${client.lastTouchDays} дн. без касания`); }
   }
   return { score: s, why };
@@ -82,18 +84,24 @@ export function autoTasks(clients, tasks, rules, now) {
   const add = (t) => { if (keys.has(t.auto)) return; keys.add(t.auto); busy.add(t.clientId); out.push({ id: 'a-' + t.auto, done: false, remind: '15', ...t }); };
   for (const c of clients) {
     const n = shortName(c.name);
+    // Отложенный клиент возвращается задачей в день, до которого отложили; остальные выпавшие и закрытые — без автозадач
+    if (c.outcome) {
+      if (c.outcome.kind === 'postponed' && c.outcome.until && c.outcome.until <= today) add({ auto: `back:${c.id}:${c.outcome.until}`, title: `Вернуться к клиенту — ${n}, было отложено`, kind: 'call', clientId: c.id, date: today, time: '', important: true });
+      continue;
+    }
     if (rules.lead && c.stage === 0 && !busy.has(c.id)) {
       const d = new Date(now.getTime() + 15 * 60000);
       d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
       add({ auto: `lead:${c.id}`, title: `Первый звонок — ${n}`, kind: 'call', clientId: c.id, date: today, time: hhmm(d), important: true });
     }
     if (rules.silence && (c.lastTouchDays || 0) >= 14 && !busy.has(c.id)) add({ auto: `silence:${c.id}:${today}`, title: `Напомнить о себе — ${n}, ${c.lastTouchDays} дн. тишины`, kind: 'msg', clientId: c.id, date: today, time: '', silence: true });
-    if (rules.pin && c.stage === 4 && !busy.has(c.id)) add({ auto: `pin:${c.id}:${today.slice(0, 7)}`, title: `Касание на закреплении — ${n}`, kind: 'call', clientId: c.id, date: today, time: '' });
+    if (rules.pin && c.stage === FUNNEL.last && !busy.has(c.id)) add({ auto: `pin:${c.id}:${today.slice(0, 7)}`, title: `Касание на закреплении — ${n}`, kind: 'call', clientId: c.id, date: today, time: '' });
   }
   if (rules.afterShow) {
     for (const t of tasks) {
       if (t.kind !== 'show' || !t.done || !t.clientId || busy.has(t.clientId)) continue;
       const c = clients.find((x) => x.id === t.clientId);
+      if (c?.outcome) continue;
       add({ auto: `after:${t.id}`, title: `Подборка после показа — ${shortName(c?.name)}`, kind: 'msg', clientId: t.clientId, date: addDays((t.doneAt || today).slice(0, 10), 1), time: '10:00' });
     }
   }

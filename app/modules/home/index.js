@@ -5,13 +5,19 @@ import { activePlan } from '../../core/subscription.js';
 import { planAllows } from '../../core/plans.js';
 import { bellButton } from '../../core/notify.js';
 import { logo, esc, toolsShortcut } from '../../core/ui.js';
-import { clients, STAGES, funnelSums, pipelineTrend, offers, deadlines, tasks } from '../../core/data.js';
+import { columnStats } from '../../core/funnel-logic.js';
+import { meAvatar } from '../../core/me.js';
+import { clients, STAGES, offers } from '../../core/data.js';
+import { listTasks } from '../../core/tasks.js';
+import { allEvents, allTouches } from '../../core/client-links.js';
+import { FUNNEL } from '../../core/client-logic.js';
+import { touchSeries, dealConversion, avgCycle, daySummary, inText, deadlines } from '../../core/metrics.js';
 
-const WEEK = { labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], vals: [5, 7, 3, 0, 0, 0, 0], goal: 4, cur: 2, future: 3, sum: '15 из 28 · цель 4 в день' };
-const MONTH = { labels: ['10 нояб', '17 нояб', '24 нояб', '1 дек'], vals: [18, 24, 21, 15], goal: 20, cur: 3, future: 99, sum: '78 за месяц · цель 20 в неделю' };
+const DL_COLOR = { deal: 'var(--r)', back: 'var(--l2)', task: 'var(--y)' };
+const dm = (iso) => new Date(iso + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
 
 function chart(period, sel) {
-  const d = period === 'week' ? WEEK : MONTH;
+  const d = touchSeries(allTouches(), new Date(), period);
   const max = Math.max(...d.vals, d.goal) * 1.15, H = 80;
   const goalPx = Math.round(d.goal / max * H) + 18;
   const bars = d.vals.map((v, i) => {
@@ -21,7 +27,7 @@ function chart(period, sel) {
       <span class="hb-v" style="opacity:${sel === i || i === d.cur ? 1 : 0}">${fut ? '' : v}</span>
       <span class="hb-b${sel == null ? ' grow-y' : ''}" style="--i:${i};height:${fut ? 6 : Math.max(6, Math.round(v / max * H))}px;background:${bg};box-shadow:${fut ? 'inset 0 0 0 1px var(--ln)' : 'none'}"></span></button>`;
   }).join('');
-  return `<div class="row-between"><div><div class="label">Касания клиентов · демо</div><div style="font-size:13px">${d.sum}</div></div>
+  return `<div class="row-between"><div><div class="label">Касания клиентов</div><div style="font-size:13px">${d.sum}</div></div>
     <div class="seg"><button data-period="week" class="${period === 'week' ? 'on' : ''}">Неделя</button><button data-period="month" class="${period === 'month' ? 'on' : ''}">Месяц</button></div></div>
     <div class="hc"><span class="hc-goal" style="bottom:${goalPx}px"></span>${bars}</div>
     <div class="hc-l">${d.labels.map((l, i) => `<span style="color:${i === d.cur ? 'var(--tx)' : 'var(--mu)'}">${l}</span>`).join('')}</div>`;
@@ -40,18 +46,18 @@ export default {
 
   render() {
     const finance = clientFinance(clients);
-    const pts = pipelineTrend.map((v, i) => [Math.round(4 + i * (122 / 7)), Math.round(52 - (v - 0.5) / 0.75 * 46)]);
-    const line = pts.map((p) => p.join(',')).join(' ');
-    const last = pts[pts.length - 1];
-    const counts = STAGES.map((_, i) => clients.filter((c) => c.stage === i).length);
-    const silence = clients.filter((c) => c.lastTouchDays >= 9).sort((a, b) => b.lastTouchDays - a.lastTouchDays);
-    const overdue = tasks.filter((t) => t.overdue).length;
-    const timed = tasks.filter((t) => t.time && !t.overdue).length;
-    const silent = tasks.filter((t) => t.silence).length;
+    const open = clients.filter((c) => !c.outcome);
+    const counts = STAGES.map((_, i) => open.filter((c) => c.stage === i).length);
+    const sums = STAGES.map((_, i) => columnStats(open.filter((c) => c.stage === i), i).value);
+    const silence = open.filter((c) => c.lastTouchDays >= 9).sort((a, b) => b.lastTouchDays - a.lastTouchDays);
+    const all = listTasks(), day = daySummary(all);
+    const conv = dealConversion(clients, FUNNEL.last), cycle = avgCycle(clients, allEvents());
+    const dl = deadlines(clients, all);
+    const ring = day.total ? Math.round(163 * (1 - day.done / day.total)) : 163;
     return `<div class="screen home">
 <header class="row-between">
   <div style="display:flex;flex-direction:column;gap:8px">${logo(144)}<span class="label">${new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}</span></div>
-  <div style="display:flex;gap:8px;align-items:center">${bellButton()}<a class="avatar tap" href="#/profile" aria-label="Личный профиль" style="width:44px;height:44px">Я</a></div>
+  <div style="display:flex;gap:8px;align-items:center">${bellButton()}<a class="avatar tap" href="#/profile" aria-label="Личный профиль" style="width:44px;height:44px">${meAvatar(44)}</a></div>
 </header>
 
 <section class="card tone-sec">
@@ -59,7 +65,7 @@ export default {
     <div><div class="label">Комиссия в работе</div><div style="font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap">${rub(finance.pipeline)}</div><div class="label">По комиссиям из карточек</div></div>
 
   </div>
-  <div class="kpi3"><div><b>${clients.length}</b><span>клиентов в работе</span></div><div><b>18%</b><span>конверсия · демо</span></div><div><b>11 дн.</b><span>цикл · демо</span></div></div>
+  <div class="kpi3"><div><b>${open.length}</b><span>клиентов в работе</span></div><div><b>${conv == null ? '—' : conv + '%'}</b><span>конверсия в сделку</span></div><div><b>${cycle == null ? '—' : cycle + ' дн.'}</b><span>${cycle == null ? 'цикл · нет закрытых' : 'цикл сделки'}</span></div></div>
 </section>
 
 ${toolsShortcut()}
@@ -67,32 +73,33 @@ ${toolsShortcut()}
 <a class="card tap" href="#/day-plan">
   <div class="row-between"><span class="label">Сегодня</span><b style="font-size:12px;font-weight:500">План дня ›</b></div>
   <div style="display:flex;align-items:center;gap:8px">
-    <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--ln)" stroke-width="3"/><circle cx="30" cy="30" r="26" fill="none" stroke="var(--l2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="109" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" font-size="14" font-weight="600" fill="var(--tx)">2/${tasks.length}</text></svg>
-    <div class="cnt"><b style="color:var(--r)">${overdue}</b><span>просрочено</span></div><div class="cnt"><b>${timed}</b><span>по времени</span></div><div class="cnt"><b style="color:var(--y)">${silent}</b><span>тишина</span></div>
+    <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--ln)" stroke-width="3"/><circle cx="30" cy="30" r="26" fill="none" stroke="var(--l2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="${ring}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" font-size="14" font-weight="600" fill="var(--tx)">${day.done}/${day.total}</text></svg>
+    <div class="cnt"><b style="color:var(--r)">${day.overdue}</b><span>просрочено</span></div><div class="cnt"><b>${day.timed}</b><span>по времени</span></div><div class="cnt"><b style="color:var(--y)">${day.silence}</b><span>тишина</span></div>
   </div>
-  <div class="row-between" style="padding-top:12px;border-top:1px solid var(--ln);font-size:13px"><b style="color:var(--link)">10:00</b><span style="flex:1">Договор Игорю П.</span><span class="label">через 1 ч 30 мин</span></div>
+  <div class="row-between" style="padding-top:12px;border-top:1px solid var(--ln);font-size:13px">${day.next ? `<b style="color:var(--link)">${day.next.time}</b><span style="flex:1">${esc(day.next.title)}</span><span class="label">${inText(day.inMin)}</span>` : '<span class="label">На сегодня задач по времени больше нет</span>'}</div>
 </a>
 
 <section class="card" data-chart></section>
 
 <a class="card tap" href="#/kanban">
-  <div class="row-between"><span class="label">Воронка · ${clients.length} клиентов</span><b style="font-size:12px;font-weight:500">Канбан ›</b></div>
-  ${STAGES.map((s, i) => `<div class="fn"><span class="label" style="width:88px">${s}</span><div class="fn-t"><span style="width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;background:${i === 4 ? 'var(--g)' : i >= 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b>${counts[i]}</b><span class="label" style="width:64px;text-align:right">${funnelSums[i]}</span></div>`).join('')}
+  <div class="row-between"><span class="label">Воронка · ${open.length} в работе</span><b style="font-size:12px;font-weight:500">Канбан ›</b></div>
+  ${STAGES.map((s, i) => `<div class="fn"><span class="label" style="width:88px">${s}</span><div class="fn-t"><span style="width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b>${counts[i]}</b><span class="label" style="width:64px;text-align:right">${sums[i] ? rub(sums[i]) : '—'}</span></div>`).join('')}
 </a>
 
 <section class="card">
   <div class="row-between"><span class="label">Без касания · порог 14 дней</span><span class="label">дни</span></div>
+  ${silence.length ? '' : '<span class="label">Со всеми клиентами были на связи в последние 9 дней</span>'}
   ${silence.map((c) => { const col = c.lastTouchDays > 14 ? 'var(--r)' : 'var(--y)'; return `<a href="#/client?id=${c.id}" style="display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:44px"><div class="row-between" style="font-size:13px"><span>${esc(c.name)}</span><b style="color:${col}">${c.lastTouchDays} дн.</b></div><div class="sl"><span style="width:${Math.min(100, Math.round(c.lastTouchDays / 28 * 100))}%;background:${col}"></span><i></i></div></a>`; }).join('')}
 </section>
 
 <section class="card">
-  <div class="row-between"><span class="label">Ближайшие сроки · 14 дней</span><span class="label">Демонстрация</span></div>
-  <div class="tl"><span class="tl-now"></span>${deadlines.map((d) => `<span class="tl-m" style="left:${Math.round(d.day / 14 * 100)}%;border-color:${d.color}"></span>`).join('')}</div>
-  ${deadlines.map((d) => `<div style="display:flex;gap:10px;font-size:13px"><b style="width:44px;font-size:12px;color:${d.color}">${d.date}</b><span>${esc(d.text)}</span></div>`).join('')}
+  <div class="row-between"><span class="label">Ближайшие сроки · 14 дней</span><span class="label">брони, возвраты, важные задачи</span></div>
+  <div class="tl"><span class="tl-now"></span>${dl.map((d) => `<span class="tl-m" style="left:${Math.round(d.day / 14 * 100)}%;border-color:${DL_COLOR[d.kind]}"></span>`).join('')}</div>
+  ${dl.map((d) => `<a href="${d.clientId ? `#/client?id=${d.clientId}` : '#/day-plan'}" style="display:flex;gap:10px;font-size:13px"><b style="width:44px;font-size:12px;color:${DL_COLOR[d.kind]}">${dm(d.date)}</b><span>${esc(d.text)}</span></a>`).join('') || '<span class="label">Сроков нет. Здесь появятся окончания броней из сделок, даты «Отложено до» и важные задачи</span>'}
 </section>
 
 ${planAllows(activePlan(), 'comfort') ? `<section class="card tap" data-offers style="touch-action:pan-y">
-  <div class="row-between"><span class="label">Условия · демонстрация</span><span class="label" data-offer-n>1 / ${offers.length}</span></div>
+  <div class="row-between"><span class="label">Условия · пример</span><span class="label" data-offer-n>1 / ${offers.length}</span></div>
   <div data-offer>${offerCard(0)}</div>
 </section>` : ''}
 </div>`;
