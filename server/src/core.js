@@ -33,6 +33,16 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
   const requireTool = (userId, tool) => {
     if (!planAllows(activePlan(userId), TOOL_ACCESS[tool])) throw new CoreError('plan_required', 403);
   };
+  // Договор: название, номер, дата, статус + связи с клиентом и объектом, срок и заметка (шифруется целиком)
+  const isDate = (v) => v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v);
+  const str = (v, max) => (v == null ? '' : typeof v === 'string' && v.length <= max ? v : null);
+  const contractBody = ({ title, number, date, status, clientId, objectId, until, note } = {}) => {
+    const b = { title: typeof title === 'string' ? title.trim() : '', number: str(number, 64), date: str(date, 10), status,
+      clientId: str(clientId, 64), objectId: str(objectId, 64), until: str(until, 10), note: str(note, 500) };
+    if (!b.title || b.title.length > 160 || !['Черновик', 'На подписании', 'Подписан'].includes(status) ||
+        Object.values(b).includes(null) || !isDate(b.date) || !isDate(b.until)) throw new CoreError('invalid_contract');
+    return b;
+  };
   const transaction = (callback) => {
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -189,17 +199,24 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
         .map((row) => ({ ...JSON.parse(c.decrypt(row.body_enc)), id: row.id }));
     },
 
-    addContract(userId, { title, number, date, status }) {
+    addContract(userId, body) {
       requireTool(userId, 'contracts');
-      const name = typeof title === 'string' ? title.trim() : '';
-      if (!name || name.length > 160 || !['Черновик', 'На подписании', 'Подписан'].includes(status)) throw new CoreError('invalid_contract');
-      if (typeof number !== 'string' || number.length > 64 || typeof date !== 'string' ||
-          (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
-            new Date(date).toISOString().slice(0, 10) !== date))) throw new CoreError('invalid_contract');
       const id = randomUUID();
-      run('INSERT INTO contracts (id, user_id, body_enc, created_at) VALUES (?, ?, ?, ?)',
-        id, userId, c.encrypt(JSON.stringify({ title: name, number, date, status })), now());
+      run('INSERT INTO contracts (id, user_id, body_enc, created_at) VALUES (?, ?, ?, ?)', id, userId, c.encrypt(JSON.stringify(contractBody(body))), now());
       return { id };
+    },
+
+    updateContract(userId, id, body) {
+      requireTool(userId, 'contracts');
+      const r = run('UPDATE contracts SET body_enc = ? WHERE id = ? AND user_id = ?', c.encrypt(JSON.stringify(contractBody(body))), String(id), userId);
+      if (!r.changes) throw new CoreError('not_found', 404);
+      return { id };
+    },
+
+    removeContract(userId, id) {
+      requireTool(userId, 'contracts');
+      if (!run('DELETE FROM contracts WHERE id = ? AND user_id = ?', String(id), userId).changes) throw new CoreError('not_found', 404);
+      return { ok: true };
     },
 
     // ---------- воронка ----------

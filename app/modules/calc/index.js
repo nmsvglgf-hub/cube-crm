@@ -1,6 +1,8 @@
 import { backLink } from '../../core/ui.js';
 import { formatMoneyInput, parseMoneyInput } from '../../core/finance.js';
 import { mortgageSchedule } from './mortgage.js';
+import { scenarios } from './calc.js';
+import { copyText, shareTelegram } from '../../core/telegram.js';
 import { byId } from '../../core/data.js';
 import { parseMoney } from '../../core/client-logic.js';
 import { addEvent } from '../../core/client-links.js';
@@ -50,6 +52,14 @@ export default {
           <p class="label">Расчёт по введённой ставке. Страховка и комиссии не учитываются.</p>
         </section>
       </div>
+      <section class="card ways" aria-label="Способы покупки" data-ways>
+        <div class="row-between ways-head"><div><h2 class="h2">Способы покупки</h2><p class="label">Сколько нужно на старте, в месяц и всего — по одной цене объекта.</p></div>
+          <div class="ways-params"><label>Скидка за 100% оплату, %<input class="input" type="text" inputmode="decimal" data-way="discount" value="5"></label>
+          <label>Удорожание при семейной, %<input class="input" type="text" inputmode="decimal" data-way="markup" value="7"></label></div></div>
+        <div class="ways-grid" data-ways-list></div>
+        <div class="ways-actions"><button class="btn ghost" type="button" data-ways-copy>Копировать</button><button class="btn ghost" type="button" data-ways-tg>Отправить в Telegram</button><button class="btn ghost" type="button" data-ways-print>Сохранить PDF</button><span class="label" role="status" data-ways-status></span></div>
+        <p class="label">Семейная ипотека — 6% на тот же срок, рассрочка — 24 месяца, цена +3%, взнос от 30%. Условия банков и застройщиков уточняйте.</p>
+      </section>
       <details class="card mortgage-schedule" id="mortgage-schedule" data-schedule>
         <summary>График платежей</summary>
         <div class="mortgage-scroll" tabindex="0" aria-label="Таблица платежей">
@@ -101,7 +111,8 @@ export default {
     root.querySelector('[data-save-calc]')?.addEventListener('click', () => {
       const pay = root.querySelector('[data-payment]').textContent;
       if (!client || pay === '—') return;
-      addEvent(client.id, 'calc', `Расчёт ипотеки: ${field('price').value} ₽, взнос ${field('deposit').value} ₽, ${field('years').value} лет под ${field('rate').value}% — платёж ${pay}`);
+      const easiest = ways.filter((w) => w.monthly).reduce((a, b) => (!a || b.upfront < a.upfront ? b : a), null);
+      addEvent(client.id, 'calc', `Расчёт ипотеки: ${field('price').value} ₽, взнос ${field('deposit').value} ₽, ${field('years').value} лет под ${field('rate').value}% — платёж ${pay}${easiest ? `. Меньше всего на старте: ${easiest.name}, ${rub(Math.round(easiest.upfront))}` : ''}`);
       root.querySelector('[data-saved]').textContent = 'Сохранено в ленту клиента';
     });
     show.addEventListener('click', (event) => {
@@ -110,6 +121,35 @@ export default {
       schedule.scrollIntoView({ block: 'nearest' });
       schedule.querySelector('summary').focus();
     });
+    // Способы покупки — из тех же стоимости, взноса, срока и ставки
+    let ways = [];
+    const waysBox = root.querySelector('[data-ways]');
+    const wayStatus = root.querySelector('[data-ways-status]');
+    function renderWays() {
+      const price = parseMoneyInput(field('price').value), deposit = parseMoneyInput(field('deposit').value) || 0;
+      const years = parseMoneyInput(field('years').value), rate = parseMoneyInput(field('rate').value);
+      const num = (k, d) => { const v = parseMoneyInput(root.querySelector(`[data-way="${k}"]`).value); return Number.isFinite(v) && v >= 0 && v < 100 ? v : d; };
+      const ok = price > 0 && deposit < price && Number.isInteger(years) && years >= 1 && years <= 30 && Number.isFinite(rate) && rate >= 0 && rate <= 100;
+      waysBox.hidden = !ok;
+      if (!ok) return;
+      ways = scenarios({ price: price / 1e6, down: deposit / price * 100, years, rate, discount: num('discount', 5), markup: num('markup', 7) });
+      // Полная оплата всегда дешевле в итоге; для клиента без всей суммы важно, где меньше на старте
+      const min = (list, k) => list.reduce((a, b) => (b[k] < a[k] ? b : a));
+      const cheapest = min(ways, 'total'), easiest = min(ways.filter((w) => w.monthly), 'upfront');
+      const badge = (w) => [w === cheapest && 'Дешевле всего в итоге', w === easiest && 'Меньше всего на старте'].filter(Boolean).join(' · ');
+      root.querySelector('[data-ways-list]').innerHTML = ways.map((w) => `<div class="ways-item${badge(w) ? ' best' : ''}">
+        <div class="row-between"><b>${w.name}</b>${badge(w) ? `<span class="ways-badge">${badge(w)}</span>` : ''}</div>
+        <span class="label">${esc(w.terms)}</span>
+        <dl><div><dt>На старте</dt><dd>${rub(Math.round(w.upfront))}</dd></div><div><dt>В месяц</dt><dd>${w.monthly ? rub(Math.round(w.monthly)) : '—'}</dd></div>
+        <div><dt>Всего</dt><dd>${rub(Math.round(w.total))}</dd></div><div><dt>${w.over < 0 ? 'Экономия' : 'Переплата'}</dt><dd>${rub(Math.abs(Math.round(w.over)))}</dd></div></dl></div>`).join('');
+    }
+    const waysText = () => [`Сравнение способов покупки · ${field('price').value} ₽`, ...ways.map((w) =>
+      `${w.name} (${w.terms}): на старте ${rub(Math.round(w.upfront))}${w.monthly ? `, в месяц ${rub(Math.round(w.monthly))}` : ''}, всего ${rub(Math.round(w.total))}`)].join('\n');
+    root.addEventListener('input', (event) => { if (event.target.dataset.way || event.target.dataset.value || event.target.dataset.range) renderWays(); });
+    root.querySelector('[data-ways-copy]').addEventListener('click', async () => { wayStatus.textContent = await copyText(waysText()) ? 'Скопировано' : 'Не удалось скопировать'; });
+    root.querySelector('[data-ways-tg]').addEventListener('click', () => shareTelegram(waysText()));
+    root.querySelector('[data-ways-print]').addEventListener('click', () => window.print());
     renderResult();
+    renderWays();
   }
 };

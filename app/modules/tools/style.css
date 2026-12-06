@@ -13,3 +13,7 @@
 .tools-item-top{width:100%}
 .tools-pro{border:1px solid var(--ln);box-shadow:none;padding:24px}
 .tools-plan{color:var(--mu);font-size:var(--fs-xs);border:1px solid var(--ln);border-radius:var(--radius);padding:4px 8px}
+.tools-recent{flex-direction:row;align-items:center;gap:14px;padding:14px 18px;width:100%;max-width:1040px}
+.tools-recent .tools-item-icon{width:40px;height:40px;border-radius:var(--radius)}
+.tools-recent-copy{display:flex;flex-direction:column;flex:1;min-width:0}
+.tools-recent>svg{color:var(--mu)}

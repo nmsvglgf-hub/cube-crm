@@ -1,7 +1,8 @@
 // Карточка объекта: статус на каждой площадке, статистика, характеристики, история цены, управление.
 import { icon } from '../../core/icons.js';
 import { backLink, esc } from '../../core/ui.js';
-import { getObject, totals, archiveObject, STATUS, rub } from '../../core/objects.js';
+import { getObject, listObjects, isDemoObject, totals, archiveObject, STATUS, rub } from '../../core/objects.js';
+import { vsMarket } from '../../core/market.js';
 import { PLATFORMS, STEPS, visibleFields, label, summary, firstInvalidStep } from '../../core/object-rules.js';
 import { isConnected } from '../../core/integrations.js';
 import { clients, byId } from '../../core/data.js';
@@ -55,8 +56,13 @@ export default {
     <span class="h1">${d.price ? rub(d.price) : 'Цена не указана'}</span>
     <span style="font-size:15px">${esc(summary(d))}</span>
     <span class="label" style="font-size:13px">${esc([d.complex, d.building, d.city, d.address].filter(Boolean).join(' · '))}</span>
+    ${(() => { // Объект против рынка: медиана цены за м² похожих объектов своей базы (демо — только для демо)
+      const m = d.deal === 'sale' && vsMarket(o, listObjects().filter((x) => isDemoObject(o.id) || !isDemoObject(x.id)));
+      return m ? `<span class="ob-market ${m.diff > 5 ? 'up' : m.diff < -5 ? 'down' : ''}">${m.diff === 0 ? 'По рынку' : `${m.diff > 0 ? 'Дороже' : 'Дешевле'} рынка на ${Math.abs(m.diff)}%`} · медиана ${rub(m.median)} / м² по ${m.count} ${m.scope === 'rooms' ? 'похожим' : 'объектам города'} <a class="link" href="#/market">Аналитика ›</a></span>` : '';
+    })()}
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
       <a class="btn primary" href="#/object-new?id=${o.id}">${icon('edit', 18)} ${ready ? 'Редактировать' : 'Дозаполнить'}</a>
+      <a class="btn ghost" href="#/promo?object=${encodeURIComponent(o.id)}">Объявление</a>
       ${o.status === 'active' ? '<button class="btn ghost" data-archive>Снять с публикации</button>' : ''}
     </div>
   </div>

@@ -20,3 +20,20 @@
 .mortgage-scroll th,.mortgage-scroll td{padding:10px;text-align:right;border-bottom:1px solid var(--ln)}
 .mortgage-scroll thead{position:sticky;top:0;background:var(--s1)}
 .calc-client{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.ways{gap:16px;padding:clamp(16px,3vw,28px)}
+.ways h2,.ways p{margin:0}
+.ways-head{align-items:flex-end;flex-wrap:wrap;gap:16px}
+.ways-params{display:flex;flex-wrap:wrap;gap:12px}
+.ways-params label{display:grid;gap:6px;font-size:var(--fs-sm);color:var(--mu)}
+.ways-params .input{width:120px}
+.ways-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.ways-item{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--ln);border-radius:var(--radius)}
+.ways-item.best{border-color:var(--link);background:var(--accent-soft)}
+.ways-item dl{display:grid;gap:6px;margin:6px 0 0}
+.ways-item dl div{display:flex;justify-content:space-between;gap:8px}
+.ways-item dt{color:var(--mu);font-size:var(--fs-sm)}
+.ways-item dd{margin:0;font-weight:500}
+.ways-badge{font-size:var(--fs-xs);color:var(--link);font-weight:600}
+.ways-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* PDF: только расчёт, без меню и кнопок */
+@media print{.sidebar,.side-toggle,.tabbar,.fab,.mortgage-header a,.ways-actions,.ways-params,.mortgage-result .btn,.mortgage-inputs input[type=range],.calc-client .btn{display:none!important}.card{break-inside:avoid}}

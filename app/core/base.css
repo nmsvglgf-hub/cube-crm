@@ -260,6 +260,28 @@ body.bare.side-collapsed{--side:0px}
 .tool-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
 .tool-detail-line{border-top:1px solid var(--ln);padding:12px 0}
 .tool-detail-line>span{display:block}
+/* Инструменты: промо, договоры, аналитика, новостройки */
+.tool-detail-line .label{display:block}
+.promo-item{gap:10px}
+.promo-title{font-weight:600}
+.promo-out{white-space:pre-wrap;padding:12px 14px;border-radius:var(--radius);background:var(--s2);line-height:1.55}
+.promo-gaps{color:var(--y)}
+.promo-actions,.promo-foot,.contracts-form-actions,.contracts-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.contracts-check{display:flex!important;align-items:center;gap:8px;font-size:var(--fs-sm)}
+.contracts-check input{width:auto;accent-color:var(--ink)}
+.contracts-head,.market-head{flex-wrap:wrap;gap:12px}
+.contracts-filter{display:flex;flex-wrap:wrap;gap:6px}
+.contracts-line{display:flex;flex-direction:column;gap:6px}
+.contracts-top{gap:12px;align-items:flex-start}
+.contracts-status{width:auto!important;min-height:36px;font-size:var(--fs-sm)}
+.contracts-links{display:flex;flex-wrap:wrap;gap:12px;font-size:var(--fs-sm)}
+.contracts-until{font-size:var(--fs-sm)}
+.contracts-until.soon{color:var(--y)}
+.contracts-until.late{color:var(--r);font-weight:500}
+.market-row{display:flex;justify-content:space-between;gap:12px}
+.market-nums{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.nb-row{color:inherit;text-decoration:none;gap:12px}
+.nb-offer{display:flex;gap:10px}
 
 /* Общая плотность, навигация и состояния дизайн-контракта v2. */
 .screen{min-width:0}

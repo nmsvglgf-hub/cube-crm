@@ -28,6 +28,8 @@ const DEMO = [
 
 export const listObjects = () => [...read(KEY, []), ...DEMO];
 export const getObject = (id) => listObjects().find((o) => o.id === id);
+// Демо-объекты не должны искажать аналитику агента; копия демо после правки тоже считается демо
+export const isDemoObject = (id) => DEMO.some((o) => o.id === id);
 
 // Сохранить объект; platforms — куда отправить на публикацию (статус «на модерации»)
 export function saveObject({ id, data, status, platforms = [] }) {

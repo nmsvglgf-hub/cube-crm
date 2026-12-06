@@ -23,3 +23,6 @@
 .ob-person{display:flex;align-items:center;gap:10px;min-height:48px}
 .ob-seller{display:flex;flex-wrap:wrap;gap:8px}
 .ob-seller .input{flex:1 1 180px}
+.ob-market{font-size:var(--fs-sm);color:var(--mu)}
+.ob-market.up{color:var(--r)}
+.ob-market.down{color:var(--g)}

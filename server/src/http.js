@@ -65,6 +65,8 @@ export function createApi(core, { staticDir = null, secureCookie = false } = {})
     ['PUT', '/api/subscription', (req, b) => core.requestPlan(user(req).id, b.plan)],
     ['GET', '/api/contracts', (req) => core.contracts(user(req).id)],
     ['POST', '/api/contracts', (req, b) => core.addContract(user(req).id, b)],
+    ['PUT', '/api/contracts/:id', (req, b, p) => core.updateContract(user(req).id, p.id, b)],
+    ['DELETE', '/api/contracts/:id', (req, b, p) => core.removeContract(user(req).id, p.id)],
     ['GET', '/api/funnel', (req) => core.funnel(user(req).id)],
     ['POST', '/api/deals', (req, b) => core.createDeal(user(req).id, b)],
     ['POST', '/api/deals/:id/stage', (req, b, p) => core.moveDeal(user(req).id, p.id, b.stageId)],
