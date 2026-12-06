@@ -622,5 +622,5 @@ svg circle[stroke-dasharray="163"]{animation:v3-ring 900ms var(--ease) 200ms bot
 @media (min-width:900px){.cd-compose{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cd-side{max-height:62vh;overflow:auto;padding-right:4px}}
 .tpl-group{display:flex;flex-direction:column}
 .tpl-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--ln)}
-.tpl-actions{display:flex;gap:8px}
-.tpl-upload-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tpl-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cd-chips{display:flex;flex-wrap:wrap;gap:6px}

@@ -214,6 +214,30 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
       return { id };
     },
 
+    // Шаблоны договоров: { id: { title, text, role, hidden } }
+    templates(userId) {
+      requireTool(userId, 'contracts');
+      return Object.fromEntries(all('SELECT id, body_enc FROM contract_templates WHERE user_id = ?', userId).map((r) => [r.id, JSON.parse(c.decrypt(r.body_enc))]));
+    },
+
+    saveTemplate(userId, id, { title, text, role, hidden } = {}) {
+      requireTool(userId, 'contracts');
+      const b = { title: typeof title === 'string' ? title.trim() : '', text: str(text, 40000), role, hidden: hidden === true };
+      if (!/^[\w-]{1,64}$/.test(String(id)) || !b.title || b.title.length > 120 || b.text === null ||
+          !['buyer', 'seller', 'principal', 'tenant', 'landlord'].includes(role)) throw new CoreError('invalid_template');
+      const exists = one('SELECT 1 AS x FROM contract_templates WHERE user_id = ? AND id = ?', userId, id);
+      if (!exists && one('SELECT COUNT(*) AS n FROM contract_templates WHERE user_id = ?', userId).n >= 200) throw new CoreError('template_limit');
+      run('INSERT INTO contract_templates (id, user_id, body_enc, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, id) DO UPDATE SET body_enc = excluded.body_enc, updated_at = excluded.updated_at',
+        String(id), userId, c.encrypt(JSON.stringify(b)), now());
+      return { id };
+    },
+
+    removeTemplate(userId, id) {
+      requireTool(userId, 'contracts');
+      run('DELETE FROM contract_templates WHERE user_id = ? AND id = ?', userId, String(id));
+      return { ok: true };
+    },
+
     removeContract(userId, id) {
       requireTool(userId, 'contracts');
       if (!run('DELETE FROM contracts WHERE id = ? AND user_id = ?', String(id), userId).changes) throw new CoreError('not_found', 404);

@@ -226,6 +226,18 @@ test('тариф ядра ограничивает число клиентов �
   assert.throws(() => core.removeContract(other, id), { code: 'not_found' });
   assert.deepEqual(core.removeContract(userId, id), { ok: true });
   assert.deepEqual(core.contracts(userId), []);
+  // Шаблоны: свой и правка стандартной, шифруются, чужому не видны; плохие — отказ
+  core.saveTemplate(userId, 'own1', { title: 'Мой ДКП', text: 'Продавец [ФИО продавца]', role: 'seller' });
+  core.saveTemplate(userId, 'advance', { title: 'Аванс', text: '', role: 'buyer', hidden: true });
+  core.saveTemplate(userId, 'own1', { title: 'Мой ДКП v2', text: 'Продавец [ФИО продавца]', role: 'seller' });
+  assert.deepEqual(core.templates(userId), { own1: { title: 'Мой ДКП v2', text: 'Продавец [ФИО продавца]', role: 'seller', hidden: false }, advance: { title: 'Аванс', text: '', role: 'buyer', hidden: true } });
+  assert.ok(!db.prepare('SELECT body_enc FROM contract_templates').all().some((r) => r.body_enc.includes('Мой ДКП')));
+  assert.deepEqual(core.templates(other), {});
+  assert.throws(() => core.saveTemplate(userId, 'x', { title: '', text: 'a', role: 'buyer' }), { code: 'invalid_template' });
+  assert.throws(() => core.saveTemplate(userId, '../x', { title: 'a', text: 'a', role: 'buyer' }), { code: 'invalid_template' });
+  assert.throws(() => core.saveTemplate(userId, 'x', { title: 'a', text: 'a', role: 'boss' }), { code: 'invalid_template' });
+  core.removeTemplate(userId, 'advance');
+  assert.deepEqual(Object.keys(core.templates(userId)), ['own1']);
 });
 
 test('блокировку не обойти параллельными запросами', async () => {

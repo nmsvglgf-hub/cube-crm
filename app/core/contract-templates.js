@@ -1,6 +1,6 @@
 // Рыбы договоров рынка недвижимости. Поля в [скобках] заполняются из клиента, объекта, сделки и профиля агента;
 // чего нет в карточках — агент вписывает сам. Тексты — основа для правки юристом, не готовая юридическая консультация.
-// shortcut: свои (загруженные) шаблоны хранятся в этом браузере; когда появится хранилище файлов в ядре — переносить туда.
+// Свои шаблоны и правки стандартных хранит core/template-store.js; здесь — тексты и слияние.
 import { amountWords } from './template-fill.js';
 import { parseMoney } from './client-logic.js';
 import { summary } from './object-rules.js';
@@ -280,14 +280,13 @@ export function contractValues({ client, object, agent = {}, role = 'buyer', tod
   return v;
 }
 
-// Свои шаблоны агента (загруженные из файла)
-const KEY = 'cube-contract-templates-v1';
-const readOwn = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
-const writeOwn = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } };
-export const listTemplates = () => [...TEMPLATES, ...readOwn().map((t) => ({ ...t, own: true, group: 'Мои шаблоны' }))];
-export const getTemplate = (id) => listTemplates().find((t) => t.id === id);
-export function addTemplate({ title, text, role = 'buyer' }) {
-  const t = { id: 'own' + Date.now(), title: String(title).slice(0, 120) || 'Мой шаблон', text: String(text).slice(0, 40000), role };
-  return writeOwn([...readOwn(), t]) ? t : null;
+// Список шаблонов: стандартные с правками агента (hidden — скрыта) + свои. records: { id: { title, text, role, hidden } }
+export function mergeTemplates(records = {}) {
+  const base = new Set(TEMPLATES.map((t) => t.id));
+  const std = TEMPLATES.filter((t) => !records[t.id]?.hidden).map((t) => (records[t.id] ? { ...t, ...records[t.id], group: t.group, edited: true } : t));
+  const own = Object.entries(records).filter(([id, r]) => !base.has(id) && !r.hidden).map(([id, r]) => ({ ...r, id, own: true, group: 'Мои шаблоны' }));
+  return [...std, ...own];
 }
-export const removeTemplate = (id) => writeOwn(readOwn().filter((t) => t.id !== id));
+export const hiddenTemplates = (records = {}) => TEMPLATES.filter((t) => records[t.id]?.hidden);
+// Поля, которые конструктор заполнит сам при этой стороне клиента
+export const autoFields = (role) => Object.keys(contractValues({ client: {}, role }));

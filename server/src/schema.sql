@@ -103,3 +103,12 @@ CREATE TABLE IF NOT EXISTS contracts (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS contracts_owner ON contracts(user_id, created_at);
+
+-- Шаблоны договоров агента: свои рыбы и правки стандартных (id стандартной — её id), тело шифруется
+CREATE TABLE IF NOT EXISTS contract_templates (
+  id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body_enc TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, id)
+);

@@ -7,14 +7,15 @@ import { addEvent } from '../../core/client-links.js';
 import { iso } from '../../core/task-logic.js';
 
 import { contracts, STATUSES, FIELDS, pick } from '../../core/contracts.js';
-import { listTemplates, addTemplate, removeTemplate, ROLES } from '../../core/contract-templates.js';
+import { listTemplates, removeTemplate, resetTemplate, hiddenList, syncTemplates } from '../../core/template-store.js';
 import { openContracts } from '../../core/contract-dialog.js';
 import { docxToText } from '../../core/docx.js';
 
-// Библиотека рыб по группам + загрузка своих (.docx, .txt)
+// Библиотека рыб по группам: заполнить, править, удалить; скрытые стандартные можно вернуть
 const library = () => {
-  const all = listTemplates(), groups = [...new Set(all.map((t) => t.group))];
-  return groups.map((g) => `<div class="tpl-group"><span class="label">${esc(g)}</span>${all.filter((t) => t.group === g).map((t) => `<div class="tpl-item" data-tpl="${esc(t.id)}"><span>${esc(t.title)}</span><span class="tpl-actions"><button class="btn ghost" type="button" data-fill>Заполнить</button>${t.own ? '<button class="btn ghost" type="button" data-del-tpl aria-label="Удалить шаблон">Удалить</button>' : ''}</span></div>`).join('')}</div>`).join('');
+  const all = listTemplates(), groups = [...new Set(all.map((t) => t.group))], hidden = hiddenList();
+  return groups.map((g) => `<div class="tpl-group"><span class="label">${esc(g)}</span>${all.filter((t) => t.group === g).map((t) => `<div class="tpl-item" data-tpl="${esc(t.id)}"><span>${esc(t.title)}${t.edited ? ' <span class="label">· изменён</span>' : ''}</span><span class="tpl-actions"><button class="btn primary" type="button" data-fill>Заполнить</button><button class="btn ghost" type="button" data-edit-tpl>Править</button><button class="btn ghost" type="button" data-del-tpl aria-label="Удалить шаблон «${esc(t.title)}»">Удалить</button></span></div>`).join('')}</div>`).join('')
+    + (hidden.length ? `<div class="tpl-group"><span class="label">Удалённые стандартные</span>${hidden.map((t) => `<div class="tpl-item" data-tpl="${esc(t.id)}"><span class="label">${esc(t.title)}</span><span class="tpl-actions"><button class="btn ghost" type="button" data-restore>Вернуть</button></span></div>`).join('')}</div>` : '');
 };
 const objectName = (o) => (o ? [summary(o.data), o.data.city].filter(Boolean).join(' · ') : '');
 const daysLeft = (until) => Math.round((new Date(until) - new Date(iso(new Date()))) / 864e5);
@@ -25,9 +26,8 @@ export default {
     const objects = listObjects().filter((o) => o.status !== 'archived');
     return `<div class="screen tool-detail contracts"><div>${backLink('#/tools')}<h1 class="h1">Договорная база</h1></div>
       <section class="card"><div class="row-between contracts-head"><div><h2 class="h2">Шаблоны договоров</h2><p class="label">Рыбы ключевых договоров. Данные клиента, объекта, сделки и ваши подставятся сами, остальное — вписать. Перед подписанием покажите юристу.</p></div>
-        <label class="btn ghost tpl-upload">Загрузить шаблон<input type="file" accept=".docx,.txt,.md" data-upload class="sr-only"></label></div>
-        <div class="tpl-upload-opts" data-upload-opts hidden><label>Клиент в этом договоре —<select class="input" data-upload-role>${ROLES.map(([id, n]) => `<option value="${id}">${n}</option>`).join('')}</select></label></div>
-        <p class="label">В своём шаблоне отметьте поля квадратными скобками: [ФИО покупателя], [цена], [адрес объекта] — их заполнит конструктор.</p>
+        <span class="tpl-actions"><button class="btn ghost" type="button" data-new-tpl>Новый шаблон</button><label class="btn ghost tpl-upload">Загрузить файл<input type="file" accept=".docx,.txt,.md" data-upload class="sr-only"></label></span></div>
+        <p class="label">Свои рыбы — из Word (.docx) или текста. Поля отметьте квадратными скобками: [ФИО покупателя], [цена], [адрес объекта] — конструктор заполнит их из карточек. Шаблоны сохраняются в аккаунте и доступны на всех устройствах.</p>
         <div data-library>${library()}</div><span class="label" role="status" data-tpl-status></span></section>
       <form class="card tool-detail-form">
         <h2 class="h2" data-form-title>Добавить договор вручную</h2>
@@ -64,11 +64,19 @@ export default {
 
     // Шаблоны: заполнить, загрузить свой, удалить свой
     const lib = root.querySelector('[data-library]'), tplStatus = root.querySelector('[data-tpl-status]');
-    lib.addEventListener('click', (e) => {
+    const redraw = () => { lib.innerHTML = library(); };
+    const changed = () => { redraw(); load(); };
+    syncTemplates().then(redraw);
+    root.querySelector('[data-new-tpl]').addEventListener('click', () => openContracts({ view: 'template', onChange: changed }));
+    lib.addEventListener('click', async (e) => {
       const id = e.target.closest('[data-tpl]')?.dataset.tpl;
       if (!id) return;
-      if (e.target.closest('[data-fill]')) openContracts({ view: 'compose', templateId: id, onChange: load });
-      if (e.target.closest('[data-del-tpl]') && confirm('Удалить свой шаблон? Созданные из него договоры останутся.')) { removeTemplate(id); lib.innerHTML = library(); }
+      try {
+        if (e.target.closest('[data-fill]')) openContracts({ view: 'compose', templateId: id, onChange: changed });
+        if (e.target.closest('[data-edit-tpl]')) openContracts({ view: 'template', templateId: id, onChange: changed });
+        if (e.target.closest('[data-del-tpl]') && confirm('Удалить шаблон? Созданные из него договоры останутся; стандартный можно будет вернуть.')) { await removeTemplate(id); redraw(); }
+        if (e.target.closest('[data-restore]')) { await resetTemplate(id); redraw(); }
+      } catch { tplStatus.textContent = 'Не удалось изменить шаблон.'; }
     });
     root.querySelector('[data-upload]').addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -78,12 +86,11 @@ export default {
       try {
         const text = /\.docx$/i.test(file.name) ? await docxToText(await file.arrayBuffer()) : await file.text();
         if (!text.trim()) throw new Error('empty');
-        const t = addTemplate({ title: file.name.replace(/\.(docx|txt|md)$/i, ''), text, role: root.querySelector('[data-upload-role]').value });
-        lib.innerHTML = library();
-        tplStatus.textContent = t ? `Шаблон «${t.title}» добавлен в «Мои шаблоны». Полей в скобках: ${(text.match(/\[[^\]]+\]/g) || []).length}.` : 'Не хватило места в браузере для шаблона.';
+        // Файл открывается в редакторе: проверить текст, расставить [поля], выбрать сторону клиента — и сохранить
+        tplStatus.textContent = '';
+        openContracts({ view: 'template', draft: { title: file.name.replace(/\.(docx|txt|md)$/i, ''), text }, onChange: changed });
       } catch { tplStatus.textContent = 'Не удалось прочитать файл. Подходят .docx (Word) и .txt; старый .doc сохраните как .docx.'; }
     });
-    root.querySelector('[data-upload-opts]').hidden = false;
 
     function draw() {
       const counts = Object.fromEntries(STATUSES.map((s) => [s, records.filter((r) => r.status === s).length]));
