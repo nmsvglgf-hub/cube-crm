@@ -11,6 +11,7 @@ import { startRouter } from './router.js';
 import { openTaskSheet } from './task-sheet.js';
 import { openClientPeek } from './client-peek.js';
 import { detectSession, needsLogin, logout } from './session.js';
+import { cloudPull, cloudForget } from './cloud.js';
 
 applyTheme();
 initTelegram();
@@ -77,8 +78,10 @@ document.addEventListener('click', (e) => {
 document.addEventListener('click', async (e) => {
   if (!e.target.closest('[data-logout]')) return;
   e.preventDefault();
+  if (!(await cloudForget())) { alert('Нет связи с сервером: последние изменения ещё не сохранены. Выйдите, когда появится интернет.'); return; }
   await logout();
   location.hash = '#/login';
+  location.reload();
 });
 
 const outlet = document.getElementById('app');
@@ -91,4 +94,7 @@ skip.textContent = 'К основному содержимому';
 skip.addEventListener('click', (event) => { event.preventDefault(); outlet.focus(); });
 document.body.prepend(skip);
 // Сначала узнаём, есть ли сервер ядра и вошёл ли агент; без сервера — демо-режим
-detectSession().finally(() => startRouter(outlet, createShell(outlet), needsLogin));
+// Вошёл — база с сервера; если она отличается от браузерной, перезапуск (экраны читают её при загрузке)
+detectSession()
+  .then(() => cloudPull().catch(() => false))
+  .then((changed) => { if (changed) location.reload(); else startRouter(outlet, createShell(outlet), needsLogin); }, () => startRouter(outlet, createShell(outlet), needsLogin));

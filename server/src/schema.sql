@@ -112,3 +112,12 @@ CREATE TABLE IF NOT EXISTS contract_templates (
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, id)
 );
+
+-- Рабочая база агента из приложения: клиенты, объекты, задачи, лента, связи, профиль. Один ключ — один раздел, тело шифруется
+CREATE TABLE IF NOT EXISTS user_data (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  key TEXT NOT NULL,
+  body_enc TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, key)
+);

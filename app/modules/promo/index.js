@@ -4,6 +4,7 @@ import { label, summary } from '../../core/object-rules.js';
 import { clients, byId } from '../../core/data.js';
 import { copyText, shareTelegram } from '../../core/telegram.js';
 import { fill, gaps } from '../../core/template-fill.js';
+import { cloudSave } from '../../core/cloud.js';
 
 const KEY = 'cube-promo-templates-v1';
 const DEFAULTS = [
@@ -12,7 +13,7 @@ const DEFAULTS = [
   { id: 'msg', title: 'Сообщение клиенту', text: 'Здравствуйте, [имя]! Нашёл объект под ваш запрос: [краткое описание]. Цена — [цена]. Если подходит, пришлю планировку и предложу время просмотра.' }
 ];
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) && v.length ? v : DEFAULTS; } catch { return DEFAULTS; } };
-const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* без хранилища — до перезагрузки */ } };
+const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); cloudSave(KEY); } catch { /* без хранилища — до перезагрузки */ } };
 
 // Значения для [скобок] из объекта и клиента
 function values(o, c) {

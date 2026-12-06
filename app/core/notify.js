@@ -4,10 +4,11 @@ import { clients } from './data.js';
 import { listTasks } from './tasks.js';
 import { allTouches } from './client-links.js';
 import { buildNotifications } from './metrics.js';
+import { cloudSave } from './cloud.js';
 
 const KEY = 'cube-read';
 const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch { return new Set(); } };
-const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* без хранилища — до перезагрузки */ } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify([...s])); cloudSave(KEY); } catch { /* без хранилища — до перезагрузки */ } };
 
 export const notifications = () => buildNotifications(clients, listTasks(), allTouches());
 export const isRead = (id) => load().has(id);

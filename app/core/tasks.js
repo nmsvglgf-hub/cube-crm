@@ -3,13 +3,14 @@
 import { clients, tasks as seedRows, saveClient } from './data.js';
 import { getUi } from './store.js';
 import { iso, hhmm, addDays, nextRepeat, autoTasks, shiftTask } from './task-logic.js';
+import { cloudSave } from './cloud.js';
 
 const KEY = 'cube-tasks';
 const SEEDED = 'cube-tasks-seeded';
 
 function read() { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; } }
 function write(all) {
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* без хранилища — до перезагрузки */ }
+  try { localStorage.setItem(KEY, JSON.stringify(all)); cloudSave(KEY); } catch { /* без хранилища — до перезагрузки */ }
 }
 
 // Демо-задачи из data.js один раз становятся настоящими, с датами.
@@ -23,7 +24,7 @@ function seed() {
     address: /показ/i.test(t.title) ? 'Мытищи, ЖК у станции' : ''
   }));
   const all = read();
-  try { localStorage.setItem(KEY, JSON.stringify([...demo, ...all.filter((t) => !demo.some((d) => d.id === t.id))])); localStorage.setItem(SEEDED, '1'); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify([...demo, ...all.filter((t) => !demo.some((d) => d.id === t.id))])); localStorage.setItem(SEEDED, '1'); cloudSave(KEY); cloudSave(SEEDED); } catch {}
 }
 
 const RULES_DEFAULT = { lead: true, silence: true, afterShow: true, pin: true };

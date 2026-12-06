@@ -3,6 +3,7 @@
 
 import { canAddClient } from './plans.js';
 import { activePlan } from './subscription.js';
+import { cloudSave } from './cloud.js';
 
 export const STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
@@ -43,6 +44,7 @@ export function saveClient(client) {
   const next = records.some((c) => c.id === record.id) ? records.map((c) => (c.id === record.id ? record : c)) : records.concat(record);
   // При ошибке записи карточка остаётся в режиме редактирования.
   localStorage.setItem(CLIENTS_KEY, JSON.stringify(next));
+  cloudSave(CLIENTS_KEY);
   clients.splice(0, clients.length, ...next);
   return record;
 }
@@ -77,5 +79,6 @@ export const byId = (id) => clients.find((c) => c.id === id);
 export function removeClient(id) {
   const next = readClients().filter((c) => c.id !== id);
   localStorage.setItem(CLIENTS_KEY, JSON.stringify(next));
+  cloudSave(CLIENTS_KEY);
   clients.splice(0, clients.length, ...next);
 }

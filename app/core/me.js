@@ -2,6 +2,7 @@
 // Хранится на этом устройстве уменьшенным квадратом JPEG — фото с телефона весит мегабайты, а здесь ~30 КБ.
 // shortcut: фото только в localStorage этого браузера; при работе с сервером — загрузить в /api/me, когда появится профиль на ядре.
 import { touchList, touchesSince } from './metrics.js';
+import { cloudSave } from './cloud.js';
 
 const KEY = 'cube-profile-photo';
 export const PHOTO_SIZE = 320;
@@ -11,7 +12,7 @@ export function myPhoto() {
   try { return localStorage.getItem(KEY) || ''; } catch { return ''; }
 }
 export function setMyPhoto(dataUrl) {
-  try { if (dataUrl) localStorage.setItem(KEY, dataUrl); else localStorage.removeItem(KEY); }
+  try { if (dataUrl) localStorage.setItem(KEY, dataUrl); else localStorage.removeItem(KEY); cloudSave(KEY); }
   catch { return false; } // место в хранилище кончилось
   dispatchEvent(new Event('cube:me'));
   return true;
@@ -85,7 +86,7 @@ export function profileErrors(p) {
 export function saveProfile(p) {
   const n = normProfile(p), e = profileErrors(n);
   if (Object.keys(e).length) return { errors: e };
-  try { localStorage.setItem(PKEY, JSON.stringify(n)); } catch { return { errors: { name: 'Не удалось сохранить: браузер не даёт места' } }; }
+  try { localStorage.setItem(PKEY, JSON.stringify(n)); cloudSave(PKEY); } catch { return { errors: { name: 'Не удалось сохранить: браузер не даёт места' } }; }
   dispatchEvent(new Event('cube:me'));
   return { profile: n };
 }

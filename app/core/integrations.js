@@ -1,6 +1,7 @@
 // Подключения площадок и мессенджеров: описание для экрана «Интеграции» и статус подключения.
 // Ключи доступа браузер не хранит: в рабочей версии они уходят на сервер (server/, PUT /api/integrations/:platform)
 // и лежат там зашифрованными. shortcut: без сервера (демо) сохраняется только отметка «подключено».
+import { cloudSave } from './cloud.js';
 
 const KEY = 'cube-integrations';
 
@@ -100,7 +101,7 @@ export const isConnected = (id) => !!read()[id];
 export function setConnected(id, on) {
   const s = read();
   if (on) s[id] = new Date().toLocaleDateString('ru-RU'); else delete s[id];
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify(s)); cloudSave(KEY); } catch {}
 }
 export const connectedAt = (id) => read()[id] || null;
 

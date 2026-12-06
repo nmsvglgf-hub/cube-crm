@@ -7,7 +7,7 @@ import { CoreError } from './core.js';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
 const COOKIE = 'cube_session';
 
-const MAX_BODY = 256 * 1024; // договор из рыбы — до 40 000 знаков кириллицей
+const MAX_BODY = 2 * 1024 * 1024; // раздел рабочей базы (клиенты, лента) — до 1,5 млн знаков
 
 function readJson(req) {
   return new Promise((resolve, reject) => {
@@ -67,6 +67,8 @@ export function createApi(core, { staticDir = null, secureCookie = false } = {})
     ['POST', '/api/contracts', (req, b) => core.addContract(user(req).id, b)],
     ['PUT', '/api/contracts/:id', (req, b, p) => core.updateContract(user(req).id, p.id, b)],
     ['DELETE', '/api/contracts/:id', (req, b, p) => core.removeContract(user(req).id, p.id)],
+    ['GET', '/api/data', (req) => core.data(user(req).id)],
+    ['PUT', '/api/data/:key', (req, b, p) => core.saveData(user(req).id, p.key, b.value ?? null)],
     ['GET', '/api/contract-templates', (req) => core.templates(user(req).id)],
     ['PUT', '/api/contract-templates/:id', (req, b, p) => core.saveTemplate(user(req).id, p.id, b)],
     ['DELETE', '/api/contract-templates/:id', (req, b, p) => core.removeTemplate(user(req).id, p.id)],

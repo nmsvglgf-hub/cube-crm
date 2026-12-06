@@ -6,10 +6,11 @@ import { listTasks, reassignTasks } from './tasks.js';
 import { health, matchObjects, mergeClients, relationLabel } from './client-logic.js';
 import { OUTCOMES, outcomeLabel } from './funnel-logic.js';
 import { touchList, lastTouchDays } from './metrics.js';
+import { cloudSave } from './cloud.js';
 
 const K = { links: 'cube-client-objects', rel: 'cube-client-relations', ev: 'cube-client-events', seeded: 'cube-client-events-seeded' };
 const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* без хранилища — до перезагрузки */ } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); cloudSave(k); } catch { /* без хранилища — до перезагрузки */ } };
 // Местное время, как у задач (doneAt): иначе лента сортируется вперемешку
 const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 
@@ -20,7 +21,7 @@ if (!localStorage.getItem(K.seeded)) {
     { id: 'e2', clientId: 'a', type: 'calc', text: 'Расчёт: рассрочка против ипотеки', at: '2026-11-27T12:00' },
     { id: 'e3', clientId: 'a', type: 'meet', text: 'Первая встреча, запрос записан голосом', at: '2026-11-25T12:00' }]);
   write(K.links, [...read(K.links), { clientId: 'i', objectId: 'o2', role: 'buyer', status: 'liked', at: '2026-12-01T12:00' }]);
-  try { localStorage.setItem(K.seeded, '1'); } catch {}
+  try { localStorage.setItem(K.seeded, '1'); cloudSave(K.seeded); } catch {}
 }
 
 // ── Лента событий ──

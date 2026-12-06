@@ -1,6 +1,7 @@
 // Ядро: аккаунты, вход, привязка Telegram, воронка.
 // Работает с любой базой с интерфейсом node:sqlite (prepare/get/all/run); HTTP — отдельно, в http.js.
 import { PLANS, TOOL_ACCESS, planAllows, canAddClient } from '../../app/core/plans.js';
+import { SYNC_KEYS } from '../../app/core/cloud-logic.js';
 import { readFileSync } from 'node:fs';
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { hashPassword, verifyPassword, generatePassword, generateCode, newToken, sha256, makeCipher, normalizeEmail, normalizePhone } from './crypto.js';
@@ -11,6 +12,7 @@ export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 export const CODE_MS = 10 * 60 * 1000;
 export const RESEND_MS = 60 * 1000; // новый код на тот же логин — не чаще раза в минуту
 export const PLATFORMS = ['avito', 'cian', 'yandex', 'domclick', 'telegram', 'whatsapp', 'max', 'vk', 'phone', 'calendar', 'email', 'mytax'];
+export const DATA_KEYS = new Set(SYNC_KEYS); // разделы рабочей базы — тот же список, что синхронизирует приложение
 export const DEFAULT_STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
 export class CoreError extends Error {
@@ -212,6 +214,20 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
       const r = run('UPDATE contracts SET body_enc = ? WHERE id = ? AND user_id = ?', c.encrypt(JSON.stringify(contractBody(body))), String(id), userId);
       if (!r.changes) throw new CoreError('not_found', 404);
       return { id };
+    },
+
+    // Рабочая база агента: разделы приложения (ключи хранилища браузера) целиком, зашифрованы.
+    // shortcut: раздел перезаписывается целиком (последняя запись побеждает) — при работе с двух устройств одновременно правка одного может затереть другое; при команде — переходить на записи по одной.
+    data(userId) {
+      return Object.fromEntries(all('SELECT key, body_enc FROM user_data WHERE user_id = ?', userId).map((r) => [r.key, c.decrypt(r.body_enc)]));
+    },
+
+    saveData(userId, key, value) {
+      if (!DATA_KEYS.has(key) || !(value === null || (typeof value === 'string' && value.length <= 1_500_000))) throw new CoreError('invalid_data');
+      if (value === null) run('DELETE FROM user_data WHERE user_id = ? AND key = ?', userId, key);
+      else run('INSERT INTO user_data (user_id, key, body_enc, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET body_enc = excluded.body_enc, updated_at = excluded.updated_at',
+        userId, key, c.encrypt(value), now());
+      return { ok: true };
     },
 
     // Шаблоны договоров: { id: { title, text, role, hidden } }

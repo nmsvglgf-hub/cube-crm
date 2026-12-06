@@ -286,3 +286,20 @@ test('регистрация: пользователь и этапы — одн�
   await assert.rejects(core.register({ email: 'a@b.ru' }));
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
 });
+
+test('рабочая база агента: разделы шифруются, у каждого свои, чужие ключи — отказ', async () => {
+  const { db, core } = setup();
+  const a = (await core.register({ email: 'data-a@example.com' })).userId;
+  const b = (await core.register({ email: 'data-b@example.com' })).userId;
+  const clients = JSON.stringify([{ id: 'x', name: 'Анна Тестова', phone: '+79990000000' }]);
+  core.saveData(a, 'cube-local-clients-v1', clients);
+  core.saveData(a, 'cube-tasks', '[]');
+  core.saveData(a, 'cube-tasks', '[{"id":"t"}]');
+  assert.deepEqual(core.data(a), { 'cube-local-clients-v1': clients, 'cube-tasks': '[{"id":"t"}]' });
+  assert.deepEqual(core.data(b), {});
+  assert.ok(!db.prepare('SELECT body_enc FROM user_data').all().some((r) => r.body_enc.includes('Анна')));
+  assert.throws(() => core.saveData(a, 'axis-ui', '{}'), { code: 'invalid_data' });
+  assert.throws(() => core.saveData(a, 'cube-tasks', 42), { code: 'invalid_data' });
+  core.saveData(a, 'cube-tasks', null);
+  assert.deepEqual(Object.keys(core.data(a)), ['cube-local-clients-v1']);
+});

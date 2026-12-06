@@ -2,10 +2,11 @@
 // shortcut: хранение в браузере; когда фронт подключится к ядру (server/) — читать и писать через /api/objects.
 
 import { isConnected } from './integrations.js';
+import { cloudSave } from './cloud.js';
 
 const KEY = 'cube-objects', DRAFT = 'cube-object-draft';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); cloudSave(k); return true; } catch { return false; } };
 
 // Статистика за 14 дней по площадке: просмотры по дням + итоги
 const series = (base, seed) => Array.from({ length: 14 }, (_, i) => Math.max(0, Math.round(base * (0.6 + ((i * 7 + seed * 13) % 10) / 12) + i * base * 0.03)));

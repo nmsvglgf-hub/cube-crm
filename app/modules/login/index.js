@@ -2,6 +2,7 @@
 // Вход через Telegram — только внутри Telegram и только если Telegram привязан в «Интеграциях».
 import { logoSvg } from '../../core/ui.js';
 import { api, apiMode, refreshUser } from '../../core/session.js';
+import { cloudPull } from '../../core/cloud.js';
 import { haptic } from '../../core/telegram.js';
 
 const ERR = {
@@ -67,7 +68,7 @@ export default {
       err.textContent = ok.textContent = '';
       root.querySelectorAll('.lg-tabs [data-view]').forEach((b) => { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-selected', b.dataset.view === v); });
     };
-    const enter = async () => { await refreshUser(); haptic('medium'); location.hash = '#/home'; };
+    const enter = async () => { await refreshUser(); const changed = await cloudPull().catch(() => false); haptic('medium'); location.hash = '#/home'; if (changed) location.reload(); };
     const run = async (fn) => {
       err.textContent = '';
       const btn = form.querySelector('.btn.primary');
