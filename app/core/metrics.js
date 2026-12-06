@@ -2,9 +2,14 @@
 // Чистые функции: всё, что видно цифрой на главной, веб-главной, в профиле и уведомлениях, считается здесь.
 // Проверка — node --test (metrics.test.js).
 
+import { iso } from './task-logic.js';
+
 export const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, '0');
-export const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const isoDay = iso;
+// Подпись даты «6 дек» и цвет срока по виду — общие для главной и веб-главной
+export const dayMonth = (iso) => new Date(iso + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+export const DEADLINE_COLOR = { deal: 'var(--r)', back: 'var(--l2)', task: 'var(--y)' };
 const at = (s) => new Date(String(s).length === 10 ? s + 'T00:00' : s);
 const dayStart = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY);

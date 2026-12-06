@@ -11,10 +11,8 @@ import { clients, STAGES, offers } from '../../core/data.js';
 import { listTasks } from '../../core/tasks.js';
 import { allEvents, allTouches } from '../../core/client-links.js';
 import { FUNNEL } from '../../core/client-logic.js';
-import { touchSeries, dealConversion, avgCycle, daySummary, inText, deadlines } from '../../core/metrics.js';
+import { touchSeries, dealConversion, avgCycle, daySummary, inText, deadlines, dayMonth, DEADLINE_COLOR } from '../../core/metrics.js';
 
-const DL_COLOR = { deal: 'var(--r)', back: 'var(--l2)', task: 'var(--y)' };
-const dm = (iso) => new Date(iso + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
 
 function chart(period, sel) {
   const d = touchSeries(allTouches(), new Date(), period);
@@ -94,8 +92,8 @@ ${toolsShortcut()}
 
 <section class="card">
   <div class="row-between"><span class="label">Ближайшие сроки · 14 дней</span><span class="label">брони, возвраты, важные задачи</span></div>
-  <div class="tl"><span class="tl-now"></span>${dl.map((d) => `<span class="tl-m" style="left:${Math.round(d.day / 14 * 100)}%;border-color:${DL_COLOR[d.kind]}"></span>`).join('')}</div>
-  ${dl.map((d) => `<a href="${d.clientId ? `#/client?id=${d.clientId}` : '#/day-plan'}" style="display:flex;gap:10px;font-size:13px"><b style="width:44px;font-size:12px;color:${DL_COLOR[d.kind]}">${dm(d.date)}</b><span>${esc(d.text)}</span></a>`).join('') || '<span class="label">Сроков нет. Здесь появятся окончания броней из сделок, даты «Отложено до» и важные задачи</span>'}
+  <div class="tl"><span class="tl-now"></span>${dl.map((d) => `<span class="tl-m" style="left:${Math.round(d.day / 14 * 100)}%;border-color:${DEADLINE_COLOR[d.kind]}"></span>`).join('')}</div>
+  ${dl.map((d) => `<a href="${d.clientId ? `#/client?id=${d.clientId}` : '#/day-plan'}" style="display:flex;gap:10px;font-size:13px"><b style="width:44px;font-size:12px;color:${DEADLINE_COLOR[d.kind]}">${dayMonth(d.date)}</b><span>${esc(d.text)}</span></a>`).join('') || '<span class="label">Сроков нет. Здесь появятся окончания броней из сделок, даты «Отложено до» и важные задачи</span>'}
 </section>
 
 ${planAllows(activePlan(), 'comfort') ? `<section class="card tap" data-offers style="touch-action:pan-y">

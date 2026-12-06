@@ -1,8 +1,8 @@
 // Хранилище задач: одно на всё приложение (план дня, главная, окно задачи, календарь).
 // shortcut: задачи живут в localStorage этого браузера; когда появится таблица tasks в ядре — читать/писать через API.
-import { clients, tasks as planRows, saveClient } from './data.js';
+import { clients, tasks as seedRows, saveClient } from './data.js';
 import { getUi } from './store.js';
-import { iso, hhmm, addDays, nextRepeat, isOverdue, autoTasks, shiftTask } from './task-logic.js';
+import { iso, hhmm, addDays, nextRepeat, autoTasks, shiftTask } from './task-logic.js';
 
 const KEY = 'cube-tasks';
 const SEEDED = 'cube-tasks-seeded';
@@ -10,14 +10,13 @@ const SEEDED = 'cube-tasks-seeded';
 function read() { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; } }
 function write(all) {
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* без хранилища — до перезагрузки */ }
-  sync(all);
 }
 
 // Демо-задачи из data.js один раз становятся настоящими, с датами.
 function seed() {
   if (localStorage.getItem(SEEDED)) return;
   const today = iso(new Date());
-  const demo = planRows.filter((t) => !t.silence).map((t) => ({
+  const demo = seedRows.filter((t) => !t.silence).map((t) => ({
     id: t.id, title: t.title, clientId: t.clientId, important: !!t.important, done: false, remind: '60',
     kind: /показ/i.test(t.title) ? 'show' : /договор|pdf/i.test(t.title) ? 'docs' : /ответ|напис/i.test(t.title) ? 'msg' : 'call',
     date: t.overdue ? addDays(today, -1) : today, time: t.overdue ? '' : t.time,
@@ -29,16 +28,6 @@ function seed() {
 
 const RULES_DEFAULT = { lead: true, silence: true, afterShow: true, pin: true };
 export const rules = () => ({ ...RULES_DEFAULT, ...(getUi().taskRules || {}) });
-
-// Строки для главной и старых экранов (формат core/data.js tasks): только открытые на сегодня и раньше.
-function sync(all) {
-  const now = new Date(), today = iso(now);
-  const rows = all.filter((t) => !t.done && t.date && t.date <= today).map((t) => ({
-    ...t, overdue: isOverdue(t, now) && t.date < today,
-    time: t.date < today ? 'вчера' : t.time
-  }));
-  planRows.splice(0, planRows.length, ...rows);
-}
 
 export function listTasks() {
   const all = read();
@@ -87,4 +76,3 @@ export function moveOpen(toDate, onlyOverdue = false) {
 }
 
 seed();
-sync(listTasks());

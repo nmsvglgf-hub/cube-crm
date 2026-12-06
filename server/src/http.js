@@ -20,7 +20,9 @@ function readJson(req) {
     });
     req.on('end', () => {
       if (!chunks.length) return resolve({});
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { reject(new CoreError('bad_json')); }
+      let v;
+      try { v = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reject(new CoreError('bad_json')); }
+      resolve(v && typeof v === 'object' ? v : {}); // null, число, строка — как пустое тело
     });
     req.on('error', reject);
   });
@@ -34,6 +36,19 @@ export function createApi(core, { staticDir = null, secureCookie = false } = {})
   const setSession = (res, t, maxAgeSec) => res.setHeader('set-cookie', `${COOKIE}=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAgeSec}${secureCookie ? '; Secure' : ''}`);
   const SESSION_ENDS = new Set(['/api/auth/login', '/api/auth/reset/confirm', '/api/auth/password', '/api/auth/telegram/login']);
   const user = (req) => core.me(token(req));
+
+  // Запросы, которые шлют письмо или SMS: не больше LIMIT в час с одного адреса — иначе ими рассылают спам за наш счёт.
+  // shortcut: счётчик в памяти одного процесса, адрес — от соединения; за прокси или при нескольких процессах — хранить в базе и брать адрес у прокси
+  const LIMITED = new Set(['/api/auth/register', '/api/auth/reset/request']), LIMIT = 10, HOUR = 3600_000;
+  const hits = new Map();
+  const tooMany = (req, path) => {
+    if (!LIMITED.has(path)) return false;
+    const t = Date.now(), k = path + ' ' + req.socket.remoteAddress;
+    if (hits.size > 10_000) for (const [key, list] of hits) if (t - list.at(-1) > HOUR) hits.delete(key);
+    const list = (hits.get(k) || []).filter((x) => t - x < HOUR);
+    list.push(t); hits.set(k, list);
+    return list.length > LIMIT;
+  };
 
   // [метод, путь (с :параметрами), обработчик(req, body, params)]
   const routes = [
@@ -71,6 +86,7 @@ export function createApi(core, { staticDir = null, secureCookie = false } = {})
       for (const r of routes) {
         const m = r.method === req.method && url.pathname.match(r.re);
         if (!m) continue;
+        if (tooMany(req, url.pathname)) return send(429, { error: 'too_many' });
         const params = Object.fromEntries(r.names.map((n, i) => [n, decodeURIComponent(m[i + 1])]));
         const body = req.method === 'GET' ? {} : await readJson(req);
         const out = await r.fn(req, body, params);
@@ -89,6 +105,7 @@ export function createApi(core, { staticDir = null, secureCookie = false } = {})
       send(404, { error: 'not_found' });
     } catch (e) {
       if (e instanceof CoreError) return send(e.status, { error: e.code });
+      if (e instanceof URIError) return send(404, { error: 'not_found' }); // испорченный %-код в адресе
       console.error(e);
       send(500, { error: 'server_error' });
     }

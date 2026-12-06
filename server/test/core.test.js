@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { createCore, verifyInitData, MAX_FAILED, LOCK_MS } from '../src/core.js';
+import { createCore, verifyInitData, MAX_FAILED, LOCK_MS, CODE_MS, RESEND_MS } from '../src/core.js';
 import { createApi } from '../src/http.js';
 import { hashPassword, verifyPassword, makeCipher, normalizePhone, normalizeEmail } from '../src/crypto.js';
 
@@ -213,4 +213,51 @@ test('тариф ядра ограничивает число клиентов �
   const { id } = core.addContract(userId, contract);
   assert.deepEqual(core.contracts(userId), [{ ...contract, id }]);
   assert.ok(!db.prepare('SELECT body_enc FROM contracts').get().body_enc.includes(contract.title));
+});
+
+test('блокировку не обойти параллельными запросами', async () => {
+  const { core, passwordOf } = setup();
+  await core.register({ email: 'a@b.ru' });
+  const guesses = Array.from({ length: 20 }, (_, i) => (i === 19 ? passwordOf() : 'wrong-' + i));
+  const res = await Promise.allSettled(guesses.map((password) => core.login({ login: 'a@b.ru', password })));
+  const checked = res.filter((r) => r.status === 'fulfilled' || r.reason.code === 'bad_credentials').length;
+  assert.ok(checked < MAX_FAILED, `проверено паролей: ${checked}`);
+  assert.equal(res.at(-1).reason?.code, 'locked', 'верный пароль 20-м — уже после блокировки');
+});
+
+test('код сброса: новый запрос не даёт новых попыток', async () => {
+  const { core, sent, tick } = setup();
+  await core.register({ email: 'a@b.ru' });
+  const codes = () => sent.filter((m) => m.kind === 'reset').map((m) => m.text.match(/\d{6}/)[0]);
+  await core.requestReset({ login: 'a@b.ru' });
+  await core.requestReset({ login: 'a@b.ru' });
+  assert.equal(codes().length, 1, 'повтор в ту же минуту — без нового письма');
+  for (let i = 0; i < 5; i++) await assert.rejects(core.resetPassword({ login: 'a@b.ru', code: 'x' + i, newPassword: 'пароль-новый-1' }), { code: 'bad_code' });
+  tick(RESEND_MS + 1);
+  await core.requestReset({ login: 'a@b.ru' });
+  await assert.rejects(core.resetPassword({ login: 'a@b.ru', code: codes().at(-1), newPassword: 'пароль-новый-1' }), { code: 'bad_code' }, 'попытки кончились — и верный код не принят');
+  tick(CODE_MS + 1);
+  await core.requestReset({ login: 'a@b.ru' });
+  await core.resetPassword({ login: 'a@b.ru', code: codes().at(-1), newPassword: 'пароль-новый-1' });
+});
+
+test('HTTP: лимит писем с одного адреса, пустое и испорченное тело', async () => {
+  const { core } = setup();
+  const server = createApi(core).listen(0);
+  const base = `http://localhost:${server.address().port}`;
+  const post = (path, body) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body }).then((r) => r.status);
+  try {
+    assert.equal(await post('/api/auth/login', 'null'), 401, 'null — как пустое тело, а не 500');
+    assert.equal((await fetch(base + '/api/deals/%E0%A4%A/stage', { method: 'POST' })).status, 404);
+    for (let i = 0; i < 10; i++) assert.equal(await post('/api/auth/reset/request', JSON.stringify({ login: `u${i}@b.ru` })), 200);
+    assert.equal(await post('/api/auth/reset/request', JSON.stringify({ login: 'u@b.ru' })), 429);
+    assert.equal(await post('/api/auth/register', JSON.stringify({ email: 'new@b.ru' })), 200, 'у регистрации свой счётчик');
+  } finally { server.close(); }
+});
+
+test('регистрация: пользователь и этапы — одной записью', async () => {
+  const { db, core } = setup();
+  db.exec("CREATE TRIGGER no_stages BEFORE INSERT ON stages BEGIN SELECT RAISE(ABORT, 'сбой'); END");
+  await assert.rejects(core.register({ email: 'a@b.ru' }));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
 });

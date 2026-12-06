@@ -9,6 +9,7 @@ export const MAX_FAILED = 5;
 export const LOCK_MS = 15 * 60 * 1000;
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 export const CODE_MS = 10 * 60 * 1000;
+export const RESEND_MS = 60 * 1000; // новый код на тот же логин — не чаще раза в минуту
 export const PLATFORMS = ['avito', 'cian', 'yandex', 'domclick', 'telegram', 'whatsapp', 'max', 'vk', 'phone', 'calendar', 'email', 'mytax'];
 export const DEFAULT_STAGES = ['Лид', 'Подбор', 'Расчёт', 'Показ', 'Закрепление'];
 
@@ -59,6 +60,7 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
 
   function startSession(userId) {
     const token = newToken();
+    run('DELETE FROM sessions WHERE expires_at < ?', now()); // просроченные не копятся
     run('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)', sha256(token), userId, now() + SESSION_MS);
     return token;
   }
@@ -77,10 +79,13 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
         throw new CoreError('exists', 409);
       }
       const password = generatePassword();
-      const id = randomUUID();
-      run('INSERT INTO users (id, email_idx, email_enc, phone_idx, phone_enc, pass_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        id, c.index(e), c.encrypt(e), c.index(p), c.encrypt(p), await hashPassword(password), now());
-      DEFAULT_STAGES.forEach((name, pos) => run('INSERT INTO stages (id, user_id, name, pos) VALUES (?, ?, ?, ?)', randomUUID(), id, name, pos));
+      const id = randomUUID(), passHash = await hashPassword(password);
+      // Пользователь и его этапы — одной записью: без этапов аккаунт не сможет завести клиента
+      transaction(() => {
+        run('INSERT INTO users (id, email_idx, email_enc, phone_idx, phone_enc, pass_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          id, c.index(e), c.encrypt(e), c.index(p), c.encrypt(p), passHash, now());
+        DEFAULT_STAGES.forEach((name, pos) => run('INSERT INTO stages (id, user_id, name, pos) VALUES (?, ?, ?, ?)', randomUUID(), id, name, pos));
+      });
       await notify({ to: e ? { email: e } : { phone: p }, kind: 'password', text: `Ваш пароль для входа в cube CRM: ${password}` });
       return { userId: id };
     },
@@ -88,11 +93,14 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
     async login({ login, password }) {
       const u = findUser(login);
       if (!u) { await verifyPassword(String(password || ''), DUMMY_HASH); throw new CoreError('bad_credentials', 401); }
-      if (u.locked_until > now()) throw new CoreError('locked', 429);
+      // Попытка занимается в базе до проверки пароля: параллельные запросы не читают один и тот же старый счётчик
+      const lock = () => { run('UPDATE users SET failed = 0, locked_until = ? WHERE id = ?', now() + LOCK_MS, u.id); return new CoreError('locked', 429); };
+      const attempt = one('UPDATE users SET failed = failed + 1 WHERE id = ? AND locked_until <= ? RETURNING failed', u.id, now());
+      if (!attempt) throw new CoreError('locked', 429);
+      if (attempt.failed > MAX_FAILED) throw lock();
       if (!(await verifyPassword(String(password || ''), u.pass_hash))) {
-        const failed = u.failed + 1;
-        run('UPDATE users SET failed = ?, locked_until = ? WHERE id = ?', failed >= MAX_FAILED ? 0 : failed, failed >= MAX_FAILED ? now() + LOCK_MS : 0, u.id);
-        throw new CoreError(failed >= MAX_FAILED ? 'locked' : 'bad_credentials', failed >= MAX_FAILED ? 429 : 401);
+        if (attempt.failed >= MAX_FAILED) throw lock();
+        throw new CoreError('bad_credentials', 401);
       }
       run('UPDATE users SET failed = 0, locked_until = 0 WHERE id = ?', u.id);
       return { token: startSession(u.id) };
@@ -121,8 +129,12 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
     async requestReset({ login }) {
       const u = findUser(login);
       if (!u) return { ok: true };
+      run('DELETE FROM reset_codes WHERE expires_at < ?', now());
+      const prev = one('SELECT expires_at FROM reset_codes WHERE user_id = ?', u.id);
+      if (prev && prev.expires_at - CODE_MS > now() - RESEND_MS) return { ok: true }; // код только что ушёл
       const code = generateCode();
-      run('INSERT INTO reset_codes (user_id, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0) ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0',
+      // Попытки не обнуляются, пока прежний код действует: иначе «запросил код → 5 попыток» повторяется без конца
+      run('INSERT INTO reset_codes (user_id, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0) ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at',
         u.id, c.index('reset:' + code), now() + CODE_MS);
       const l = parseLogin(login);
       await notify({ to: { [l.kind]: l.value }, kind: 'reset', text: `Код для смены пароля cube CRM: ${code}. Действует 10 минут.` });

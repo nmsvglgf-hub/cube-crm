@@ -6,17 +6,15 @@ import { clients, STAGES, news } from '../../core/data.js';
 import { columnStats } from '../../core/funnel-logic.js';
 import { listTasks, completeTask, reopenTask } from '../../core/tasks.js';
 import { depositStage } from '../../core/funnel.js';
-import { daySummary, deadlines, isoDay } from '../../core/metrics.js';
+import { daySummary, deadlines, isoDay, dayMonth, DEADLINE_COLOR } from '../../core/metrics.js';
 
-const DL_COLOR = { deal: 'var(--r)', back: 'var(--l2)', task: 'var(--y)' };
-const dm = (iso) => new Date(iso + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
 // Задачи веб-главной: просроченные и сегодняшние, сначала невыполненные по времени
 function todayTasks() {
   const t0 = isoDay(new Date());
   return listTasks().filter((t) => t.date === t0 || (!t.done && t.date && t.date < t0))
     .sort((a, b) => a.done - b.done || `${a.date}${a.time || '99'}`.localeCompare(`${b.date}${b.time || '99'}`));
 }
-const taskRow = (t, t0) => `<div style="display:flex;align-items:center;gap:12px"><button class="chk${t.done ? ' on' : ''}" data-task="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Вернуть в работу' : 'Отметить выполненной'}: ${esc(t.title)}"><i></i></button><b style="width:44px;font-size:12px;color:${!t.done && t.date < t0 ? 'var(--r)' : 'var(--mu)'}">${t.date < t0 ? dm(t.date) : t.time || '—'}</b><span style="flex:1;${t.done ? 'text-decoration:line-through;color:var(--mu)' : ''}">${esc(t.title)}</span></div>`;
+const taskRow = (t, t0) => `<div style="display:flex;align-items:center;gap:12px"><button class="chk${t.done ? ' on' : ''}" data-task="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Вернуть в работу' : 'Отметить выполненной'}: ${esc(t.title)}"><i></i></button><b style="width:44px;font-size:12px;color:${!t.done && t.date < t0 ? 'var(--r)' : 'var(--mu)'}">${t.date < t0 ? dayMonth(t.date) : t.time || '—'}</b><span style="flex:1;${t.done ? 'text-decoration:line-through;color:var(--mu)' : ''}">${esc(t.title)}</span></div>`;
 function tasksBox() {
   const list = todayTasks(), t0 = isoDay(new Date());
   return `<div class="row-between"><span class="h2">Задачи на сегодня</span><span class="label">${list.filter((t) => t.done).length} из ${list.length}</span></div>
@@ -83,7 +81,7 @@ ${toolsShortcut()}
     <span class="h2">Требуют внимания</span>
     ${silence.length ? '' : '<span class="label">Все клиенты на связи</span>'}
     ${silence.map((c) => { const col = c.lastTouchDays > 14 ? 'var(--r)' : 'var(--y)'; return `<a href="#/client?id=${c.id}" style="display:flex;flex-direction:column;gap:6px"><div class="row-between" style="font-size:13px"><span>${esc(c.name)}</span><b style="color:${col}">${c.lastTouchDays} дн.</b></div><div class="wd-prog"><span style="width:${Math.min(100, Math.round(c.lastTouchDays / 28 * 100))}%;background:${col}"></span></div></a>`; }).join('')}
-    <div style="padding-top:10px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:8px"><span class="label">Ближайшие сроки</span>${dl.slice(0, 3).map((d) => `<a href="${d.clientId ? `#/client?id=${d.clientId}` : '#/day-plan'}" style="display:flex;gap:10px;font-size:13px"><b style="width:44px;color:${DL_COLOR[d.kind]}">${dm(d.date)}</b><span>${esc(d.text)}</span></a>`).join('') || '<span class="label">На 14 дней сроков нет</span>'}</div>
+    <div style="padding-top:10px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:8px"><span class="label">Ближайшие сроки</span>${dl.slice(0, 3).map((d) => `<a href="${d.clientId ? `#/client?id=${d.clientId}` : '#/day-plan'}" style="display:flex;gap:10px;font-size:13px"><b style="width:44px;color:${DEADLINE_COLOR[d.kind]}">${dayMonth(d.date)}</b><span>${esc(d.text)}</span></a>`).join('') || '<span class="label">На 14 дней сроков нет</span>'}</div>
   </section>
 </div>
 </div>`;
