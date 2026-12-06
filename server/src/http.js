@@ -99,7 +99,7 @@ export function createApi(core, { staticDir = null, secureCookie = false } = {})
         if (rel.startsWith('..')) return send(404, { error: 'not_found' });
         const body = await readFile(join(staticDir, rel)).catch(() => null);
         if (!body) return send(404, { error: 'not_found' });
-        res.writeHead(200, { 'content-type': TYPES[extname(rel)] || 'application/octet-stream', 'x-content-type-options': 'nosniff' });
+        res.writeHead(200, { 'content-type': TYPES[extname(rel)] || 'application/octet-stream', 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache' }); // браузер сверяет файлы при каждой загрузке — правки видны сразу
         return res.end(body);
       }
       send(404, { error: 'not_found' });

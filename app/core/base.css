@@ -11,8 +11,8 @@ button{cursor:pointer}
 ::selection{background:var(--selection-bg);color:var(--selection-text)}
 
 /* Логотип: однолинейный SVG, цвет = основной текст (чёрный / белый) */
-.brand{color:var(--tx);display:inline-flex}
-.brand svg{display:block;height:auto}
+.brand{color:var(--tx);display:inline-flex;flex:none}
+.brand svg{display:block;width:100%;height:auto;aspect-ratio:336/96} /* Safari без явной ширины схлопывает SVG во flex */
 
 /* Один короткий переход экрана, без каскада рабочих данных. */
 .page-enter{animation:rise var(--normal) var(--ease)}
