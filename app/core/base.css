@@ -74,7 +74,8 @@ body.bare .sidebar,body.bare .side-toggle,body.bare .tabbar,body.bare .fab{displ
   body.side-collapsed .side-toggle{transform:translateX(14px);top:16px}
   .side-brand{display:flex;justify-content:center;min-height:60px;padding:0 0 16px;color:var(--tx)}
   .side-brand .brand{display:none}
-  .side-brand .side-icon{display:none}
+  .side-brand .side-icon{display:flex;width:40px;height:40px;margin-top:52px;color:var(--tx)} /* под кнопкой сворачивания */
+  .side-icon svg{width:100%;height:100%}
   .side-link{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--radius);color:var(--mu);transition:background var(--fast),color var(--fast)}
   .side-link:hover{color:var(--tx);background:var(--hover)}
   .side-link.on{color:var(--tx);background:var(--hover);box-shadow:none}
@@ -317,7 +318,8 @@ button:disabled{cursor:not-allowed}
  .ts{border-radius:var(--radius-dialog);box-shadow:var(--dialog-shadow)}
  body.side-collapsed .side-link{justify-content:center;padding:0}
  body.side-collapsed .side-link span,body.side-collapsed .side-brand .brand,body.side-collapsed .side-group,body.side-collapsed .side-profile>span:last-child{display:none}
- body.side-collapsed .side-brand{min-height:64px;padding:0}
+ body.side-collapsed .side-brand{min-height:64px;padding:0 0 12px}
+ body.side-collapsed .side-brand .side-icon{display:flex}
  body.side-collapsed .side-bottom{flex-direction:column;padding:12px 0 0}
 }
 @media (min-width:1024px){

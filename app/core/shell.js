@@ -22,7 +22,7 @@ function createSidebar() {
   nav.id = 'main-sidebar';
   nav.setAttribute('aria-label', 'Разделы');
   nav.innerHTML = `
-<div class="side-brand">${logo(144)}<svg class="side-icon" viewBox="0 0 96 96" aria-hidden="true">${cubeMark()}</svg></div>
+<div class="side-brand">${logo(144)}<a class="side-icon" href="#/home" aria-label="cube CRM — главная"><svg viewBox="0 0 96 96" aria-hidden="true">${cubeMark()}</svg></a></div>
 ${SIDE.map((s, i) => `${i === 0 ? '<div class="side-group">Работа</div>' : i === 7 ? '<div class="side-group">Инструменты</div>' : ''}<a class="side-link" href="${s.href}" data-side="${s.match.join(' ')}" aria-label="${s.label}" title="${s.label}">${icon(s.icon, 20)}<span>${s.label}</span></a>`).join('')}
 <a class="side-link primary" href="#/client?new=1" title="Новый клиент">${icon('userPlus', 20)}<span>Новый клиент</span></a>
 <a class="side-link" href="#/day-plan" data-new-task title="Новая задача">${icon('checklist', 20)}<span>Новая задача</span></a>
