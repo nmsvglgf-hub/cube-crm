@@ -11,7 +11,6 @@ export const SIDE = [
   { label: 'Сделки', icon: 'deal', href: '#/deals', match: ['deals'] },
   { label: 'Таблица', icon: 'table', href: '#/table', match: ['table'] },
   { label: 'Объекты', icon: 'flat', href: '#/objects', match: ['objects', 'object', 'object-new'] },
-  { label: 'Условия', icon: 'building', href: '#/offers', match: ['offers'] },
   { label: 'Расчёт', icon: 'calc', href: '#/calc', match: ['calc'] },
   { label: 'Инструменты', icon: 'tools', href: '#/tools', match: ['tools'] }
 ];
@@ -21,7 +20,7 @@ export const TABS = [
   { id: 'home', label: 'Главная', icon: 'home', href: '#/home' },
   { id: 'clients', label: 'Клиенты', icon: 'users', href: '#/clients' },
   null,
-  { id: 'offers', label: 'Условия', icon: 'building', href: '#/offers' },
+  { id: 'objects', label: 'Объекты', icon: 'flat', href: '#/objects' },
   { id: 'tools', label: 'Сервисы', icon: 'tools', href: '#/tools' }
 ];
 
@@ -30,7 +29,8 @@ export const TABS = [
 export const MENUS = {
   home: { title: 'Главная', items: [['checklist', 'План дня', 'Задачи на сегодня', '#/day-plan'], ['bell', 'Уведомления', 'Новые события', '#/notifications']] },
   clients: { title: 'Клиенты', items: [['kanban', 'Воронка', 'Клиенты по этапам', '#/kanban'], ['deal', 'Сделки', 'Авансы, брони и сделки', '#/deals'], ['table', 'Таблица', 'Все клиенты списком', '#/table']] },
-  offers: { title: 'Условия', items: [['flat', 'Объекты', 'Объекты в работе', '#/objects'], ['building', 'Новостройки', 'Предложения застройщиков', '#/new-builds'], ['edit', 'Новый объект', 'Добавить квартиру или дом', '#/object-new']] },
+  // «Условия застройщиков» — в личном кабинете (решение владельца 06.12.2026)
+  objects: { title: 'Объекты', items: [['building', 'Новостройки', 'Первичка и условия застройщиков', '#/new-builds'], ['edit', 'Новый объект', 'Добавить квартиру или дом', '#/object-new']] },
   tools: { title: 'Инструменты', items: [['calc', 'Расчёт', 'Калькулятор ипотеки', '#/calc'], ['file', 'Договорная база', 'Реестр договоров', '#/contracts'], ['tag', 'Промо-материалы', 'Шаблоны объявлений', '#/promo'], ['table', 'Аналитика рынка', 'Цены за метр по районам', '#/market'], ['plug', 'Интеграции', 'Площадки и сервисы', '#/integrations']] },
   quick: { title: 'Ещё', items: [['users', 'Мой профиль', 'Данные агента и тариф', '#/profile'], ['gear', 'Настройки', 'Тема, правила задач', '#/settings'], ['kanban', 'Своя воронка', 'Этапы под ваш способ работы', '#/funnel-setup']] }
 };

@@ -2,7 +2,7 @@
 // Разделы CRM здесь не повторяются — они в меню. Настройки — только шестерёнка вверху.
 import { icon } from '../../core/icons.js';
 import { backLink, esc, dismissable } from '../../core/ui.js';
-import { clients } from '../../core/data.js';
+import { clients, offers } from '../../core/data.js';
 import { activePlan, showPlans } from '../../core/subscription.js';
 import { getPlan } from '../../core/plans.js';
 import { haptic } from '../../core/telegram.js';
@@ -73,6 +73,12 @@ function linksBlock() {
 </a>`;
 }
 
+// Условия застройщиков: перенесены из нижней панели в кабинет (решение владельца 06.12.2026)
+const offersBlock = () => `<a class="card tap pf-int" href="#/offers" aria-label="Условия застройщиков: ${offers.length}. Открыть">
+  <div class="row-between"><b class="h2">Условия застройщиков</b><span class="label">${offers.length} ›</span></div>
+  ${offers.slice(0, 2).map((o) => `<span class="label">${esc(o.title)} · ${esc(o.meta.split(' · ')[0])}</span>`).join('')}
+</a>`;
+
 // Аккаунт: вход, Telegram, пароль, календарь, выход
 function accountBlock() {
   const server = apiMode() === 'server', u = currentUser() || {};
@@ -141,6 +147,7 @@ export default {
 ${planBlock()}
 ${cardBlock(p)}
 ${linksBlock()}
+${offersBlock()}
 ${accountBlock()}
 </div>`;
   },

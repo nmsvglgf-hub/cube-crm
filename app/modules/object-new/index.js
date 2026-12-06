@@ -51,7 +51,7 @@ const shrink = (file) => new Promise((resolve) => {
 });
 
 export default {
-  id: 'object-new', title: 'Новый объект', tab: 'profile', layout: 'mobile', chrome: false,
+  id: 'object-new', title: 'Новый объект', tab: 'objects', layout: 'mobile', chrome: false,
   css: new URL('./style.css', import.meta.url).href,
 
   render({ id }) {

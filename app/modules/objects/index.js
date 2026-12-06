@@ -22,7 +22,7 @@ const card = (o) => {
 };
 
 export default {
-  id: 'objects', title: 'Объекты', tab: 'profile', layout: 'web',
+  id: 'objects', title: 'Объекты', tab: 'objects', layout: 'web',
   css: new URL('./style.css', import.meta.url).href,
 
   render(params) {

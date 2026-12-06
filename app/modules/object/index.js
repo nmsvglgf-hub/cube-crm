@@ -39,7 +39,7 @@ function chart(t) {
 const value = (f, v) => f.type === 'toggle' ? (v ? 'Да' : 'Нет') : f.options ? label(f.k, v) : f.type === 'number' && f.k === 'price' ? rub(v) : f.type === 'photos' ? `${v.length} шт.` : esc(v);
 
 export default {
-  id: 'object', title: 'Объект', tab: 'profile', layout: 'web',
+  id: 'object', title: 'Объект', tab: 'objects', layout: 'web',
   css: new URL('./style.css', import.meta.url).href,
 
   render({ id }) {
