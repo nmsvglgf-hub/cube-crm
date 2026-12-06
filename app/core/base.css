@@ -37,7 +37,7 @@ button{cursor:pointer}
 /* Каркас и разворот по брендбуку:
    телефон < 640 — одна колонка и нижняя панель;
    планшет 640–1023 — узкое боковое меню из иконок (72 px);
-   десктоп ≥ 1024 — боковое меню 240 px, контент до 1440 px.
+   десктоп ≥ 1024 — боковое меню 240 px, контент на всю ширину окна (длинные экраны — в колонки).
    --side — ширина бокового меню; все фиксированные панели центрируются с её учётом. */
 :root{--side:0px;--pad:16px}
 #app{min-height:100%;margin-left:var(--side)}
@@ -60,7 +60,8 @@ body.bare .sidebar,body.bare .side-toggle,body.bare .tabbar,body.bare .fab{displ
 @media (min-width:1024px){
   :root{--side:240px;--sidebar-width:240px;--pad:32px}
   .screen{padding-top:32px}
-  .screen.web{max-width:1440px;padding-bottom:48px}
+  .screen,.screen.web{max-width:none}
+  .screen.web{padding-bottom:48px}
 }
 
 /* Боковое меню (планшет и десктоп) */
@@ -336,7 +337,6 @@ button:disabled{cursor:not-allowed}
 }
 @media (min-width:640px){
  .sidebar{flex-shrink:0}
- .screen.web{max-width:1440px}
  .ts{border-radius:var(--radius-dialog);box-shadow:var(--dialog-shadow)}
  body.side-collapsed .side-link{justify-content:center;padding:0}
  body.side-collapsed .side-link span,body.side-collapsed .side-brand .brand,body.side-collapsed .side-group,body.side-collapsed .side-profile>span:last-child{display:none}
@@ -350,7 +350,6 @@ button:disabled{cursor:not-allowed}
  .side-link{min-height:40px;font-size:14px}
  .side-bottom{margin-top:auto}
  .side-profile>span:last-child{display:block;font-size:14px}
- .screen:not(.web):has([data-list]){max-width:1120px}
  .screen.web{padding-top:28px}
 }
 
@@ -624,3 +623,28 @@ svg circle[stroke-dasharray="163"]{animation:v3-ring 900ms var(--ease) 200ms bot
 .tpl-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--ln)}
 .tpl-actions{display:flex;flex-wrap:wrap;gap:8px}
 .cd-chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Десктоп: экраны на всю ширину окна, длинные раскладываются по колонкам. На телефоне обёртки не влияют. */
+.dp-side,.dp-main{display:contents}
+.set-sec{display:flex;flex-direction:column;gap:16px}
+@media (min-width:1024px){
+  /* Инструменты: карточки рядом, шапка и сноски — на всю ширину */
+  .screen.tool-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start;align-content:start}
+  .screen.tool-detail>:not(section,form){grid-column:1/-1}
+  .screen.contracts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .screen.contracts>section:first-of-type{grid-row:span 2}
+  .screen.promo{grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
+  .screen.promo>[data-templates]{grid-column:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:24px;align-items:start}
+  /* План дня: слева ввод и сводка, справа задачи */
+  .screen.dp{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);align-items:start;align-content:start}
+  .screen.dp>:not(.dp-side,.dp-main){grid-column:1/-1}
+  .dp-side,.dp-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+  /* Настройки и профиль: разделы плиткой */
+  .screen.set-screen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));align-items:start;align-content:start;column-gap:24px}
+  .set-screen>:not(.set-sec){grid-column:1/-1}
+  .screen.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:start}
+  .pf>.row-between,.pf>.pf-head,.pf>.pf-stats{grid-column:1/-1}
+  .screen .client-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}
+}
+@media (min-width:1280px){.screen .ig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1440px){.screen .cl-board{grid-template-columns:repeat(3,minmax(0,1fr))}}

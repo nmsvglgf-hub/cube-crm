@@ -46,7 +46,6 @@
 .cl-board{display:flex;flex-direction:column;gap:24px}
 .cl-doc{display:block;padding:6px 0;border-top:1px solid var(--ln);color:var(--tx)}
 @media (min-width:1024px){
-  .screen.cl-screen{max-width:1180px}
   .cl-screen [data-fields]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .cl-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 }

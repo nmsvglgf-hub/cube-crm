@@ -1,4 +1,4 @@
-.mortgage-screen{max-width:1180px!important;gap:20px}
+.mortgage-screen{gap:20px}
 .mortgage-header{display:flex;align-items:center;gap:12px}
 .mortgage-header h1{margin:0}
 .mortgage-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}

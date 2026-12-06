@@ -20,17 +20,20 @@ export default {
   css: new URL('./style.css', import.meta.url).href,
 
   render() {
-    return `<div class="screen" style="gap:16px">
+    return `<div class="screen set-screen" style="gap:16px">
 <div class="row-between">${backLink('#/profile')}<b style="font-weight:500">Настройки</b><span style="width:44px"></span></div>
 
 <a class="card tap set-link" href="#/integrations" style="flex-direction:row;align-items:center;gap:12px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:500">Интеграции</b><span class="label">${(() => { const ids = GROUPS.flatMap(([, list]) => list), on = ids.filter(isConnected).length; return `Подключено ${on} из ${ids.length} · ${GROUPS.map(([g]) => g.toLowerCase()).join(', ')}`; })()}</span></span><span style="color:var(--mu)">${icon('next', 20)}</span></a>
 
+<section class="set-sec">
 <span class="label">Тема</span>
 <div class="seg3" data-seg>
   <div class="goo-sm" style="position:absolute;inset:0"><span class="blob2 seg-tail" data-tail></span><span class="blob seg-head" data-head></span></div>
   <div class="seg-btns">${THEMES.map(([id, n]) => `<button data-theme="${id}">${n}</button>`).join('')}</div>
 </div>
+</section>
 
+<section class="set-sec">
 <span class="label">Акцент · меняет цвет главных действий и линий во всей системе</span>
 <div class="pal-grid">${PALETTES.map(([id, n]) => `
 <button class="pal-btn" data-pal="${id}" aria-label="${n}">
@@ -41,33 +44,46 @@ export default {
   </div>
   <span>${n}</span>
 </button>`).join('')}</div>
+</section>
 
+<section class="set-sec">
 <span class="label">Календарь телефона · iPhone и Android</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">
   <div class="set-row" style="border-bottom:1px solid var(--ln)"><span style="flex:1">Добавлять новую задачу в календарь</span><button class="switch${getUi().calendarAuto ? ' on' : ''}" data-cal-auto aria-pressed="${!!getUi().calendarAuto}" aria-label="Добавлять новую задачу в календарь"><i></i></button></div>
   <button class="set-row set-cal" data-cal-export${calTasks().length ? '' : ' disabled'}><span style="flex:1">Выгрузить задачи в календарь</span><span class="label" style="font-size:14px">${calTasks().length ? `${calTasks().length} с датой ›` : 'нет задач с датой'}</span></button>
 </div>
 <span class="label" style="font-size:var(--fs-xs)">Телефон откроет файл календаря: на iPhone нажмите «Добавить все», на Android выберите календарь. Напоминание придёт от календаря — за то время, что выбрано в задаче.</span>
+</section>
 
+<section class="set-sec">
 <span class="label">Воронка</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden"><a class="set-row" href="#/funnel-setup"><span style="flex:1">Своя воронка</span><span class="label" style="font-size:14px">${STAGES.length} этапов ›</span></a></div>
+</section>
 
+<section class="set-sec">
 <span class="label">Автозадачи · план дня ставит их сам</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">
   ${RULES.map(([id, label], i) => `<div class="set-row"${i < RULES.length - 1 ? ' style="border-bottom:1px solid var(--ln)"' : ''}><span style="flex:1">${label}</span><button class="switch${rules()[id] ? ' on' : ''}" data-rule="${id}" aria-pressed="${rules()[id]}" aria-label="${label}"><i></i></button></div>`).join('')}
 </div>
+</section>
 
+<section class="set-sec">
 <span class="label">Напоминания бота · демонстрация</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">
   ${row('Утренний план', '08:30 ›')}${row('Порог тишины', '14 дней ›')}
   <div class="set-row"><span style="flex:1">Вечерняя эскалация</span><button class="switch on" data-switch aria-pressed="true" aria-label="Вечерняя эскалация"><i></i></button></div>
 </div>
+</section>
 
+<section class="set-sec">
 <span class="label">Материалы для клиента · демонстрация</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">${row('Брендирование PDF', 'логотип, цвета ›')}${row('Контакты в подписи', '›', true)}</div>
+</section>
 
+<section class="set-sec">
 <span class="label">Аккаунт</span>
 <div class="card" style="padding:0;gap:0;overflow:hidden">${row('Подписка', 'В профиле')}${row('Приглашения и экспорт', 'Скоро')}<button class="set-row set-exit" data-logout>Выйти</button></div>
+</section>
 <span class="label" style="text-align:center;font-size:var(--fs-xs)">Локальная версия · часть данных хранится в этом браузере</span>
 </div>`;
   },

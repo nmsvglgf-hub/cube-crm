@@ -1,5 +1,4 @@
 /* Единый рабочий список на компьютере и телефоне. */
-.clients-screen{max-width:1120px}
 .client-list{display:flex;flex-direction:column;gap:8px}
 .client-list .card{min-height:88px}
 .client-list .avatar{background:var(--s2);border:none}

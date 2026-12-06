@@ -110,6 +110,7 @@ ${backLink('#/home')}
   <button class="btn primary" data-new-task aria-label="Новая задача">${icon('plus', 18)}Задача</button>
 </div>
 
+<div class="dp-side">
 <form class="card dp-quick" data-quick>
   <label class="label" for="dp-q">Быстро: напишите или скажите задачу</label>
   <div class="dp-qrow">
@@ -137,11 +138,14 @@ ${route.length ? `<a class="card dp-route" href="https://yandex.ru/maps/?rtext=~
   <span class="label">Карта ›</span>
 </a>` : ''}
 
+</div>
+<div class="dp-main">
 <div class="seg dp-view" role="group" aria-label="Вид"><button data-view="list" class="${view === 'list' ? 'on' : ''}" aria-pressed="${view === 'list'}">Список</button><button data-view="line" class="${view === 'line' ? 'on' : ''}" aria-pressed="${view === 'line'}">Лента по часам</button></div>
 
 ${view === 'line' ? timeline : list}
 
 ${doneToday.length ? `<details class="dp-donebox"><summary class="label">Выполнено сегодня · ${doneToday.length}</summary>${doneToday.map((t) => row(t, today)).join('')}</details>` : ''}
+</div>
 </div>`;
 }
 
