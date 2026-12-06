@@ -71,7 +71,6 @@ export const news = [
 ];
 
 // Этапы сделки после закрепления клиента (экран «Сделки»)
-export const DEAL_STEPS = ['Закреплён', 'Договор', 'Регистрация', 'Комиссия'];
 
 export const byId = (id) => clients.find((c) => c.id === id);
 

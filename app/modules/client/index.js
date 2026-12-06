@@ -16,6 +16,7 @@ import { haptic } from '../../core/telegram.js';
 import { showPlans, accessRequirement } from '../../core/subscription.js';
 import { openContracts } from '../../core/contract-dialog.js';
 import { contractsOf } from '../../core/contracts.js';
+import { openRoute, routeLine } from '../../core/deal-route-dialog.js';
 
 const FIELDS = [['budget', 'Бюджет'], ['fee', 'Взнос'], ['pay', 'Платёж в месяц'], ['type', 'Тип'], ['loc', 'Локация', true]];
 const QUICK = [
@@ -72,6 +73,7 @@ export default {
 <div data-fields style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
 <div class="cl-board">
 <section class="card" data-next></section>
+<section class="card" data-deal hidden></section>
 <section class="card" data-contracts></section>
 <section class="card" data-objects></section>
 <section class="card" data-rel></section>
@@ -113,6 +115,17 @@ export default {
     };
     $('[data-contracts]').addEventListener('click', (e) => { if (e.target.closest('[data-open-contracts]')) openContracts({ clientId: c.id, onChange: drawContracts }); });
 
+    // Сделка: где она на маршруте; окно маршрута — шаги, документы, сроки
+    const drawDeal = () => {
+      const box = $('[data-deal]'), cur = byId(c.id);
+      box.hidden = isNew || !cur?.deal;
+      if (box.hidden) return;
+      const r = routeLine(cur);
+      box.innerHTML = `<div class="row-between"><span class="h2">Сделка</span><button class="btn ghost" type="button" data-open-route>${cur.deal.route ? 'Маршрут' : 'Начать маршрут'}</button></div>
+        <span class="deal-route-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></span><span class="${r.late ? 'cl-late' : 'label'}">${esc(r.text)}</span>`;
+    };
+    $('[data-deal]').addEventListener('click', (e) => { if (e.target.closest('[data-open-route]')) openRoute({ clientId: c.id, onChange: () => { drawDeal(); drawExtras(); } }); });
+
     const drawCard = () => {
       const v = editing ? draft : c;
       $('[data-ini]').innerHTML = faceSvg(v.name);
@@ -133,6 +146,7 @@ export default {
       if (isNew) { ['[data-next]', '[data-objects]', '[data-rel]', '[data-contracts]'].forEach((k) => { $(k).hidden = true; }); $('[data-feed]').innerHTML = '<span class="label">Лента появится после сохранения карточки</span>'; return; }
       ['[data-next]', '[data-objects]', '[data-rel]', '[data-contracts]'].forEach((k) => { $(k).hidden = false; });
       drawContracts();
+      drawDeal();
       const st = clientState(c);
       const open = listTasksFor(c.id);
       $('[data-next]').innerHTML = `${c.outcome ? `<div class="cl-outcome"><span>${esc(outcomeLabel(c.outcome))}${c.outcome.note ? ` · ${esc(c.outcome.note)}` : ''}</span><button class="btn" data-reopen>Вернуть в работу</button></div>` : ''}<div class="row-between"><span class="h2">Следующий шаг</span><span class="cl-health"><span class="dot" style="background:${st.health.color}"></span>${st.health.label}</span></div>

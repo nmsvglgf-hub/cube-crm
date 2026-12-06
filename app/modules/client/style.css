@@ -49,3 +49,6 @@
   .cl-screen [data-fields]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .cl-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 }
+.cl-screen .deal-route-bar{display:block;height:6px;border-radius:3px;background:var(--ln);overflow:hidden}
+.cl-screen .deal-route-bar i{display:block;height:100%;background:var(--ink);border-radius:inherit}
+.cl-late{color:var(--r);font-weight:500}

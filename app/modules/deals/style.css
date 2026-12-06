@@ -5,17 +5,14 @@
 .deal-kpi div{display:flex;flex-direction:column;min-width:0}
 .deal-kpi dt{font-size:var(--fs-xs);color:var(--mu)}
 .deal-kpi dd{margin:0;font-weight:600}
-/* Ход сделки: точки на линии, пройденные — акцентом */
-.deal-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.deal-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--mu);text-align:center}
-.deal-steps li::before{content:'';position:absolute;top:5px;right:50%;width:100%;height:2px;background:var(--ln)}
-.deal-steps li:first-child::before{display:none}
-.deal-steps li.done::before,.deal-steps li.now::before{background:var(--ink)}
-.deal-steps i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--s1);box-shadow:inset 0 0 0 2px var(--ln)}
-.deal-steps .done i{background:var(--ink);box-shadow:none}
-.deal-steps .now i{box-shadow:inset 0 0 0 2px var(--ink)}
-.deal-steps .now,.deal-steps .done{color:var(--tx)}
 .deal-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .deal-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 /* Десктоп: карточки сделок шире — две в ряд вместо трёх-четырёх узких */
 @media (min-width:1024px){.screen.web .cols:has(.deal-card){grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:24px}}
+
+/* Маршрут сделки: прогресс и текущий шаг, нажатие открывает окно маршрута */
+.deal-route{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.deal-route-bar{height:6px;border-radius:3px;background:var(--ln);overflow:hidden}
+.deal-route-bar i{display:block;height:100%;background:var(--ink);border-radius:inherit}
+.deal-route-t{font-weight:500}
+.deal-route.late .deal-route-t{color:var(--r)}

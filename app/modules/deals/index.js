@@ -2,11 +2,12 @@
 // shortcut: берёт демо-данные из core/data.js, как воронка и таблица; перейти на /api/funnel вместе с ними.
 import { icon } from '../../core/icons.js';
 import { esc } from '../../core/ui.js';
-import { clients, STAGES, DEAL_STEPS } from '../../core/data.js';
+import { clients, STAGES } from '../../core/data.js';
 import { faceSvg } from '../../core/avatar.js';
 import { untilInfo } from '../../core/funnel-logic.js';
 import { depositStage } from '../../core/funnel.js';
 import { openContracts } from '../../core/contract-dialog.js';
+import { openRoute, routeLine } from '../../core/deal-route-dialog.js';
 
 const FILTERS = [['all', 'Все'], ['Бронь', 'Бронь'], ['Аванс', 'Аванс']];
 
@@ -29,7 +30,8 @@ const card = (c) => {
     <div><dt>${d.kind === 'Аванс' ? 'Аванс' : 'Бронь'}</dt><dd>${esc(d.sum || '—')}</dd></div>
     <div><dt>Действует до</dt><dd>${d.until ? term(d) : '—'}</dd></div>
   </dl>
-  <ol class="deal-steps" aria-label="Ход сделки">${DEAL_STEPS.map((s, i) => `<li class="${i < (d.step ?? 1) ? 'done' : ''}${i === (d.step ?? 1) ? ' now' : ''}"${i === (d.step ?? 1) ? ' aria-current="step"' : ''}><i></i><span>${s}</span></li>`).join('')}</ol>
+  ${(() => { const r = routeLine(c); return `<button class="deal-route${r.late ? ' late' : ''}" type="button" data-route="${c.id}" aria-label="Маршрут сделки: ${esc(r.text)}">
+    <span class="deal-route-bar"><i style="width:${r.pct}%"></i></span><span class="deal-route-t">${esc(r.text)}</span><span class="label">Маршрут ›</span></button>`; })()}
   <div class="deal-actions">
     <a class="btn ghost" href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${icon('phone', 18)} Позвонить</a>
     <button class="btn ghost" data-new-task="${c.id}">${icon('checklist', 18)} Задача</button>
@@ -64,6 +66,8 @@ ${list.length ? `<div class="cols">${list.map(card).join('')}</div>`
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-contracts]');
       if (b) openContracts({ clientId: b.dataset.contracts });
+      const r = e.target.closest('[data-route]');
+      if (r) openRoute({ clientId: r.dataset.route, onChange: () => window.dispatchEvent(new Event('cube:refresh')) });
     });
   }
 };
