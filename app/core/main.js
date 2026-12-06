@@ -23,8 +23,12 @@ document.addEventListener('click', (e) => {
   // Новая тема расходится кругом от переключателя; без поддержки или при «меньше движения» — сразу
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return next();
   const html = document.documentElement;
-  html.style.setProperty('--vt-x', e.clientX + 'px');
-  html.style.setProperty('--vt-y', e.clientY + 'px');
+  // Центр — середина переключателя (и при нажатии с клавиатуры), радиус — ровно до дальнего угла экрана
+  const r = e.target.closest('[data-toggle-theme]').getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  html.style.setProperty('--vt-x', x + 'px');
+  html.style.setProperty('--vt-y', y + 'px');
+  html.style.setProperty('--vt-r', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
   html.classList.add('vt-theme');
   document.startViewTransition(next).finished.finally(() => html.classList.remove('vt-theme'));
 });

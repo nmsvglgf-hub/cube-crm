@@ -475,8 +475,10 @@ input,textarea{caret-color:var(--ink)}
 
 /* Смена темы — круг расходится от переключателя (View Transitions) */
 html.vt-theme::view-transition-old(root){animation:none}
-html.vt-theme::view-transition-new(root){animation:v3-reveal 560ms var(--ease)}
-@keyframes v3-reveal{from{clip-path:circle(0 at var(--vt-x,50%) var(--vt-y,0))}to{clip-path:circle(150vmax at var(--vt-x,50%) var(--vt-y,0))}}
+html.vt-theme::view-transition-new(root){animation:v3-reveal var(--theme-reveal) var(--ease-io)}
+@keyframes v3-reveal{from{clip-path:circle(0 at var(--vt-x,50%) var(--vt-y,0))}to{clip-path:circle(var(--vt-r,150vmax) at var(--vt-x,50%) var(--vt-y,0))}}
+/* пока идёт круг, цвета не переливаются сами — иначе внутри круга дёргается; ползунок переключателя едет как обычно */
+html.vt-theme *:not(.tt-knob,.tt-icon){transition:none!important}
 
 .skeleton,.sk{background:linear-gradient(90deg,var(--skeleton) 0,var(--skeleton-highlight) 50%,var(--skeleton) 100%) 0 0/200% 100%;animation:v3-shimmer 1.4s linear infinite}
 @keyframes v3-shimmer{to{background-position:-200% 0}}

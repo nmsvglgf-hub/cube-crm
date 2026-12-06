@@ -60,7 +60,7 @@
   /* Скругления мессенджера: карточки 20, поля 14, кнопки и чипы — «пилюли» */
   --radius-sm:10px;--radius:14px;--radius-lg:20px;--radius-panel:24px;--radius-dialog:28px;--radius-pill:999px;
   /* Движение: вход с замедлением, уход быстрее; пружина — CSS linear() с запасным cubic-bezier */
-  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);
+  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-io:cubic-bezier(.65,0,.35,1);--theme-reveal:800ms;
   --spring:cubic-bezier(.34,1.36,.64,1);
   --fast:160ms;--normal:260ms;--slow:420ms;--stagger:35ms;
   --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:30px;
