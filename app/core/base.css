@@ -401,6 +401,9 @@ input,textarea{caret-color:var(--ink)}
 
 /* Волна от точки нажатия (core/main.js добавляет .rpl) */
 .btn,.side-link,.tab,.ts-chip-btn,.icon-btn,.tools-shortcut,.drop-btn,.ts-list button,.kb-menu button{position:relative}
+/* у этих кнопок нет своей формы — без радиуса волна была квадратной */
+.tabbar .tab{border-radius:var(--radius)}
+.drop-btn{border-radius:50%}
 .rpl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
 .rpl i{position:absolute;border-radius:50%;background:var(--ripple);scale:0;animation:v3-ripple 520ms var(--ease) forwards}
 .btn.primary .rpl i{background:rgba(255,255,255,0.24)}
