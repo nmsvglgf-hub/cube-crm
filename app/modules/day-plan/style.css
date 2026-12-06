@@ -31,15 +31,10 @@
 .dp-more{color:var(--mu)}
 .dp-act:hover,.dp-more:hover{background:var(--hover)}
 .dp-shift{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
-.dp-chip{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font-size:var(--fs-sm);cursor:pointer}
-.dp-chip:hover{background:var(--hover)}
 .dp-route{flex-direction:row;align-items:center;gap:12px}
 .dp-route b{display:block;font-weight:500}
 .dp-route-i{width:40px;height:40px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--on-accent-soft);flex:none}
 .dp-view{align-self:flex-start;margin-top:8px}
-.seg{display:flex;background:var(--bg);border-radius:var(--radius);padding:2px;flex-shrink:0}
-.seg button{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:transparent;color:var(--mu);font-size:var(--fs-sm);cursor:pointer;transition:background var(--normal),color var(--normal)}
-.seg button.on{background:var(--s1);color:var(--tx)}
 .dp-empty{color:var(--mu);font-size:var(--fs-sm)}
 .dp-line{display:flex;flex-direction:column;gap:4px}
 .dp-hour{display:flex;gap:10px;align-items:flex-start;min-height:44px;border-top:1px solid var(--ln);padding-top:4px}

@@ -51,12 +51,12 @@ export default {
 <div class="row-between">${backLink('#/objects')}<span class="label">Создан ${esc(o.createdAt)}</span></div>
 <header class="ob-head">
   <div class="ob-photo">${d.photos?.[0] ? `<img src="${d.photos[0]}" alt="Фото объекта">` : icon('building', 36)}</div>
-  <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+  <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 260px">
     <span class="h1">${d.price ? rub(d.price) : 'Цена не указана'}</span>
     <span style="font-size:15px">${esc(summary(d))}</span>
     <span class="label" style="font-size:13px">${esc([d.complex, d.building, d.city, d.address].filter(Boolean).join(' · '))}</span>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-      <a class="btn primary" href="#/object-new?id=${o.id}" style="display:inline-flex;align-items:center;gap:8px">${icon('edit', 18)} ${ready ? 'Редактировать' : 'Дозаполнить'}</a>
+      <a class="btn primary" href="#/object-new?id=${o.id}">${icon('edit', 18)} ${ready ? 'Редактировать' : 'Дозаполнить'}</a>
       ${o.status === 'active' ? '<button class="btn ghost" data-archive>Снять с публикации</button>' : ''}
     </div>
   </div>

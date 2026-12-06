@@ -1,5 +1,5 @@
 .stage-names{display:grid;margin-top:6px}
-.stage-names button{display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap;border:none;background:transparent;padding:0 1px;min-height:24px;font-size:var(--fs-xs);color:var(--mu)}
+.stage-names button{display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.15;white-space:normal;overflow-wrap:anywhere;border:none;background:transparent;padding:0 1px;min-height:24px;font-size:var(--fs-xs);color:var(--mu)}
 .stage-names button.on{color:var(--tx);font-weight:500}
 .stage-track{position:relative;height:26px;cursor:grab;touch-action:pan-y}
 .st-line{position:absolute;top:12px;height:1.5px;background:var(--l2);opacity:.6}
@@ -40,6 +40,5 @@
 .cl-rel-add{display:flex;flex-wrap:wrap;gap:8px}
 .cl-rel-add .input{flex:1 1 140px}
 .cl-rel-add .err{flex:1 1 100%}.cl-rel-add .err:empty{display:none}
-.dp-chip{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font-size:var(--fs-sm);cursor:pointer}
 .cl-outcome{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--radius);background:var(--s2)}
 .stage-names.many button{white-space:normal;hyphens:auto}

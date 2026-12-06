@@ -15,7 +15,7 @@ let segment = 'all';
 let sort = 'attention';
 let scroll = 0;
 const RANK = { lost: 0, cooling: 1, hot: 2, ok: 3, closed: 4 };
-const SORTS = [['attention', 'Сначала требующие внимания'], ['stage', 'По этапу'], ['name', 'По имени']];
+const SORTS = [['attention', 'Требуют внимания'], ['stage', 'По этапу'], ['name', 'По имени']];
 
 function rows() {
   const state = new Map(clients.map((c) => [c.id, clientState(c)]));
@@ -43,15 +43,15 @@ export default {
 
   render() {
     return `<div class="screen clients-screen">
-<div class="row-between"><h1 class="h1">Клиенты</h1><a class="btn primary" href="#/client?new=1" style="display:flex;align-items:center;gap:6px">${icon('userPlus', 18)}Новый</a></div>
+<div class="row-between"><h1 class="h1">Клиенты</h1><a class="btn primary" href="#/client?new=1">${icon('userPlus', 18)}Новый</a></div>
 <label class="input" style="display:flex;align-items:center;gap:8px;color:var(--mu)">${icon('search', 18)}<input data-q placeholder="Имя, телефон, район, бюджет" aria-label="Поиск клиента" style="flex:1;border:none;background:transparent;outline:none"></label>
-<div class="cl-segs" role="group" aria-label="Сегменты">${SEGMENTS.map(([id, n]) => `<button class="dp-chip${id === segment ? ' on' : ''}" aria-pressed="${id === segment}" data-seg="${id}">${n}</button>`).join('')}</div>
+<div class="cl-segs" role="group" aria-label="Сегменты">${SEGMENTS.map(([id, n]) => `<button class="ts-chip-btn${id === segment ? ' on' : ''}" aria-pressed="${id === segment}" data-seg="${id}">${n}</button>`).join('')}</div>
 <div class="row-between cl-tools"><span class="label" data-count aria-live="polite"></span>
   <select class="input cl-sort" data-sort aria-label="Сортировка">${SORTS.map(([k, n]) => `<option value="${k}"${k === sort ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
 <div data-dups></div>
 <div data-list class="client-list"></div>
 <button class="btn ghost" data-bulk hidden>${icon('checklist', 16)} Задача «Отправить подборку» всем в сегменте</button>
-<div style="display:flex;gap:8px"><a class="btn ghost" href="#/kanban" style="display:flex;align-items:center">Канбан</a><a class="btn ghost" href="#/table" style="display:flex;align-items:center">Таблица</a></div>
+<div style="display:flex;gap:8px"><a class="btn ghost" href="#/kanban">Канбан</a><a class="btn ghost" href="#/table">Таблица</a></div>
 </div>`;
   },
 

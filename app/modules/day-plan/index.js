@@ -57,7 +57,7 @@ function row(t, today) {
     ${t.done ? '' : actionBtn(t)}
     ${t.done ? '' : `<button class="dp-more" data-more="${esc(t.id)}" aria-expanded="${openMenu === t.id}" aria-label="Перенести: ${esc(t.title)}">⋯</button>`}
   </div>
-  ${openMenu === t.id && !t.done ? `<div class="dp-shift" role="group" aria-label="Перенести">${SHIFTS.map(([k, l]) => `<button class="dp-chip" data-shift="${k}" data-for="${esc(t.id)}">${l}</button>`).join('')}</div>` : ''}
+  ${openMenu === t.id && !t.done ? `<div class="dp-shift" role="group" aria-label="Перенести">${SHIFTS.map(([k, l]) => `<button class="ts-chip-btn" data-shift="${k}" data-for="${esc(t.id)}">${l}</button>`).join('')}</div>` : ''}
 </div>`;
 }
 
@@ -87,7 +87,7 @@ function render() {
   const top = pickNow(all, byId, now);
   const route = todayOpen.filter((t) => (t.kind === 'show' || t.kind === 'meet') && place(t));
   const ring = todays.length ? 195 - 195 * done / todays.length : 195;
-  const date = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
 
   const timeline = `<div class="dp-line">
   ${todayOpen.filter((t) => !t.time).length ? `<div class="label">Без времени</div>${todayOpen.filter((t) => !t.time).map((t) => row(t, today)).join('')}` : ''}
@@ -106,8 +106,8 @@ ${later.length ? `<div class="label dp-sec"><span class="dot" style="background:
 ${backLink('#/home')}
 <div class="dp-head">
   <svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="Сделано ${done} из ${todays.length}"><circle cx="36" cy="36" r="31" fill="none" stroke="var(--ln)" stroke-width="3"/><circle cx="36" cy="36" r="31" fill="none" stroke="var(--l2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="${ring}" transform="rotate(-90 36 36)" style="transition:stroke-dashoffset 600ms var(--ease)"/><text x="36" y="41" text-anchor="middle" font-size="15" font-weight="600" fill="var(--tx)">${done}/${todays.length}</text></svg>
-  <div style="flex:1;min-width:0"><div class="label">${date.charAt(0).toUpperCase() + date.slice(1)}</div><div class="h1">План дня</div></div>
-  <button class="btn primary" data-new-task aria-label="Новая задача">+ Задача</button>
+  <div style="flex:1;min-width:0"><div class="label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${date.charAt(0).toUpperCase() + date.slice(1)}</div><div class="h1">План дня</div></div>
+  <button class="btn primary" data-new-task aria-label="Новая задача">${icon('plus', 18)}Задача</button>
 </div>
 
 <form class="card dp-quick" data-quick>
@@ -129,7 +129,7 @@ ${top ? `<div class="card tone-sec dp-now">
   <div class="dp-now-b">${(() => { const a = action(top.task); return a ? `<a class="btn primary" href="${esc(a.href)}"${a.ext ? ' target="_blank" rel="noopener"' : ''}>${icon(a.icon, 18)} ${esc(a.label.split(':')[0])}</a>` : ''; })()}<button class="btn ghost" data-done="${esc(top.task.id)}">Готово</button></div>
 </div>` : ''}
 
-${overdue.length ? `<div class="dp-sec dp-over"><span class="label"><span class="dot" style="background:var(--r)"></span>Просрочено · ${overdue.length}</span><button class="dp-chip" data-move="today">Всё на сегодня</button></div>${overdue.map((t) => row(t, today)).join('')}` : ''}
+${overdue.length ? `<div class="dp-sec dp-over"><span class="label"><span class="dot" style="background:var(--r)"></span>Просрочено · ${overdue.length}</span><button class="ts-chip-btn" data-move="today">Всё на сегодня</button></div>${overdue.map((t) => row(t, today)).join('')}` : ''}
 
 ${route.length ? `<a class="card dp-route" href="https://yandex.ru/maps/?rtext=~${route.map((t) => encodeURIComponent(place(t))).join('~')}&rtt=auto" target="_blank" rel="noopener">
   <span class="dp-route-i">${icon('building', 20)}</span>

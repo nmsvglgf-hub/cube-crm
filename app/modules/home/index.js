@@ -35,7 +35,7 @@ function offerCard(i) {
   const o = offers[i];
   return `<div class="pop" style="display:flex;gap:10px"><span style="color:var(--link)">${icon('tag', 20)}</span>
     <div style="display:flex;flex-direction:column;gap:3px"><b style="font-weight:500">${esc(o.title)}</b><span class="label">${esc(o.meta)}</span><span style="font-size:12px">Подходит: ${esc(o.clients)}</span></div></div>
-    <div style="display:flex;gap:8px"><a class="btn primary" href="#/calc" style="display:flex;align-items:center">Расчёт</a><button class="btn" disabled title="Функция пока не подключена">Черновик · скоро</button><span style="flex:1"></span><button class="btn" data-next-offer aria-label="Следующее условие">${icon('next', 18)}</button></div>`;
+    <div style="display:flex;gap:8px"><a class="btn primary" href="#/calc">Расчёт</a><button class="btn" disabled title="Функция пока не подключена">Черновик · скоро</button><span style="flex:1"></span><button class="btn" data-next-offer aria-label="Следующее условие">${icon('next', 18)}</button></div>`;
 }
 
 export default {
@@ -81,7 +81,7 @@ ${toolsShortcut()}
 
 <a class="card tap" href="#/kanban">
   <div class="row-between"><span class="label">Воронка · ${open.length} в работе</span><b style="font-size:12px;font-weight:500">Канбан ›</b></div>
-  ${STAGES.map((s, i) => `<div class="fn"><span class="label" style="width:88px">${s}</span><div class="fn-t"><span style="width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b>${counts[i]}</b><span class="label" style="width:64px;text-align:right">${sums[i] ? rub(sums[i]) : '—'}</span></div>`).join('')}
+  ${STAGES.map((s, i) => `<div class="fn"><span class="label" style="width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s)}">${esc(s.split(' / ')[0])}</span><div class="fn-t"><span style="width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'color-mix(in srgb, var(--l2) 45%, transparent)'}"></span></div><b>${counts[i]}</b><span class="label" style="width:72px;text-align:right;white-space:nowrap">${sums[i] ? rub(sums[i]) : '—'}</span></div>`).join('')}
 </a>
 
 <section class="card">
@@ -91,7 +91,7 @@ ${toolsShortcut()}
 </section>
 
 <section class="card">
-  <div class="row-between"><span class="label">Ближайшие сроки · 14 дней</span><span class="label">брони, возвраты, важные задачи</span></div>
+  <div style="display:flex;flex-direction:column;gap:2px"><span class="label">Ближайшие сроки · 14 дней</span><span class="label" style="font-size:var(--fs-xs)">брони, возвраты, важные задачи</span></div>
   <div class="tl"><span class="tl-now"></span>${dl.map((d) => `<span class="tl-m" style="left:${Math.round(d.day / 14 * 100)}%;border-color:${DEADLINE_COLOR[d.kind]}"></span>`).join('')}</div>
   ${dl.map((d) => `<a href="${d.clientId ? `#/client?id=${d.clientId}` : '#/day-plan'}" style="display:flex;gap:10px;font-size:13px"><b style="width:44px;font-size:12px;color:${DEADLINE_COLOR[d.kind]}">${dayMonth(d.date)}</b><span>${esc(d.text)}</span></a>`).join('') || '<span class="label">Сроков нет. Здесь появятся окончания броней из сделок, даты «Отложено до» и важные задачи</span>'}
 </section>

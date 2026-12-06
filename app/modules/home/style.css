@@ -9,9 +9,6 @@
 .kpi3 span,.cnt span{font-size:var(--fs-xs);color:var(--mu)}
 .cnt{flex:1;text-align:center}
 .cnt b{font-size:22px;font-weight:600}
-.seg{display:flex;flex-shrink:0;background:var(--bg);border-radius:var(--radius);padding:2px}
-.seg button{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:transparent;color:var(--mu);font-size:var(--fs-sm);cursor:pointer;transition:background var(--normal),color var(--normal)}
-.seg button.on{background:var(--s2);color:var(--tx)}
 .hc{position:relative;height:112px;display:flex;align-items:flex-end;gap:8px;padding-top:16px}
 .hc-goal{position:absolute;left:0;right:0;border-top:1px dashed var(--l1)}
 .hb{flex:1;height:100%;border:none;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}

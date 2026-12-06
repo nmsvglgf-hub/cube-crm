@@ -6,6 +6,8 @@ import { listTasks, rules } from '../../core/tasks.js';
 import { RULES } from '../../core/task-logic.js';
 import { downloadIcs } from '../../core/calendar.js';
 import { STAGES } from '../../core/data.js';
+import { GROUPS, isConnected } from '../../core/integrations.js';
+import { icon } from '../../core/icons.js';
 
 // Задачи, которые можно поставить в календарь: с датой, сегодня и позже.
 const calTasks = () => { const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return listTasks().filter((t) => !t.done && t.date >= today); };
@@ -21,7 +23,7 @@ export default {
     return `<div class="screen" style="gap:16px">
 <div class="row-between">${backLink('#/profile')}<b style="font-weight:500">Настройки</b><span style="width:44px"></span></div>
 
-<a class="card tap set-link" href="#/integrations" style="flex-direction:row;align-items:center;gap:12px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:500">Интеграции</b><span class="label">Авито, Циан, Яндекс Недвижимость, Telegram, WhatsApp, MAX, почта</span></span><span class="label" style="font-size:18px">›</span></a>
+<a class="card tap set-link" href="#/integrations" style="flex-direction:row;align-items:center;gap:12px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:500">Интеграции</b><span class="label">${(() => { const ids = GROUPS.flatMap(([, list]) => list), on = ids.filter(isConnected).length; return `Подключено ${on} из ${ids.length} · ${GROUPS.map(([g]) => g.toLowerCase()).join(', ')}`; })()}</span></span><span style="color:var(--mu)">${icon('next', 20)}</span></a>
 
 <span class="label">Тема</span>
 <div class="seg3" data-seg>

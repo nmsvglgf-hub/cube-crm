@@ -16,7 +16,7 @@ export default {
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
   <span class="h1" style="font-size:24px">Клиенты</span><span class="label">${clients.length}</span>
   <span style="flex:1"></span>
-  <a class="btn ghost" href="#/kanban" style="display:flex;align-items:center">Канбан</a>
+  <a class="btn ghost" href="#/kanban">Канбан</a>
   <button class="btn ghost" data-add>+ Колонка</button>
   <button class="btn ghost" disabled title="Импорт пока не подключён">Импорт · скоро</button>
 </div>

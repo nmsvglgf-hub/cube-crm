@@ -13,7 +13,7 @@ import { clientState, setStage, closeClient, reopenClient, setDeal, stageEvents 
 import { columnStats, conversion, daysInStage, isStuck, dealValue, LOSS_REASONS, lossReport, STAGE_P, OUTCOMES, DROPPED, outcomeLabel, isDue } from '../../core/funnel-logic.js';
 import { depositStage } from '../../core/funnel.js';
 
-const SORTS = [['attention', 'Сначала требующие внимания'], ['value', 'По сумме'], ['days', 'Дольше на этапе']];
+const SORTS = [['attention', 'Требуют внимания'], ['value', 'По сумме'], ['days', 'Дольше на этапе']];
 const RANK = { lost: 0, cooling: 1, hot: 2, ok: 3, closed: 4 };
 const money = (n) => (n ? rub(n) : '—');
 const digits = (p) => String(p || '').replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7');
@@ -22,6 +22,7 @@ const when = (iso) => new Date(iso + 'T00:00').toLocaleDateString('ru-RU', { day
 
 // Контекст доски — в памяти вкладки
 let query = '', segment = 'all', sort = 'attention', view = 'board', selecting = false;
+let phoneCol = 0; // этап, открытый на телефоне (номер или 'won')
 const selected = new Set();
 
 function card(c, s) {
@@ -55,18 +56,18 @@ export default {
 <div class="kb-head">
   <div><h1 class="h1">Воронка</h1><span class="label kb-sum" data-total aria-live="polite"></span></div>
   <span class="kb-sp"></span>
-  <a class="btn ghost" href="#/funnel-setup">${icon('gear', 16)} Настроить</a>
-  <a class="btn ghost" href="#/table">Таблица</a>
+  <a class="btn ghost" href="#/funnel-setup" aria-label="Настроить воронку">${icon('gear', 16)}<span class="kb-tx">Настроить</span></a>
+  <a class="btn ghost" href="#/table" data-table>Таблица</a>
   <button type="button" class="btn ghost" data-select aria-pressed="false">Выбрать</button>
   <a class="btn primary" href="#/client?new=1">Новый клиент</a>
 </div>
+<div class="seg kb-jump" role="tablist" aria-label="Этапы" data-jump></div>
 <div class="kb-tools">
   <label class="input kb-search">${icon('search', 18)}<input data-q placeholder="Имя, телефон, район, бюджет" aria-label="Поиск по воронке"></label>
   <select class="input kb-sort" data-sort aria-label="Сортировка в колонках">${SORTS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
   <button type="button" class="btn ghost" data-view></button>
 </div>
 <div class="kb-chips" role="group" aria-label="Сегменты" data-segs></div>
-<div class="kb-chips kb-jump" role="group" aria-label="Этапы" data-jump></div>
 <div class="kb-board" data-board></div>
 <div data-closed hidden></div>
 <span class="label kb-hint" data-hint>Перетащите карточку на другой этап, на телефоне — после долгого нажатия. Или нажмите «⋯».</span>
@@ -98,7 +99,9 @@ export default {
       const total = columnStats(open, 0);
       $('[data-total]').textContent = `${open.length} в работе · ${money(total.value)} · прогноз комиссии ${money(stats.reduce((s, x) => s + x.forecast, 0))}`;
       $('[data-segs]').innerHTML = SEGMENTS.filter(([id]) => id !== 'pin').map(([id, n]) => `<button type="button" class="ts-chip-btn${id === segment ? ' on' : ''}" aria-pressed="${id === segment}" data-seg="${id}">${n}</button>`).join('');
-      $('[data-jump]').innerHTML = STAGES.map((s, i) => `<button type="button" class="ts-chip-btn" data-jump-to="${i}">${s} · ${cols[i].length}</button>`).join('');
+      // На телефоне этапы — вкладки: видна одна колонка. Вкладка — ещё и цель переноса карточки (data-col / data-zone).
+      const tab = (key, label, n, attr) => `<button type="button" role="tab" class="${String(phoneCol) === String(key) ? 'on' : ''}" aria-selected="${String(phoneCol) === String(key)}" data-jump-to="${key}" ${attr} title="${esc(label)}">${esc(label.split(' / ')[0])} <span class="kb-tab-n">${n}</span></button>`;
+      $('[data-jump]').innerHTML = STAGES.map((s, i) => tab(i, s, cols[i].length, `data-col="${i}"`)).join('') + tab('won', OUTCOMES.won.label, wonList.length, 'data-zone="won"');
       const due = closed.filter((c) => isDue(c.outcome, today())).length;
       $('[data-view]').textContent = view === 'board' ? `Выпавшие · ${closed.length}${due ? ` · вернуться: ${due}` : ''}` : '‹ К доске';
       $('[data-select]').setAttribute('aria-pressed', selecting);
@@ -106,7 +109,7 @@ export default {
       board.hidden = view !== 'board';
       $('[data-hint]').hidden = view !== 'board';
       ['[data-segs]', '[data-jump]', '[data-sort]', '.kb-search'].forEach((k) => { $(k).hidden = view !== 'board'; });
-      board.innerHTML = STAGES.map((name, i) => `<section class="kb-col" data-col="${i}" aria-label="${name}">
+      board.innerHTML = STAGES.map((name, i) => `<section class="kb-col${String(phoneCol) === String(i) ? ' on' : ''}" data-col="${i}" aria-label="${name}">
   <header class="kb-col-h">
     <div class="row-between"><b>${name}</b><span class="kb-count">${stats[i].count}</span></div>
     <span class="label">${money(stats[i].value)} · прогноз ${money(stats[i].forecast)}</span>
@@ -114,7 +117,7 @@ export default {
     ${stats[i].stuck ? `<span class="kb-stuck">Застряли: ${stats[i].stuck}</span>` : ''}
   </header>
   <div class="kb-list">${cols[i].map((c) => card(c, state.get(c.id))).join('') || '<span class="label kb-empty">Пусто</span>'}</div>
-</section>`).join('') + `<section class="kb-col kb-won" data-zone="won" aria-label="${OUTCOMES.won.label}">
+</section>`).join('') + `<section class="kb-col kb-won${phoneCol === 'won' ? ' on' : ''}" data-zone="won" aria-label="${OUTCOMES.won.label}">
   <header class="kb-col-h">
     <div class="row-between"><b>${OUTCOMES.won.label}</b><span class="kb-count">${wonList.length}</span></div>
     <span class="label">${money(wonList.reduce((s, c) => s + dealValue(c), 0))} · сделки завершены</span>
@@ -357,7 +360,7 @@ export default {
       const sg = t.closest('[data-seg]');
       if (sg) { segment = sg.dataset.seg; haptic('light'); draw(); return; }
       const j = t.closest('[data-jump-to]');
-      if (j) { board.querySelector(`[data-col="${j.dataset.jumpTo}"]`).scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); return; }
+      if (j) { phoneCol = j.dataset.jumpTo === 'won' ? 'won' : +j.dataset.jumpTo; haptic('light'); draw(); j.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); return; }
       if (t.closest('[data-view]')) { view = view === 'board' ? 'closed' : 'board'; draw(); return; }
       if (t.closest('[data-select]')) { selecting = !selecting; selected.clear(); draw(); return; }
       const ro = t.closest('[data-reopen]');

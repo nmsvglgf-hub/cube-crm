@@ -228,7 +228,6 @@ body.bare .sidebar,body.bare .side-toggle,body.bare .tabbar,body.bare .fab{displ
 .ts-switch input:focus-visible + .ts-knob{outline:2px solid var(--l2);outline-offset:2px}
 .ts-err{color:var(--r);font-size:13px}
 .ts-err:empty{display:none}
-.ts .btn{display:inline-flex;align-items:center;gap:8px}
 
 body.bare.side-collapsed{--side:0px}
 
@@ -340,13 +339,11 @@ h1.h1{margin:0}
 @media(max-width:639px){.screen.home>header{flex-wrap:wrap}.screen.home>header>div:first-child{flex:1 1 144px}.screen.home>header>div:last-child{gap:4px!important}.screen.home>header .theme-toggle{width:44px}.screen.home>header .tt-goo{display:none}.screen.home>header .tt-icon{left:8px;color:var(--mu)}}
 
 /* Явные границы контролов и выделение навигации на близких серых поверхностях. */
-.btn:not(.primary):not(:disabled){box-shadow:inset 0 0 0 1px var(--l1)}
 .ts-chip span,.ts-chip-btn:not(.on){box-shadow:inset 0 0 0 1px var(--l1)}
 .side-link.on{box-shadow:inset 3px 0 0 var(--ink)}
 .tools-shortcut{box-shadow:inset 0 0 0 1px var(--ln)}
 .tabbar{box-shadow:inset 0 0 0 1px var(--l1)}
 
-.seg button.on{background:var(--s1);box-shadow:inset 0 0 0 1px var(--l1)}
 
 /* Белые рабочие блоки на сером фоне светлой темы. */
 .light .tools-shortcut{background:var(--s1)}
@@ -357,7 +354,6 @@ h1.h1{margin:0}
 .peek-health{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .peek-next{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:var(--radius);background:var(--s2)}
 .peek-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.peek-act .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button[data-peek],span[data-peek]{cursor:pointer}
 .peek-name{border:none;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ln);text-underline-offset:3px}
 
@@ -561,3 +557,18 @@ svg circle[stroke-dasharray="163"]{animation:v3-ring 900ms var(--ease) 200ms bot
 .switch.on{background:var(--ink)}
 .switch.on i{left:25px;background:var(--onink)}
 .switch{box-shadow:inset 0 0 0 1px var(--l1)}
+
+/* ── Единые элементы управления (аудит 06.12.2026): модули не переопределяют их форму ── */
+/* Кнопка: содержимое по центру, значок + текст через gap; ссылка-кнопка выглядит так же, как <button> */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+/* Вторичная кнопка одна: прозрачная с тонкой рамкой (.btn и .btn.ghost — одно и то же) */
+.btn:not(.primary):not(:disabled){background:transparent}
+@media (hover:hover){.btn:not(.primary):not(:disabled):hover{background:var(--s2)}}
+/* Сегментный переключатель: «Неделя / Месяц», «Список / Лента» */
+.seg{display:flex;flex-shrink:0;gap:2px;padding:3px;border-radius:var(--radius-pill);background:var(--s2)}
+.seg button{min-height:36px;padding:0 14px;border:none;border-radius:var(--radius-pill);background:transparent;color:var(--mu);font-size:var(--fs-sm);font-weight:500;cursor:pointer;transition:background-color var(--normal) var(--ease),color var(--normal)}
+.seg button.on{background:var(--s1);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* Ряд фильтров-чипсов: одна строка, листается вбок, не переносится */
+.chip-row{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--pad,16px));padding-inline:var(--pad,16px)}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row>*{flex:none;white-space:nowrap}

@@ -49,6 +49,7 @@ export function startRouter(outlet, shell, guard = () => false) {
     if (key === shown) return;
     shown = key;
     cleanup?.();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close()); // окно прежнего экрана не висит поверх нового
     syncTouches();
     ensureCss(mod.css);
     const locked = accessRequirement(path, params, clientCount());

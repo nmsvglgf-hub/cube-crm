@@ -47,13 +47,13 @@ export default {
     return `<div class="screen web" style="gap:16px">
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
   <div style="display:flex;flex-direction:column;gap:2px;flex:1 1 320px"><span class="h1" style="font-size:28px">${date.charAt(0).toUpperCase() + date.slice(1)}</span><span class="label" style="font-size:14px">${day.total} дел на сегодня · ${day.overdue} просрочено · без касания 9+ дней: ${silence.length}</span></div>
-  <a class="btn ghost" href="#/clients" style="display:inline-flex;align-items:center">Найти клиента</a><a class="btn primary" href="#/client?new=1" style="display:inline-flex;align-items:center">Добавить клиента</a>${bellButton()}
+  <a class="btn ghost" href="#/clients">Найти клиента</a><a class="btn primary" href="#/client?new=1">Добавить клиента</a>${bellButton()}
 </header>
 
 <div class="wd-kpi">
   <div class="card tone-sec"><span class="label">Комиссия в работе</span><strong style="font-size:30px;font-weight:600">${rub(finance.pipeline)}</strong><span class="label">${finance.missing ? `Неполные данные: ${finance.missing} карточек` : 'Остаток комиссии из карточек'}</span></div>
   <div class="card"><span class="label">В сделках · от аванса</span><strong style="font-size:30px;font-weight:600">${inDeal}</strong><div class="wd-prog"><span style="width:${open.length ? inDeal / open.length * 100 : 0}%"></span></div></div>
-  <div class="card"><span class="label">Клиенты в работе</span><strong style="font-size:30px;font-weight:600">${open.length}</strong><div style="display:flex;gap:3px;height:6px">${counts.map((n, i) => `<span style="flex:${n};border-radius:var(--radius-sm);background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'var(--l1)'}"></span>`).join('')}</div></div>
+  <div class="card"><span class="label">Клиенты в работе</span><strong style="font-size:30px;font-weight:600">${open.length}</strong><div style="display:flex;gap:3px;height:6px">${counts.map((n, i) => `<span style="flex:${n};border-radius:var(--radius-sm);background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'color-mix(in srgb, var(--l2) 45%, transparent)'}"></span>`).join('')}</div></div>
   <div class="card"><span class="label">Без касания от 9 дней</span><strong style="font-size:30px;font-weight:600">${silence.length}</strong><span class="label">По ленте и выполненным задачам</span></div>
 </div>
 
@@ -74,7 +74,7 @@ ${toolsShortcut()}
   </section>
   <a class="card tap" href="#/kanban" style="flex:1 1 300px">
     <div class="row-between"><span class="h2">Воронка</span><span style="font-size:13px;color:var(--link);font-weight:500">Канбан ›</span></div>
-    ${STAGES.map((s, i) => `<div style="display:flex;align-items:center;gap:10px"><span class="label" style="width:88px">${s}</span><div style="flex:1;height:22px;background:var(--bg);border-radius:var(--radius-sm);overflow:hidden"><span class="grow-x" style="--i:${i};display:block;height:100%;width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;border-radius:var(--radius-sm);background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'var(--l1)'}"></span></div><b style="width:18px;text-align:right">${counts[i]}</b><span class="label" style="width:64px;text-align:right">${rub(columnStats(open.filter((c) => c.stage === i), i).value)}</span></div>`).join('')}
+    ${STAGES.map((s, i) => `<div style="display:flex;align-items:center;gap:10px"><span class="label" style="width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s)}">${esc(s.split(' / ')[0])}</span><div style="flex:1;height:22px;background:var(--bg);border-radius:var(--radius-sm);overflow:hidden"><span class="grow-x" style="--i:${i};display:block;height:100%;width:${Math.round(counts[i] / Math.max(...counts) * 100)}%;border-radius:var(--radius-sm);background:${i === STAGES.length - 1 ? 'var(--g)' : i >= STAGES.length / 2 ? 'var(--l2)' : 'color-mix(in srgb, var(--l2) 45%, transparent)'}"></span></div><b style="width:18px;text-align:right">${counts[i]}</b><span class="label" style="width:76px;text-align:right;white-space:nowrap">${rub(columnStats(open.filter((c) => c.stage === i), i).value)}</span></div>`).join('')}
     <span class="label">Текущие этапы клиентов · суммы по указанным бюджетам</span>
   </a>
   <section class="card" style="flex:1 1 300px">

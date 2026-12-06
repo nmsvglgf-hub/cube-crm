@@ -34,9 +34,9 @@ export default {
     return `<div class="screen web">
 <div class="row-between" style="flex-wrap:wrap;gap:12px">
   <div><div class="h1">Объекты</div><span class="label" style="font-size:13px">${active.length} в работе${sum.v ? ` · ${sum.v} просмотров и ${sum.c} контактов за 14 дней · пример` : ' · статистика придёт с подключённых площадок'}</span></div>
-  <a class="btn primary" href="#/object-new" style="display:inline-flex;align-items:center;gap:8px">${icon('building', 18)} Новый объект</a>
+  <a class="btn primary" href="#/object-new">${icon('building', 18)} Новый объект</a>
 </div>
-<div class="ts-chips" role="tablist">${FILTERS.map(([id, n]) => `<a class="ts-chip-btn${id === f ? ' on' : ''}" role="tab" aria-selected="${id === f}" href="#/objects?f=${id}">${n} · ${id === 'all' ? all.length : all.filter((o) => o.status === id).length}</a>`).join('')}</div>
+<div class="ts-chips chip-row" role="tablist">${FILTERS.map(([id, n]) => `<a class="ts-chip-btn${id === f ? ' on' : ''}" role="tab" aria-selected="${id === f}" href="#/objects?f=${id}">${n} · ${id === 'all' ? all.length : all.filter((o) => o.status === id).length}</a>`).join('')}</div>
 ${list.length ? `<div class="cols">${list.map(card).join('')}</div>` : '<div class="card label" style="text-align:center">Здесь пока пусто</div>'}
 </div>`;
   }

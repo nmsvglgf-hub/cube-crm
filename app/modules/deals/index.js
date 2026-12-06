@@ -49,11 +49,11 @@ export default {
     return `<div class="screen web">
 <div class="row-between" style="flex-wrap:wrap;gap:12px">
   <div><div class="h1">Сделки</div><span class="label" style="font-size:var(--fs-sm)">${all.length} в работе с этапа «${STAGES[depositStage()]}»${soon ? ` · <span style="color:var(--r)">${soon} со сроком до 3 дней</span>` : ''}</span></div>
-  <a class="btn ghost" href="#/kanban" style="display:inline-flex;align-items:center;gap:8px">${icon('kanban', 18)} Воронка</a>
+  <a class="btn ghost" href="#/kanban">${icon('kanban', 18)} Воронка</a>
 </div>
-<div class="ts-chips" role="tablist">${FILTERS.map(([id, n]) => `<a class="ts-chip-btn${id === f ? ' on' : ''}" role="tab" aria-selected="${id === f}" href="#/deals?f=${encodeURIComponent(id)}">${n} · ${id === 'all' ? all.length : all.filter((c) => (c.deal?.kind || 'Бронь') === id).length}</a>`).join('')}</div>
+<div class="ts-chips chip-row" role="tablist">${FILTERS.map(([id, n]) => `<a class="ts-chip-btn${id === f ? ' on' : ''}" role="tab" aria-selected="${id === f}" href="#/deals?f=${encodeURIComponent(id)}">${n} · ${id === 'all' ? all.length : all.filter((c) => (c.deal?.kind || 'Бронь') === id).length}</a>`).join('')}</div>
 ${list.length ? `<div class="cols">${list.map(card).join('')}</div>`
-    : `<div class="card" style="align-items:center;text-align:center;padding:32px 16px"><span class="h2">Пока нет клиентов с авансом или бронью</span><span class="label" style="font-size:var(--fs-sm)">Переведите клиента на этап «${STAGES[depositStage()]}» в воронке — он появится здесь.</span><a class="btn primary" href="#/kanban" style="display:inline-flex;align-items:center">Открыть воронку</a></div>`}
+    : `<div class="card" style="align-items:center;text-align:center;padding:32px 16px"><span class="h2">Пока нет клиентов с авансом или бронью</span><span class="label" style="font-size:var(--fs-sm)">Переведите клиента на этап «${STAGES[depositStage()]}» в воронке — он появится здесь.</span><a class="btn primary" href="#/kanban">Открыть воронку</a></div>`}
 </div>`;
   }
 };

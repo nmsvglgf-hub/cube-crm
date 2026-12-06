@@ -9,9 +9,7 @@
 
 /* Сегменты, «здоровье», дубли */
 .cl-segs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.cl-segs .dp-chip{flex:none}
-.dp-chip{min-height:36px;padding:0 12px;border:none;border-radius:var(--radius);background:var(--s2);color:var(--tx);font-size:var(--fs-sm);cursor:pointer;white-space:nowrap}
-.dp-chip.on{background:var(--accent-soft);color:var(--on-accent-soft)}
+.cl-segs .ts-chip-btn{flex:none;white-space:nowrap}
 .cl-tools{gap:8px}
 .cl-sort{height:40px;font-size:var(--fs-sm);max-width:60%}
 .cl-row{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}

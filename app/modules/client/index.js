@@ -103,7 +103,7 @@ export default {
       $('[data-finance]').innerHTML = financeFields(v, editing);
       $('[data-edit-btns]').innerHTML = editing
         ? `<div style="display:flex;gap:6px">${isNew ? '' : '<button class="btn" data-cancel>Отмена</button>'}<button class="btn primary" data-save>Сохранить</button></div>`
-        : `<button class="btn" data-edit style="display:flex;align-items:center;gap:6px">${icon('edit', 16)}Изменить</button>`;
+        : `<button class="btn" data-edit>${icon('edit', 16)}Изменить</button>`;
       $('[data-call]').setAttribute('href', 'tel:+' + digits(c.phone));
       $('[data-calc]').setAttribute('href', '#/calc?client=' + encodeURIComponent(c.id));
       drawExtras();
@@ -123,7 +123,7 @@ export default {
       const links = linksForClient(c.id);
       const sug = suggestions(c).slice(0, 3);
       const objRow = (l) => { const o = getObject(l.objectId); if (!o) return ''; return `<div class="cl-obj"><a href="#/object?id=${encodeURIComponent(o.id)}" class="cl-obj-t"><b>${o.data.price ? rub(o.data.price) : ''}</b><span>${esc(summary(o.data))}</span><span class="label">${esc([o.data.complex, o.data.address].filter(Boolean).join(' · '))}${l.role === 'seller' ? ' · продаёт' : ''}</span></a>
-        ${l.role === 'seller' ? '' : `<div class="cl-react" role="group" aria-label="Реакция клиента">${REACTIONS.map(([k, n]) => `<button class="dp-chip${l.status === k ? ' on' : ''}" aria-pressed="${l.status === k}" data-react="${k}" data-obj="${esc(o.id)}">${n}</button>`).join('')}</div>`}
+        ${l.role === 'seller' ? '' : `<div class="cl-react" role="group" aria-label="Реакция клиента">${REACTIONS.map(([k, n]) => `<button class="ts-chip-btn${l.status === k ? ' on' : ''}" aria-pressed="${l.status === k}" data-react="${k}" data-obj="${esc(o.id)}">${n}</button>`).join('')}</div>`}
         <button class="ts-x" data-unlink-obj="${esc(o.id)}" data-role="${l.role}" aria-label="Убрать объект из карточки">×</button></div>`; };
       $('[data-objects]').innerHTML = `<div class="row-between"><span class="h2">Объекты</span><span class="label">${links.length} в подборке</span></div>
         ${links.map(objRow).join('') || '<span class="label">Пока ни одного объекта. Добавьте из подходящих или из карточки объекта.</span>'}
@@ -145,7 +145,7 @@ export default {
     const placeDrop = (x) => { drop.style.left = Math.round(x - 9) + 'px'; tail.style.left = Math.round(x - 6) + 'px'; };
     const drawStages = () => {
       placeDrop(stepX(c.stage));
-      $('[data-stage-names]').innerHTML = STAGES.map((s, i) => `<button data-stage="${i}" class="${i === c.stage ? 'on' : ''}">${s}</button>`).join('');
+      $('[data-stage-names]').innerHTML = STAGES.map((s, i) => `<button data-stage="${i}" class="${i === c.stage ? 'on' : ''}" title="${esc(s)}" aria-label="${esc(s)}">${esc(s.split(' / ')[0])}</button>`).join('');
     };
     // Ширина меняется (поворот, боковое меню) — капля остаётся на своём этапе
     const sized = new ResizeObserver(() => placeDrop(stepX(c.stage)));
