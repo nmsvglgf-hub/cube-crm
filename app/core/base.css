@@ -602,3 +602,25 @@ svg circle[stroke-dasharray="163"]{animation:v3-ring 900ms var(--ease) 200ms bot
 .chip-row{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--pad,16px));padding-inline:var(--pad,16px)}
 .chip-row::-webkit-scrollbar{display:none}
 .chip-row>*{flex:none;white-space:nowrap}
+
+/* Окно «Договоры» (core/contract-dialog.js) и библиотека шаблонов */
+.plans-dialog.cd{width:min(1100px,calc(100vw - 32px));display:flex;flex-direction:column;gap:16px}
+.cd-head{gap:12px}
+.cd-list{display:flex;flex-direction:column}
+.cd-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 0;border-top:1px solid var(--ln)}
+.cd-item:first-child{border-top:none}
+.cd-item-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.cd-item-actions,.cd-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cd-compose{display:grid;gap:16px}
+.cd-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cd-side label,.cd-grid label,.cd-edit{display:flex;flex-direction:column;gap:4px}
+.cd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cd-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px}
+.cd-preview{white-space:pre-wrap;overflow:auto;max-height:60vh;padding:16px;border-radius:var(--radius);background:var(--s2);font-family:'Times New Roman',serif;font-size:15px;line-height:1.5}
+.cd-preview mark{background:var(--accent-soft);color:var(--on-accent-soft);border-radius:4px;padding:0 2px}
+.cd-edit textarea{min-height:50vh;resize:vertical;font-family:'Times New Roman',serif;line-height:1.5}
+@media (min-width:900px){.cd-compose{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cd-side{max-height:62vh;overflow:auto;padding-right:4px}}
+.tpl-group{display:flex;flex-direction:column}
+.tpl-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--ln)}
+.tpl-actions{display:flex;gap:8px}
+.tpl-upload-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

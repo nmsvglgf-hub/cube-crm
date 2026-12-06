@@ -36,9 +36,10 @@ export function createCore({ db, dataKey, notify, botToken = '', now = () => Dat
   // Договор: название, номер, дата, статус + связи с клиентом и объектом, срок и заметка (шифруется целиком)
   const isDate = (v) => v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v);
   const str = (v, max) => (v == null ? '' : typeof v === 'string' && v.length <= max ? v : null);
-  const contractBody = ({ title, number, date, status, clientId, objectId, until, note } = {}) => {
+  const contractBody = ({ title, number, date, status, clientId, objectId, until, note, template, text } = {}) => {
     const b = { title: typeof title === 'string' ? title.trim() : '', number: str(number, 64), date: str(date, 10), status,
-      clientId: str(clientId, 64), objectId: str(objectId, 64), until: str(until, 10), note: str(note, 500) };
+      clientId: str(clientId, 64), objectId: str(objectId, 64), until: str(until, 10), note: str(note, 500),
+      template: str(template, 64), text: str(text, 40000) }; // text — заполненный документ из рыбы
     if (!b.title || b.title.length > 160 || !['Черновик', 'На подписании', 'Подписан'].includes(status) ||
         Object.values(b).includes(null) || !isDate(b.date) || !isDate(b.until)) throw new CoreError('invalid_contract');
     return b;

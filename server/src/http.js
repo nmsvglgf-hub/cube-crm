@@ -7,7 +7,7 @@ import { CoreError } from './core.js';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
 const COOKIE = 'cube_session';
 
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 256 * 1024; // договор из рыбы — до 40 000 знаков кириллицей
 
 function readJson(req) {
   return new Promise((resolve, reject) => {

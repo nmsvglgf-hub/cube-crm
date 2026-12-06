@@ -15,5 +15,7 @@
 .deal-steps .done i{background:var(--ink);box-shadow:none}
 .deal-steps .now i{box-shadow:inset 0 0 0 2px var(--ink)}
 .deal-steps .now,.deal-steps .done{color:var(--tx)}
-.deal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.deal-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .deal-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+/* Десктоп: карточки сделок шире — две в ряд вместо трёх-четырёх узких */
+@media (min-width:1024px){.screen.web .cols:has(.deal-card){grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:24px}}

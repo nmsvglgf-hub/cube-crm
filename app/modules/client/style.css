@@ -42,3 +42,11 @@
 .cl-rel-add .err{flex:1 1 100%}.cl-rel-add .err:empty{display:none}
 .cl-outcome{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--radius);background:var(--s2)}
 .stage-names.many button{white-space:normal;hyphens:auto}
+/* Разделы карточки: на телефоне столбиком, на десктопе — карточка шире и разделы в две колонки */
+.cl-board{display:flex;flex-direction:column;gap:24px}
+.cl-doc{display:block;padding:6px 0;border-top:1px solid var(--ln);color:var(--tx)}
+@media (min-width:1024px){
+  .screen.cl-screen{max-width:1180px}
+  .cl-screen [data-fields]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .cl-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+}

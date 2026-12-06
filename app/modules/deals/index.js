@@ -6,6 +6,7 @@ import { clients, STAGES, DEAL_STEPS } from '../../core/data.js';
 import { faceSvg } from '../../core/avatar.js';
 import { untilInfo } from '../../core/funnel-logic.js';
 import { depositStage } from '../../core/funnel.js';
+import { openContracts } from '../../core/contract-dialog.js';
 
 const FILTERS = [['all', 'Все'], ['Бронь', 'Бронь'], ['Аванс', 'Аванс']];
 
@@ -32,6 +33,7 @@ const card = (c) => {
   <div class="deal-actions">
     <a class="btn ghost" href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${icon('phone', 18)} Позвонить</a>
     <button class="btn ghost" data-new-task="${c.id}">${icon('checklist', 18)} Задача</button>
+    <button class="btn ghost" type="button" data-contracts="${c.id}">${icon('file', 18)} Договоры</button>
   </div>
 </article>`;
 };
@@ -55,5 +57,13 @@ export default {
 ${list.length ? `<div class="cols">${list.map(card).join('')}</div>`
     : `<div class="card" style="align-items:center;text-align:center;padding:32px 16px"><span class="h2">Пока нет клиентов с авансом или бронью</span><span class="label" style="font-size:var(--fs-sm)">Переведите клиента на этап «${STAGES[depositStage()]}» в воронке — он появится здесь.</span><a class="btn primary" href="#/kanban">Открыть воронку</a></div>`}
 </div>`;
+  },
+
+  // Окно «Договоры» сделки: договоры клиента и новый из шаблона с данными сделки
+  mount(root) {
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-contracts]');
+      if (b) openContracts({ clientId: b.dataset.contracts });
+    });
   }
 };

@@ -211,11 +211,11 @@ test('тариф ядра ограничивает число клиентов �
   assert.ok(core.createDeal(userId, { name: 'Клиент 12' }).clientId);
   const contract = { title: 'Договор № 1', number: '1', date: '2026-12-03', status: 'Черновик' };
   const { id } = core.addContract(userId, contract);
-  const empty = { clientId: '', objectId: '', until: '', note: '' };
+  const empty = { clientId: '', objectId: '', until: '', note: '', template: '', text: '' };
   assert.deepEqual(core.contracts(userId), [{ ...contract, ...empty, id }]);
   assert.ok(!db.prepare('SELECT body_enc FROM contracts').get().body_enc.includes(contract.title));
   // Изменение: связи, срок и статус; плохая дата и чужой договор — отказ
-  const edited = { ...contract, status: 'Подписан', clientId: 'a', objectId: 'o1', until: '2026-12-20', note: 'Аванс 200 тыс.' };
+  const edited = { ...contract, status: 'Подписан', clientId: 'a', objectId: 'o1', until: '2026-12-20', note: 'Аванс 200 тыс.', template: 'advance', text: 'ДОГОВОР АВАНСА\n…' };
   core.updateContract(userId, id, edited);
   assert.deepEqual(core.contracts(userId), [{ ...edited, id }]);
   assert.throws(() => core.updateContract(userId, id, { ...edited, until: '2026-13-01' }), { code: 'invalid_contract' });

@@ -1,5 +1,4 @@
 import { backLink, esc } from '../../core/ui.js';
-import { api, apiMode } from '../../core/session.js';
 import { clients, byId } from '../../core/data.js';
 import { listObjects, getObject } from '../../core/objects.js';
 import { summary } from '../../core/object-rules.js';
@@ -7,14 +6,16 @@ import { addTask } from '../../core/tasks.js';
 import { addEvent } from '../../core/client-links.js';
 import { iso } from '../../core/task-logic.js';
 
-const KEY = 'cube-contracts-v1';
-const STATUSES = ['Черновик', 'На подписании', 'Подписан'];
-// Демо-режим: договоры в браузере; у старых записей без id id появляется при чтении
-const localContracts = () => {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]').map((c, i) => ({ id: c.id || 'l' + i, ...c })); } catch { return []; }
+import { contracts, STATUSES, FIELDS, pick } from '../../core/contracts.js';
+import { listTemplates, addTemplate, removeTemplate, ROLES } from '../../core/contract-templates.js';
+import { openContracts } from '../../core/contract-dialog.js';
+import { docxToText } from '../../core/docx.js';
+
+// Библиотека рыб по группам + загрузка своих (.docx, .txt)
+const library = () => {
+  const all = listTemplates(), groups = [...new Set(all.map((t) => t.group))];
+  return groups.map((g) => `<div class="tpl-group"><span class="label">${esc(g)}</span>${all.filter((t) => t.group === g).map((t) => `<div class="tpl-item" data-tpl="${esc(t.id)}"><span>${esc(t.title)}</span><span class="tpl-actions"><button class="btn ghost" type="button" data-fill>Заполнить</button>${t.own ? '<button class="btn ghost" type="button" data-del-tpl aria-label="Удалить шаблон">Удалить</button>' : ''}</span></div>`).join('')}</div>`).join('');
 };
-const saveLocal = (list) => localStorage.setItem(KEY, JSON.stringify(list));
-const FIELDS = ['title', 'number', 'date', 'status', 'clientId', 'objectId', 'until', 'note'];
 const objectName = (o) => (o ? [summary(o.data), o.data.city].filter(Boolean).join(' · ') : '');
 const daysLeft = (until) => Math.round((new Date(until) - new Date(iso(new Date()))) / 864e5);
 
@@ -23,8 +24,13 @@ export default {
   render(params = {}) {
     const objects = listObjects().filter((o) => o.status !== 'archived');
     return `<div class="screen tool-detail contracts"><div>${backLink('#/tools')}<h1 class="h1">Договорная база</h1></div>
+      <section class="card"><div class="row-between contracts-head"><div><h2 class="h2">Шаблоны договоров</h2><p class="label">Рыбы ключевых договоров. Данные клиента, объекта, сделки и ваши подставятся сами, остальное — вписать. Перед подписанием покажите юристу.</p></div>
+        <label class="btn ghost tpl-upload">Загрузить шаблон<input type="file" accept=".docx,.txt,.md" data-upload class="sr-only"></label></div>
+        <div class="tpl-upload-opts" data-upload-opts hidden><label>Клиент в этом договоре —<select class="input" data-upload-role>${ROLES.map(([id, n]) => `<option value="${id}">${n}</option>`).join('')}</select></label></div>
+        <p class="label">В своём шаблоне отметьте поля квадратными скобками: [ФИО покупателя], [цена], [адрес объекта] — их заполнит конструктор.</p>
+        <div data-library>${library()}</div><span class="label" role="status" data-tpl-status></span></section>
       <form class="card tool-detail-form">
-        <h2 class="h2" data-form-title>Добавить договор</h2>
+        <h2 class="h2" data-form-title>Добавить договор вручную</h2>
         <label>Название <input class="input" name="title" maxlength="160" required placeholder="Договор аванса, ДКП, агентский…"></label>
         <div class="tool-detail-grid">
           <label>Номер <input class="input" name="number" maxlength="64"></label>
@@ -53,16 +59,31 @@ export default {
     const status = root.querySelector('[data-contract-status]');
     const submit = form.querySelector('[data-submit]');
     const cancel = form.querySelector('[data-cancel]');
-    const demo = apiMode() === 'demo';
     let records = [], filter = 'Все', editing = null;
+    const store = contracts;
 
-    const store = {
-      list: async () => (demo ? localContracts() : api('/api/contracts')),
-      add: async (c) => (demo ? saveLocal([{ ...c, id: 'c' + Date.now() }, ...localContracts()]) : api('/api/contracts', { method: 'POST', body: c })),
-      update: async (id, c) => (demo ? saveLocal(localContracts().map((x) => (x.id === id ? { ...c, id } : x))) : api(`/api/contracts/${encodeURIComponent(id)}`, { method: 'PUT', body: c })),
-      remove: async (id) => (demo ? saveLocal(localContracts().filter((x) => x.id !== id)) : api(`/api/contracts/${encodeURIComponent(id)}`, { method: 'DELETE', body: {} }))
-    };
-    const pick = (c) => Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? '']));
+    // Шаблоны: заполнить, загрузить свой, удалить свой
+    const lib = root.querySelector('[data-library]'), tplStatus = root.querySelector('[data-tpl-status]');
+    lib.addEventListener('click', (e) => {
+      const id = e.target.closest('[data-tpl]')?.dataset.tpl;
+      if (!id) return;
+      if (e.target.closest('[data-fill]')) openContracts({ view: 'compose', templateId: id, onChange: load });
+      if (e.target.closest('[data-del-tpl]') && confirm('Удалить свой шаблон? Созданные из него договоры останутся.')) { removeTemplate(id); lib.innerHTML = library(); }
+    });
+    root.querySelector('[data-upload]').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { tplStatus.textContent = 'Файл больше 5 МБ — загрузите текст договора без картинок.'; return; }
+      try {
+        const text = /\.docx$/i.test(file.name) ? await docxToText(await file.arrayBuffer()) : await file.text();
+        if (!text.trim()) throw new Error('empty');
+        const t = addTemplate({ title: file.name.replace(/\.(docx|txt|md)$/i, ''), text, role: root.querySelector('[data-upload-role]').value });
+        lib.innerHTML = library();
+        tplStatus.textContent = t ? `Шаблон «${t.title}» добавлен в «Мои шаблоны». Полей в скобках: ${(text.match(/\[[^\]]+\]/g) || []).length}.` : 'Не хватило места в браузере для шаблона.';
+      } catch { tplStatus.textContent = 'Не удалось прочитать файл. Подходят .docx (Word) и .txt; старый .doc сохраните как .docx.'; }
+    });
+    root.querySelector('[data-upload-opts]').hidden = false;
 
     function draw() {
       const counts = Object.fromEntries(STATUSES.map((s) => [s, records.filter((r) => r.status === s).length]));
@@ -79,7 +100,7 @@ export default {
           ${c || o ? `<span class="contracts-links">${c ? `<button class="peek-name" type="button" data-peek="${esc(c.id)}">${esc(c.name)}</button>` : ''}${o ? `<a class="link" href="#/object?id=${encodeURIComponent(o.id)}">${esc(objectName(o))}</a>` : ''}</span>` : ''}
           ${r.until ? `<span class="contracts-until${left !== null && left < 0 ? ' late' : left !== null && left <= 3 ? ' soon' : ''}">Срок ${new Date(r.until).toLocaleDateString('ru-RU')}${left === null ? '' : left < 0 ? ` · просрочен на ${-left} дн.` : left === 0 ? ' · сегодня' : ` · через ${left} дн.`}</span>` : ''}
           ${r.note ? `<span class="label">${esc(r.note)}</span>` : ''}
-          <div class="contracts-actions"><button class="btn ghost" type="button" data-edit>Изменить</button><button class="btn ghost" type="button" data-del>Удалить</button></div>
+          <div class="contracts-actions">${r.text ? '<button class="btn primary" type="button" data-doc>Документ</button>' : ''}<button class="btn ghost" type="button" data-edit>Изменить</button><button class="btn ghost" type="button" data-del>Удалить</button></div>
         </div>`;
       }).join('') : `<p class="label">${records.length ? 'Нет договоров с этим статусом.' : 'Договоров пока нет.'}</p>`;
     }
@@ -96,10 +117,11 @@ export default {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const data = new FormData(form);
-      const contract = pick(Object.fromEntries(data));
+      const before = editing && records.find((r) => r.id === editing);
+      // Форма меняет только свои поля: текст документа и шаблон сохраняются
+      const contract = pick({ ...(before || {}), ...Object.fromEntries([...data].filter(([k]) => FIELDS.includes(k))) });
       contract.title = contract.title.trim();
       if (!contract.title) { status.textContent = 'Введите название договора.'; return; }
-      const before = editing && records.find((r) => r.id === editing);
       submit.disabled = true;
       try {
         if (editing) await store.update(editing, contract); else await store.add(contract);
@@ -136,6 +158,7 @@ export default {
       const line = e.target.closest('[data-id]');
       if (!line) return;
       const r = records.find((x) => x.id === line.dataset.id);
+      if (e.target.closest('[data-doc]')) openContracts({ view: 'doc', contract: r, onChange: load });
       if (e.target.closest('[data-edit]')) {
         editing = r.id;
         for (const k of FIELDS) if (form.elements[k]) form.elements[k].value = r[k] ?? '';

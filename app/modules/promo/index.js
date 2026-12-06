@@ -3,7 +3,7 @@ import { listObjects, getObject, rub } from '../../core/objects.js';
 import { label, summary } from '../../core/object-rules.js';
 import { clients, byId } from '../../core/data.js';
 import { copyText, shareTelegram } from '../../core/telegram.js';
-import { fill, gaps } from './fill.js';
+import { fill, gaps } from '../../core/template-fill.js';
 
 const KEY = 'cube-promo-templates-v1';
 const DEFAULTS = [

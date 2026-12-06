@@ -14,6 +14,8 @@ import { listTasks } from '../../core/tasks.js';
 const listTasksFor = (id) => listTasks().filter((t) => t.clientId === id && !t.done).sort((a, b) => `${a.date} ${a.time || '99'}`.localeCompare(`${b.date} ${b.time || '99'}`));
 import { haptic } from '../../core/telegram.js';
 import { showPlans, accessRequirement } from '../../core/subscription.js';
+import { openContracts } from '../../core/contract-dialog.js';
+import { contractsOf } from '../../core/contracts.js';
 
 const FIELDS = [['budget', 'Бюджет'], ['fee', 'Взнос'], ['pay', 'Платёж в месяц'], ['type', 'Тип'], ['loc', 'Локация', true]];
 const QUICK = [
@@ -59,7 +61,7 @@ export default {
   css: new URL('./style.css', import.meta.url).href,
 
   render(params) {
-    return `<div class="screen" style="padding-bottom:calc(110px + env(safe-area-inset-bottom))">
+    return `<div class="screen cl-screen" style="padding-bottom:calc(110px + env(safe-area-inset-bottom))">
 <div class="row-between">${backLink('#/clients')}<div data-edit-btns></div></div>
 <div style="display:flex;align-items:center;gap:14px"><span class="avatar face" data-ini style="width:56px;height:56px"></span><div data-head style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"></div></div>
 <div class="stage-names${STAGES.length > 5 ? ' many' : ''}" data-stage-names style="grid-template-columns:repeat(${STAGES.length},minmax(0,1fr))"></div>
@@ -68,10 +70,13 @@ export default {
   <div class="goo-sm" style="position:absolute;inset:0"><span class="blob2 st-tail" data-tail></span><span class="blob st-head" data-headdrop></span></div>
 </div>
 <div data-fields style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
+<div class="cl-board">
 <section class="card" data-next></section>
+<section class="card" data-contracts></section>
 <section class="card" data-objects></section>
 <section class="card" data-rel></section>
 <section class="card" data-finance></section>
+</div>
 <span class="label">Лента клиента</span>
 <div class="hist" data-feed></div>
 <div class="actions bottom-bar">
@@ -95,6 +100,19 @@ export default {
     ];
     const $ = (s) => root.querySelector(s);
 
+    // Договоры клиента: число и последние; полный список и создание из рыбы — в окне «Договоры»
+    const drawContracts = async () => {
+      const box = $('[data-contracts]');
+      box.innerHTML = `<div class="row-between"><span class="h2">Договоры</span><button class="btn ghost" type="button" data-open-contracts>Открыть</button></div><span class="label" data-contracts-sum>…</span>`;
+      try {
+        const list = await contractsOf(c.id);
+        box.querySelector('[data-contracts-sum]').innerHTML = list.length
+          ? list.slice(0, 3).map((r) => `<span class="cl-doc"><b>${esc(r.title)}</b> · ${esc(r.status)}</span>`).join('') + (list.length > 3 ? `<span>и ещё ${list.length - 3}</span>` : '')
+          : 'Договоров нет. Агентский, аванс, задаток, ДКП — из шаблона с данными клиента.';
+      } catch { box.querySelector('[data-contracts-sum]').textContent = 'Договоры доступны на тарифе «Про».'; }
+    };
+    $('[data-contracts]').addEventListener('click', (e) => { if (e.target.closest('[data-open-contracts]')) openContracts({ clientId: c.id, onChange: drawContracts }); });
+
     const drawCard = () => {
       const v = editing ? draft : c;
       $('[data-ini]').innerHTML = faceSvg(v.name);
@@ -112,8 +130,9 @@ export default {
     // Всё, что связано с клиентом в других модулях: задачи, объекты, связи, лента
     const when = (at) => { const d = new Date(at); return Number.isNaN(+d) ? esc(at) : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
     const drawExtras = () => {
-      if (isNew) { ['[data-next]', '[data-objects]', '[data-rel]'].forEach((k) => { $(k).hidden = true; }); $('[data-feed]').innerHTML = '<span class="label">Лента появится после сохранения карточки</span>'; return; }
-      ['[data-next]', '[data-objects]', '[data-rel]'].forEach((k) => { $(k).hidden = false; });
+      if (isNew) { ['[data-next]', '[data-objects]', '[data-rel]', '[data-contracts]'].forEach((k) => { $(k).hidden = true; }); $('[data-feed]').innerHTML = '<span class="label">Лента появится после сохранения карточки</span>'; return; }
+      ['[data-next]', '[data-objects]', '[data-rel]', '[data-contracts]'].forEach((k) => { $(k).hidden = false; });
+      drawContracts();
       const st = clientState(c);
       const open = listTasksFor(c.id);
       $('[data-next]').innerHTML = `${c.outcome ? `<div class="cl-outcome"><span>${esc(outcomeLabel(c.outcome))}${c.outcome.note ? ` · ${esc(c.outcome.note)}` : ''}</span><button class="btn" data-reopen>Вернуть в работу</button></div>` : ''}<div class="row-between"><span class="h2">Следующий шаг</span><span class="cl-health"><span class="dot" style="background:${st.health.color}"></span>${st.health.label}</span></div>
